@@ -24,6 +24,7 @@ const App = () => (
           <Route path="/agents" element={<AgentsPage />} />
           <Route path="/clients" element={<ClientsPage />} />
           <Route path="/conversations" element={<ConversationsPage />} />
+          <Route path="/users" element={<UsersPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
