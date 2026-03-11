@@ -2,6 +2,7 @@ import {
   LayoutDashboard,
   Bot,
   Users,
+  UserPlus,
   MessageSquare,
   Settings,
   LogOut,
