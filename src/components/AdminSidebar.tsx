@@ -29,7 +29,7 @@ const mainNav = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
   { title: "Agentes IA", url: "/agents", icon: Bot },
   { title: "Clientes", url: "/clients", icon: Users },
-  { title: "Usuários", url: "/users", icon: Users },
+  { title: "Usuários", url: "/users", icon: UserPlus },
   { title: "Conversas", url: "/conversations", icon: MessageSquare },
 ];
 
