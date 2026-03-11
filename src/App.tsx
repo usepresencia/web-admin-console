@@ -8,6 +8,7 @@ import AgentsPage from "./pages/AgentsPage.tsx";
 import ClientsPage from "./pages/ClientsPage.tsx";
 import ConversationsPage from "./pages/ConversationsPage.tsx";
 import SettingsPage from "./pages/SettingsPage.tsx";
+import UsersPage from "./pages/UsersPage.tsx";
 import NotFound from "./pages/NotFound.tsx";
 
 const queryClient = new QueryClient();
