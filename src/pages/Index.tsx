@@ -1,47 +1,31 @@
 import { AdminLayout } from "@/components/AdminLayout";
 import { StatCard } from "@/components/StatCard";
-import { Bot, Users, MessageSquare, TrendingUp, ArrowUpRight, ArrowDownRight, Clock } from "lucide-react";
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from "recharts";
+import { Users, TrendingUp, Clock } from "lucide-react";
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 
-const conversationData = [
-  { name: "Seg", value: 120 },
-  { name: "Ter", value: 180 },
-  { name: "Qua", value: 150 },
-  { name: "Qui", value: 220 },
-  { name: "Sex", value: 280 },
-  { name: "Sáb", value: 190 },
-  { name: "Dom", value: 140 },
+const subscriptionData = [
+  { name: "Seg", value: 12 },
+  { name: "Ter", value: 18 },
+  { name: "Qua", value: 15 },
+  { name: "Qui", value: 22 },
+  { name: "Sex", value: 28 },
+  { name: "Sáb", value: 9 },
+  { name: "Dom", value: 6 },
 ];
 
-const agentPerformance = [
-  { name: "Atendimento", resolved: 85, pending: 15 },
-  { name: "Vendas", resolved: 72, pending: 28 },
-  { name: "Suporte", resolved: 91, pending: 9 },
-  { name: "Agendamento", resolved: 68, pending: 32 },
-];
-
-const recentActivity = [
-  { id: 1, type: "client", message: "Novo cliente cadastrado: Maria Silva", time: "2 min atrás" },
-  { id: 2, type: "agent", message: 'Agente "Vendas Pro" resolveu 12 conversas', time: "15 min atrás" },
-  { id: 3, type: "conversation", message: "Conversa escalada para humano #1847", time: "32 min atrás" },
-  { id: 4, type: "client", message: "Cliente João Santos atualizou perfil", time: "1h atrás" },
-  { id: 5, type: "agent", message: 'Agente "Suporte 24h" ativado', time: "2h atrás" },
+const recentSubscribers = [
+  { id: 1, name: "Maria Silva", plan: "Business", time: "2 min atrás" },
+  { id: 2, name: "João Santos", plan: "Pro", time: "15 min atrás" },
+  { id: 3, name: "Ana Oliveira", plan: "Starter", time: "32 min atrás" },
+  { id: 4, name: "Carlos Mendes", plan: "Business", time: "1h atrás" },
+  { id: 5, name: "Patricia Lima", plan: "Pro", time: "2h atrás" },
 ];
 
 const Dashboard = () => {
   return (
     <AdminLayout title="Dashboard">
       <div className="space-y-6 max-w-7xl">
-        {/* Stats */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard
-            title="Agentes Ativos"
-            value="12"
-            change="+2"
-            changeType="positive"
-            icon={Bot}
-            description="este mês"
-          />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <StatCard
             title="Clientes"
             value="1.284"
@@ -51,87 +35,54 @@ const Dashboard = () => {
             description="vs. mês anterior"
           />
           <StatCard
-            title="Conversas Hoje"
-            value="347"
-            change="-5%"
-            changeType="negative"
-            icon={MessageSquare}
-            description="vs. ontem"
-          />
-          <StatCard
-            title="Taxa de Resolução"
-            value="94.2%"
-            change="+2.1%"
+            title="Novas Assinaturas"
+            value="110"
+            change="+12%"
             changeType="positive"
             icon={TrendingUp}
-            description="vs. semana anterior"
+            description="esta semana"
           />
         </div>
 
-        {/* Charts */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div className="lg:col-span-2 glass-card rounded-xl p-5">
-            <h3 className="text-sm font-semibold text-foreground mb-4">Conversas por Dia</h3>
-            <ResponsiveContainer width="100%" height={240}>
-              <AreaChart data={conversationData}>
-                <defs>
-                  <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="hsl(22, 91%, 51%)" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="hsl(22, 91%, 51%)" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(216, 33%, 89%)" />
-                <XAxis dataKey="name" tick={{ fill: "hsl(222, 12%, 48%)", fontSize: 12 }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fill: "hsl(222, 12%, 48%)", fontSize: 12 }} axisLine={false} tickLine={false} />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: "hsl(0, 0%, 100%)",
-                    border: "1px solid hsl(216, 33%, 89%)",
-                    borderRadius: "8px",
-                    color: "hsl(228, 30%, 8%)",
-                    fontSize: 12,
-                  }}
-                />
-                <Area type="monotone" dataKey="value" stroke="hsl(22, 91%, 51%)" fill="url(#colorValue)" strokeWidth={2} />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-
-          <div className="glass-card rounded-xl p-5">
-            <h3 className="text-sm font-semibold text-foreground mb-4">Performance dos Agentes</h3>
-            <ResponsiveContainer width="100%" height={240}>
-              <BarChart data={agentPerformance} layout="vertical">
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(216, 33%, 89%)" horizontal={false} />
-                <XAxis type="number" tick={{ fill: "hsl(222, 12%, 48%)", fontSize: 11 }} axisLine={false} tickLine={false} />
-                <YAxis dataKey="name" type="category" tick={{ fill: "hsl(222, 12%, 48%)", fontSize: 11 }} axisLine={false} tickLine={false} width={90} />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: "hsl(0, 0%, 100%)",
-                    border: "1px solid hsl(216, 33%, 89%)",
-                    borderRadius: "8px",
-                    color: "hsl(228, 30%, 8%)",
-                    fontSize: 12,
-                  }}
-                />
-                <Bar dataKey="resolved" fill="hsl(22, 91%, 51%)" radius={[0, 4, 4, 0]} name="Resolvidas" />
-                <Bar dataKey="pending" fill="hsl(240, 14%, 95%)" radius={[0, 4, 4, 0]} name="Pendentes" />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
+        <div className="bg-card rounded-xl border border-border p-5">
+          <h3 className="text-sm font-semibold text-foreground mb-4">Assinaturas por Dia</h3>
+          <ResponsiveContainer width="100%" height={240}>
+            <AreaChart data={subscriptionData}>
+              <defs>
+                <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="hsl(22, 91%, 51%)" stopOpacity={0.3} />
+                  <stop offset="95%" stopColor="hsl(22, 91%, 51%)" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" stroke="hsl(214, 32%, 91%)" />
+              <XAxis dataKey="name" tick={{ fill: "hsl(222, 12%, 48%)", fontSize: 12 }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fill: "hsl(222, 12%, 48%)", fontSize: 12 }} axisLine={false} tickLine={false} />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: "hsl(0, 0%, 100%)",
+                  border: "1px solid hsl(214, 32%, 91%)",
+                  borderRadius: "8px",
+                  color: "hsl(228, 30%, 8%)",
+                  fontSize: 12,
+                }}
+              />
+              <Area type="monotone" dataKey="value" stroke="hsl(22, 91%, 51%)" fill="url(#colorValue)" strokeWidth={2} />
+            </AreaChart>
+          </ResponsiveContainer>
         </div>
 
-        {/* Recent Activity */}
-        <div className="glass-card rounded-xl p-5">
-          <h3 className="text-sm font-semibold text-foreground mb-4">Atividade Recente</h3>
+        <div className="bg-card rounded-xl border border-border p-5">
+          <h3 className="text-sm font-semibold text-foreground mb-4">Assinantes Recentes</h3>
           <div className="space-y-3">
-            {recentActivity.map((item) => (
+            {recentSubscribers.map((item) => (
               <div key={item.id} className="flex items-center gap-3 py-2 border-b border-border/30 last:border-0">
-                <div className="p-1.5 rounded-md bg-primary/10">
-                  {item.type === "client" && <Users className="h-3.5 w-3.5 text-primary" />}
-                  {item.type === "agent" && <Bot className="h-3.5 w-3.5 text-primary" />}
-                  {item.type === "conversation" && <MessageSquare className="h-3.5 w-3.5 text-primary" />}
+                <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-xs font-medium text-primary">
+                  {item.name.split(" ").map(n => n[0]).join("")}
                 </div>
-                <p className="text-sm text-foreground flex-1">{item.message}</p>
+                <div className="flex-1">
+                  <p className="text-sm font-medium text-foreground">{item.name}</p>
+                  <p className="text-xs text-muted-foreground">Plano {item.plan}</p>
+                </div>
                 <span className="text-xs text-muted-foreground flex items-center gap-1">
                   <Clock className="h-3 w-3" />
                   {item.time}
