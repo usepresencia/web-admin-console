@@ -25,7 +25,7 @@ const AgentsPage = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {agents.map((agent) => (
-            <div key={agent.id} className="glass-card rounded-xl p-5 hover:glow-primary transition-shadow animate-fade-in">
+            <div key={agent.id} className="glass-card rounded-xl p-5 hover:shadow-lg transition-shadow animate-fade-in">
               <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center gap-3">
                   <div className="p-2.5 rounded-lg bg-primary/10">

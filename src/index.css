@@ -6,82 +6,51 @@
 
 @layer base {
   :root {
-    --background: 220 20% 97%;
-    --foreground: 220 25% 10%;
+    --background: 240 4% 95%;
+    --foreground: 228 30% 8%;
     --card: 0 0% 100%;
-    --card-foreground: 220 25% 10%;
+    --card-foreground: 228 30% 8%;
     --popover: 0 0% 100%;
-    --popover-foreground: 220 25% 10%;
-    --primary: 185 70% 42%;
+    --popover-foreground: 228 30% 8%;
+    --primary: 22 91% 51%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 220 15% 92%;
-    --secondary-foreground: 220 25% 10%;
-    --muted: 220 15% 94%;
-    --muted-foreground: 220 10% 46%;
-    --accent: 185 70% 42%;
+    --secondary: 240 14% 95%;
+    --secondary-foreground: 228 30% 8%;
+    --muted: 240 14% 95%;
+    --muted-foreground: 222 12% 48%;
+    --accent: 22 91% 51%;
     --accent-foreground: 0 0% 100%;
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 185 70% 42%;
+    --destructive: 0 86% 60%;
+    --destructive-foreground: 214 68% 98%;
+    --border: 216 33% 89%;
+    --input: 216 33% 89%;
+    --ring: 22 91% 51%;
     --radius: 0.75rem;
 
-    --sidebar-background: 222 25% 8%;
+    --sidebar-background: 225 22% 12%;
     --sidebar-foreground: 220 15% 70%;
-    --sidebar-primary: 185 70% 50%;
+    --sidebar-primary: 22 91% 51%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 222 20% 14%;
+    --sidebar-accent: 225 18% 17%;
     --sidebar-accent-foreground: 220 15% 85%;
-    --sidebar-border: 222 20% 16%;
-    --sidebar-ring: 185 70% 50%;
+    --sidebar-border: 225 18% 19%;
+    --sidebar-ring: 22 91% 51%;
 
-    --success: 152 60% 42%;
+    --success: 142 72% 33%;
     --success-foreground: 0 0% 100%;
     --warning: 38 92% 50%;
     --warning-foreground: 0 0% 100%;
     --info: 205 80% 56%;
     --info-foreground: 0 0% 100%;
 
-    --gradient-primary: linear-gradient(135deg, hsl(185 70% 42%), hsl(200 80% 50%));
-    --gradient-card: linear-gradient(135deg, hsl(0 0% 100%), hsl(220 20% 98%));
-    --shadow-card: 0 1px 3px hsl(220 25% 10% / 0.08), 0 4px 12px hsl(220 25% 10% / 0.04);
-    --shadow-elevated: 0 4px 16px hsl(220 25% 10% / 0.1), 0 8px 32px hsl(220 25% 10% / 0.06);
-  }
+    --brand-primary: 22 91% 51%;
+    --brand-primary-light: 24 100% 96%;
+    --brand-primary-dark: 21 91% 40%;
+    --brand-success: 142 72% 33%;
+    --brand-success-light: 138 76% 93%;
 
-  .dark {
-    --background: 222 25% 6%;
-    --foreground: 220 15% 90%;
-    --card: 222 22% 10%;
-    --card-foreground: 220 15% 90%;
-    --popover: 222 22% 10%;
-    --popover-foreground: 220 15% 90%;
-    --primary: 185 70% 50%;
-    --primary-foreground: 222 25% 6%;
-    --secondary: 222 20% 16%;
-    --secondary-foreground: 220 15% 85%;
-    --muted: 222 18% 14%;
-    --muted-foreground: 220 10% 50%;
-    --accent: 185 70% 50%;
-    --accent-foreground: 222 25% 6%;
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 222 18% 16%;
-    --input: 222 18% 16%;
-    --ring: 185 70% 50%;
-
-    --sidebar-background: 222 28% 5%;
-    --sidebar-foreground: 220 15% 60%;
-    --sidebar-primary: 185 70% 50%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 222 22% 10%;
-    --sidebar-accent-foreground: 220 15% 85%;
-    --sidebar-border: 222 20% 12%;
-    --sidebar-ring: 185 70% 50%;
-
-    --gradient-card: linear-gradient(135deg, hsl(222 22% 10%), hsl(222 22% 12%));
-    --shadow-card: 0 1px 3px hsl(0 0% 0% / 0.2), 0 4px 12px hsl(0 0% 0% / 0.15);
-    --shadow-elevated: 0 4px 16px hsl(0 0% 0% / 0.3), 0 8px 32px hsl(0 0% 0% / 0.2);
+    --shadow-card: 0 1px 3px hsl(228 30% 8% / 0.06), 0 4px 12px hsl(228 30% 8% / 0.03);
+    --shadow-elevated: 0 4px 16px hsl(228 30% 8% / 0.08), 0 8px 32px hsl(228 30% 8% / 0.04);
   }
 }
 
@@ -96,18 +65,11 @@
 
 @layer utilities {
   .glass-card {
-    @apply bg-card/80 backdrop-blur-xl border border-border/50;
+    @apply bg-card border border-border/60 rounded-xl;
     box-shadow: var(--shadow-card);
   }
   .glass-card-elevated {
-    @apply bg-card/90 backdrop-blur-xl border border-border/50;
+    @apply bg-card border border-border/60 rounded-xl;
     box-shadow: var(--shadow-elevated);
-  }
-  .text-gradient {
-    @apply bg-clip-text text-transparent;
-    background-image: var(--gradient-primary);
-  }
-  .glow-primary {
-    box-shadow: 0 0 20px hsl(185 70% 50% / 0.15), 0 0 40px hsl(185 70% 50% / 0.05);
   }
 }
