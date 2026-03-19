@@ -10,7 +10,7 @@ interface AdminLayoutProps {
 export function AdminLayout({ children, title }: AdminLayoutProps) {
   return (
     <SidebarProvider>
-      <div className="min-h-screen flex w-full dark">
+      <div className="min-h-screen flex w-full">
         <div className="dark">
           <AdminSidebar />
         </div>

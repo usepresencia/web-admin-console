@@ -61,6 +61,13 @@ export default {
           DEFAULT: "hsl(var(--info))",
           foreground: "hsl(var(--info-foreground))",
         },
+        brand: {
+          DEFAULT: "hsl(var(--brand-primary))",
+          light: "hsl(var(--brand-primary-light))",
+          dark: "hsl(var(--brand-primary-dark))",
+          success: "hsl(var(--brand-success))",
+          "success-light": "hsl(var(--brand-success-light))",
+        },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",
