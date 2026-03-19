@@ -101,20 +101,20 @@ const Dashboard = () => {
             <h3 className="text-sm font-semibold text-foreground mb-4">Performance dos Agentes</h3>
             <ResponsiveContainer width="100%" height={240}>
               <BarChart data={agentPerformance} layout="vertical">
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(222, 18%, 16%)" horizontal={false} />
-                <XAxis type="number" tick={{ fill: "hsl(220, 10%, 50%)", fontSize: 11 }} axisLine={false} tickLine={false} />
-                <YAxis dataKey="name" type="category" tick={{ fill: "hsl(220, 10%, 50%)", fontSize: 11 }} axisLine={false} tickLine={false} width={90} />
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(216, 33%, 89%)" horizontal={false} />
+                <XAxis type="number" tick={{ fill: "hsl(222, 12%, 48%)", fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis dataKey="name" type="category" tick={{ fill: "hsl(222, 12%, 48%)", fontSize: 11 }} axisLine={false} tickLine={false} width={90} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: "hsl(222, 22%, 10%)",
-                    border: "1px solid hsl(222, 18%, 16%)",
+                    backgroundColor: "hsl(0, 0%, 100%)",
+                    border: "1px solid hsl(216, 33%, 89%)",
                     borderRadius: "8px",
-                    color: "hsl(220, 15%, 90%)",
+                    color: "hsl(228, 30%, 8%)",
                     fontSize: 12,
                   }}
                 />
-                <Bar dataKey="resolved" fill="hsl(185, 70%, 50%)" radius={[0, 4, 4, 0]} name="Resolvidas" />
-                <Bar dataKey="pending" fill="hsl(222, 18%, 20%)" radius={[0, 4, 4, 0]} name="Pendentes" />
+                <Bar dataKey="resolved" fill="hsl(22, 91%, 51%)" radius={[0, 4, 4, 0]} name="Resolvidas" />
+                <Bar dataKey="pending" fill="hsl(240, 14%, 95%)" radius={[0, 4, 4, 0]} name="Pendentes" />
               </BarChart>
             </ResponsiveContainer>
           </div>

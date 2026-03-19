@@ -37,7 +37,7 @@ const ConversationsPage = () => {
           {conversations.map((conv) => (
             <div
               key={conv.id}
-              className="glass-card rounded-xl p-4 hover:glow-primary transition-shadow cursor-pointer animate-fade-in"
+              className="glass-card rounded-xl p-4 hover:shadow-lg transition-shadow cursor-pointer animate-fade-in"
             >
               <div className="flex items-start gap-4">
                 <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-xs font-medium text-primary shrink-0">
