@@ -1,16 +1,13 @@
 import {
   LayoutDashboard,
-  Bot,
   Users,
   UserPlus,
-  MessageSquare,
+  Ticket,
   Settings,
-  LogOut,
   ChevronLeft,
   Zap,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
-import { useLocation } from "react-router-dom";
 import {
   Sidebar,
   SidebarContent,
@@ -27,10 +24,9 @@ import {
 
 const mainNav = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
-  { title: "Agentes IA", url: "/agents", icon: Bot },
   { title: "Clientes", url: "/clients", icon: Users },
   { title: "Usuários", url: "/users", icon: UserPlus },
-  { title: "Conversas", url: "/conversations", icon: MessageSquare },
+  { title: "Cupons", url: "/coupons", icon: Ticket },
 ];
 
 const bottomNav = [
@@ -40,7 +36,6 @@ const bottomNav = [
 export function AdminSidebar() {
   const { state, toggleSidebar } = useSidebar();
   const collapsed = state === "collapsed";
-  const location = useLocation();
 
   return (
     <Sidebar collapsible="icon" className="border-r-0">
