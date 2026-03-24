@@ -2,15 +2,26 @@ import { AdminLayout } from "@/components/AdminLayout";
 import { Search, Filter, MoreVertical, Mail, Phone } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const clients = [
-  { id: 1, name: "Maria Silva", email: "maria@example.com", phone: "(11) 99999-1234", plan: "Pro", status: "active", lastContact: "Hoje", conversations: 23 },
-  { id: 2, name: "João Santos", email: "joao@example.com", phone: "(21) 98888-5678", plan: "Business", status: "active", lastContact: "Ontem", conversations: 45 },
-  { id: 3, name: "Ana Oliveira", email: "ana@example.com", phone: "(31) 97777-9012", plan: "Starter", status: "active", lastContact: "3 dias atrás", conversations: 8 },
-  { id: 4, name: "Carlos Mendes", email: "carlos@example.com", phone: "(41) 96666-3456", plan: "Pro", status: "inactive", lastContact: "2 semanas atrás", conversations: 67 },
-  { id: 5, name: "Patricia Lima", email: "patricia@example.com", phone: "(51) 95555-7890", plan: "Business", status: "active", lastContact: "Hoje", conversations: 112 },
-  { id: 6, name: "Roberto Costa", email: "roberto@example.com", phone: "(61) 94444-1234", plan: "Starter", status: "trial", lastContact: "Hoje", conversations: 3 },
+  { id: 1, name: "Maria Silva", email: "maria@example.com", phone: "(11) 99999-1234", plan: "Pro", status: "active" },
+  { id: 2, name: "João Santos", email: "joao@example.com", phone: "(21) 98888-5678", plan: "Business", status: "active" },
+  { id: 3, name: "Ana Oliveira", email: "ana@example.com", phone: "(31) 97777-9012", plan: "Starter", status: "active" },
+  { id: 4, name: "Carlos Mendes", email: "carlos@example.com", phone: "(41) 96666-3456", plan: "Pro", status: "inactive" },
+  { id: 5, name: "Patricia Lima", email: "patricia@example.com", phone: "(51) 95555-7890", plan: "Business", status: "active" },
+  { id: 6, name: "Roberto Costa", email: "roberto@example.com", phone: "(61) 94444-1234", plan: "Starter", status: "trial" },
 ];
+
+const activationMonths = [1, 3, 6, 12];
 
 const ClientsPage = () => {
   return (
@@ -46,8 +57,6 @@ const ClientsPage = () => {
                 <th className="text-left text-[10px] font-medium text-muted-foreground uppercase tracking-wider px-5 py-3">Contato</th>
                 <th className="text-left text-[10px] font-medium text-muted-foreground uppercase tracking-wider px-5 py-3">Plano</th>
                 <th className="text-left text-[10px] font-medium text-muted-foreground uppercase tracking-wider px-5 py-3">Status</th>
-                <th className="text-left text-[10px] font-medium text-muted-foreground uppercase tracking-wider px-5 py-3">Último Contato</th>
-                <th className="text-left text-[10px] font-medium text-muted-foreground uppercase tracking-wider px-5 py-3">Conversas</th>
                 <th className="px-5 py-3"></th>
               </tr>
             </thead>
@@ -76,24 +85,34 @@ const ClientsPage = () => {
                       variant="secondary"
                       className={cn(
                         "text-[10px] font-medium",
-                        client.status === "active" && "bg-success/10 text-success border-success/20",
+                        client.status === "active" && "bg-brand-success-light text-brand-success border-brand-success/20",
                         client.status === "inactive" && "bg-destructive/10 text-destructive border-destructive/20",
-                        client.status === "trial" && "bg-info/10 text-info border-info/20"
+                        client.status === "trial" && "bg-primary/10 text-primary border-primary/20"
                       )}
                     >
                       {client.status === "active" ? "Ativo" : client.status === "inactive" ? "Inativo" : "Trial"}
                     </Badge>
                   </td>
                   <td className="px-5 py-3.5">
-                    <span className="text-xs text-muted-foreground">{client.lastContact}</span>
-                  </td>
-                  <td className="px-5 py-3.5">
-                    <span className="text-sm font-medium text-foreground">{client.conversations}</span>
-                  </td>
-                  <td className="px-5 py-3.5">
-                    <button className="p-1 text-muted-foreground hover:text-foreground rounded">
-                      <MoreVertical className="h-4 w-4" />
-                    </button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button className="p-1 text-muted-foreground hover:text-foreground rounded">
+                          <MoreVertical className="h-4 w-4" />
+                        </button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuSub>
+                          <DropdownMenuSubTrigger>Ativar</DropdownMenuSubTrigger>
+                          <DropdownMenuSubContent>
+                            {activationMonths.map((m) => (
+                              <DropdownMenuItem key={m}>
+                                {m} {m === 1 ? "mês" : "meses"}
+                              </DropdownMenuItem>
+                            ))}
+                          </DropdownMenuSubContent>
+                        </DropdownMenuSub>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </td>
                 </tr>
               ))}
