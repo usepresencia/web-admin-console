@@ -47,8 +47,8 @@ export function AdminSidebar() {
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      <SidebarHeader className="p-4 pb-6">
-        <div className="flex items-center gap-3 overflow-hidden">
+      <SidebarHeader className={cn("p-4 pb-6", collapsed && "flex items-center justify-center px-0")}>
+        <div className={cn("flex items-center gap-3 overflow-hidden", collapsed && "justify-center")}>
           <div className="flex h-10 w-10 shrink-0 items-center justify-center">
             <div className="grid grid-cols-2 gap-0.5">
               <div className="h-4 w-4 rounded-tl-full bg-[hsl(22,91%,51%)]" />
