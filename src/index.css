@@ -27,13 +27,13 @@
     --ring: 22 91% 51%;
     --radius: 0.75rem;
 
-    --sidebar-background: 225 22% 12%;
-    --sidebar-foreground: 220 15% 70%;
+    --sidebar-background: 30 20% 97%;
+    --sidebar-foreground: 228 15% 40%;
     --sidebar-primary: 22 91% 51%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 225 18% 17%;
-    --sidebar-accent-foreground: 220 15% 85%;
-    --sidebar-border: 225 18% 19%;
+    --sidebar-accent: 30 15% 92%;
+    --sidebar-accent-foreground: 228 30% 15%;
+    --sidebar-border: 30 10% 90%;
     --sidebar-ring: 22 91% 51%;
 
     --success: 142 72% 33%;
