@@ -6,6 +6,7 @@ import {
   Settings,
   LogOut,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { NavLink } from "@/components/NavLink";
 import {
   Sidebar,
