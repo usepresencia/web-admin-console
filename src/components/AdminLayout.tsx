@@ -12,7 +12,7 @@ export function AdminLayout({ children, title }: AdminLayoutProps) {
     <SidebarProvider defaultOpen={false}>
       <div className="min-h-screen flex w-full">
         <AdminSidebar />
-        <div className="flex-1 flex flex-col min-w-0">
+        <div className="flex-1 flex flex-col min-w-0 rounded-l-2xl bg-background shadow-[-8px_0_30px_-10px_hsl(228_30%_8%/0.08)] overflow-hidden">
           <header className="h-14 flex items-center justify-between border-b border-border/50 px-4 bg-background/80 backdrop-blur-sm sticky top-0 z-10">
             <div className="flex items-center gap-3">
               <SidebarTrigger className="text-muted-foreground hover:text-foreground" />
