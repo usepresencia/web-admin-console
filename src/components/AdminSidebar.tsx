@@ -4,7 +4,6 @@ import {
   UserPlus,
   Ticket,
   Settings,
-  ChevronLeft,
   LogOut,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
@@ -21,6 +20,7 @@ import {
   SidebarHeader,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { useCallback } from "react";
 
 const principalNav = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
@@ -34,11 +34,19 @@ const configNav = [
 ];
 
 export function AdminSidebar() {
-  const { state, toggleSidebar } = useSidebar();
+  const { state, setOpen } = useSidebar();
   const collapsed = state === "collapsed";
 
+  const handleMouseEnter = useCallback(() => setOpen(true), [setOpen]);
+  const handleMouseLeave = useCallback(() => setOpen(false), [setOpen]);
+
   return (
-    <Sidebar collapsible="icon" className="border-r border-sidebar-border">
+    <Sidebar
+      collapsible="icon"
+      className="border-r border-sidebar-border transition-all duration-300"
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+    >
       <SidebarHeader className="p-4 pb-6">
         <div className="flex items-center gap-3 overflow-hidden">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center">
@@ -122,10 +130,7 @@ export function AdminSidebar() {
               </div>
             )}
             {!collapsed && (
-              <button
-                onClick={toggleSidebar}
-                className="p-1.5 rounded-md text-sidebar-foreground hover:text-sidebar-accent-foreground hover:bg-sidebar-accent transition-colors"
-              >
+              <button className="p-1.5 rounded-md text-sidebar-foreground hover:text-sidebar-accent-foreground hover:bg-sidebar-accent transition-colors">
                 <LogOut className="h-4 w-4" />
               </button>
             )}
