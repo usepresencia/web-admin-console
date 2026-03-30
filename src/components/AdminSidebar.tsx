@@ -6,6 +6,7 @@ import {
   Settings,
   LogOut,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { NavLink } from "@/components/NavLink";
 import {
   Sidebar,
@@ -47,8 +48,8 @@ export function AdminSidebar() {
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      <SidebarHeader className="p-4 pb-6">
-        <div className="flex items-center gap-3 overflow-hidden">
+      <SidebarHeader className={cn("p-4 pb-6", collapsed && "flex items-center justify-center px-0")}>
+        <div className={cn("flex items-center gap-3 overflow-hidden", collapsed && "justify-center")}>
           <div className="flex h-10 w-10 shrink-0 items-center justify-center">
             <div className="grid grid-cols-2 gap-0.5">
               <div className="h-4 w-4 rounded-tl-full bg-[hsl(22,91%,51%)]" />
@@ -117,9 +118,9 @@ export function AdminSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="px-3 pb-4">
-        <div className="border-t border-sidebar-border pt-4">
-          <div className="flex items-center gap-3 px-2">
+      <SidebarFooter className={cn("px-3 pb-4", collapsed && "px-0")}>
+        <div className={cn("border-t border-sidebar-border pt-4", collapsed && "flex flex-col items-center")}>
+          <div className={cn("flex items-center gap-3 px-2", collapsed && "justify-center px-0")}>
             <div className="h-9 w-9 shrink-0 rounded-full bg-sidebar-accent flex items-center justify-center text-xs font-semibold text-sidebar-accent-foreground ring-2 ring-sidebar-primary/30">
               AD
             </div>
