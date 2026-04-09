@@ -4,6 +4,7 @@ import {
   UserPlus,
   Ticket,
   Settings,
+  FileText,
   LogOut,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -31,6 +32,7 @@ const principalNav = [
 
 const configNav = [
   { title: "Cupons", url: "/coupons", icon: Ticket },
+  { title: "Logs", url: "/logs", icon: FileText },
   { title: "Configurações", url: "/settings", icon: Settings },
 ];
 
