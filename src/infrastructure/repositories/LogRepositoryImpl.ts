@@ -1,0 +1,14 @@
+import { adminDb } from "@/infrastructure/firebase/firebaseAdmin";
+import type { LogRepository } from "@/domain/log/LogRepository";
+import type { Log } from "@/domain/log/Log";
+
+export class LogRepositoryImpl implements LogRepository {
+  async findAll(limit = 50): Promise<Log[]> {
+    const snap = await adminDb
+      .collection("logs")
+      .orderBy("timestamp", "desc")
+      .limit(limit)
+      .get();
+    return snap.docs.map((doc) => ({ id: doc.id, ...doc.data() } as Log));
+  }
+}
