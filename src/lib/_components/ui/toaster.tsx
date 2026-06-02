@@ -1,3 +1,5 @@
+"use client";
+
 import { useToast } from "@/lib/_hooks/use-toast";
 import { Toast, ToastClose, ToastDescription, ToastProvider, ToastTitle, ToastViewport } from "@/lib/_components/ui/toast";
 
