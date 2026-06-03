@@ -62,22 +62,22 @@ function SidebarContent() {
       <div className="flex flex-1 flex-col overflow-x-hidden">
         {/* Logo */}
         <div className={cn("flex items-center gap-3 border-b border-border pb-4", !open && "justify-center")}>
-          <div className="grid shrink-0 grid-cols-2 gap-0.5">
-            <div className="h-4 w-4 rounded-tl-full bg-primary" />
-            <div className="h-4 w-4 rounded-tr-full bg-primary/60" />
-            <div className="h-4 w-4 rounded-bl-full bg-warning" />
-            <div className="h-4 w-4 rounded-br-full bg-primary" />
+          <div className={cn("grid shrink-0 grid-cols-2 transition-all duration-300", open ? "gap-0.5" : "gap-px")}>
+            <div className={cn("rounded-tl-full bg-primary transition-all duration-300", open ? "h-4 w-4" : "h-3 w-3")} />
+            <div className={cn("rounded-tr-full bg-primary/60 transition-all duration-300", open ? "h-4 w-4" : "h-3 w-3")} />
+            <div className={cn("rounded-bl-full bg-warning transition-all duration-300", open ? "h-4 w-4" : "h-3 w-3")} />
+            <div className={cn("rounded-br-full bg-primary transition-all duration-300", open ? "h-4 w-4" : "h-3 w-3")} />
           </div>
-          <motion.div
-            animate={{
-              display: animate ? (open ? "flex" : "none") : "flex",
-              opacity: animate ? (open ? 1 : 0) : 1,
-            }}
-            className="flex flex-col"
-          >
-            <span className="text-base font-bold text-foreground">AgentFlow</span>
-            <span className="text-xs text-muted-foreground">Admin Panel</span>
-          </motion.div>
+          {open && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="flex min-w-0 flex-col"
+            >
+              <span className="text-base font-bold text-foreground">AgentFlow</span>
+              <span className="text-xs text-muted-foreground">Admin Panel</span>
+            </motion.div>
+          )}
         </div>
 
         {/* Nav */}
