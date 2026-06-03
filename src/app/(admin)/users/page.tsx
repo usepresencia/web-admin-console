@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import { AdminLayout } from "@/lib/_components/AdminLayout";
-import { getUsers } from "@/app/actions/users";
+import { getUsers } from "@/actions/users";
 import { UsersManager } from "./_components/UsersManager";
 
 export default async function UsersPage() {

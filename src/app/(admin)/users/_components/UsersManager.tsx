@@ -9,9 +9,9 @@ import { Label } from "@/lib/_components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/lib/_components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/lib/_components/ui/table";
 import { Badge } from "@/lib/_components/ui/badge";
-import { createUser, deleteUser } from "@/app/actions/users";
-import type { UserViewModel } from "@/presentation/user/UserViewModel";
-import type { UserRole } from "@/domain/user/User";
+import { createUser, deleteUser } from "@/actions/users";
+import type { UserViewModel } from "@/api/presentation/user/UserViewModel";
+import type { UserRole } from "@/api/domain/user/User";
 
 const roleBadgeStyle: Record<string, string> = {
   Admin: "bg-primary/20 text-primary border-primary/30",

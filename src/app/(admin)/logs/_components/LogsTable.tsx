@@ -1,6 +1,6 @@
 import { Badge } from "@/lib/_components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/lib/_components/ui/table";
-import type { LogViewModel } from "@/presentation/log/LogViewModel";
+import type { LogViewModel } from "@/api/presentation/log/LogViewModel";
 
 export function LogsTable({ logs }: { logs: LogViewModel[] }) {
   return (

@@ -1,0 +1,20 @@
+import { getAdminDb } from "@/api/infrastructure/firebase/firebaseAdmin";
+import type { UserRepository } from "@/api/domain/user/UserRepository";
+import type { User } from "@/api/domain/user/User";
+
+export class UserRepositoryImpl implements UserRepository {
+  async findAll(): Promise<User[]> {
+    const snap = await getAdminDb().collection("admin_users").orderBy("createdAt", "desc").get();
+    return snap.docs.map((doc) => ({ id: doc.id, ...doc.data() } as User));
+  }
+
+  async create(data: Omit<User, "id" | "createdAt">): Promise<User> {
+    const createdAt = new Date().toISOString().split("T")[0];
+    const ref = await getAdminDb().collection("admin_users").add({ ...data, createdAt });
+    return { id: ref.id, ...data, createdAt };
+  }
+
+  async delete(id: string): Promise<void> {
+    await getAdminDb().collection("admin_users").doc(id).delete();
+  }
+}

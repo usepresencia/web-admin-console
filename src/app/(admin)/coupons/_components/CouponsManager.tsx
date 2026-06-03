@@ -7,10 +7,10 @@ import { Input } from "@/lib/_components/ui/input";
 import { Label } from "@/lib/_components/ui/label";
 import { Button } from "@/lib/_components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/lib/_components/ui/select";
-import { createCoupon, deleteCoupon } from "@/app/actions/coupons";
+import { createCoupon, deleteCoupon } from "@/actions/coupons";
 import { cn } from "@/lib/_utils/utils";
-import type { CouponViewModel } from "@/presentation/coupon/CouponViewModel";
-import type { CouponType } from "@/domain/coupon/Coupon";
+import type { CouponViewModel } from "@/api/presentation/coupon/CouponViewModel";
+import type { CouponType } from "@/api/domain/coupon/Coupon";
 
 export function CouponsManager({ initialCoupons }: { initialCoupons: CouponViewModel[] }) {
   const [coupons, setCoupons] = useState(initialCoupons);

@@ -7,9 +7,9 @@ import {
   DropdownMenuTrigger, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger,
 } from "@/lib/_components/ui/dropdown-menu";
 import { ClientStatusBadge } from "./ClientStatusBadge";
-import { updateClientStatus } from "@/app/actions/clients";
-import type { ClientViewModel } from "@/presentation/client/ClientViewModel";
-import type { Client } from "@/domain/client/Client";
+import { updateClientStatus } from "@/actions/clients";
+import type { ClientViewModel } from "@/api/presentation/client/ClientViewModel";
+import type { Client } from "@/api/domain/client/Client";
 
 const activationMonths = [1, 3, 6, 12];
 
