@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { Search, Filter, MoreVertical, Mail, Phone } from "lucide-react";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
@@ -15,6 +15,7 @@ const activationMonths = [1, 3, 6, 12];
 
 export function ClientsTable({ clients }: { clients: ClientViewModel[] }) {
   const [search, setSearch] = useState("");
+  const [isPending, startTransition] = useTransition();
   const filtered = clients.filter(
     (c) => c.name.toLowerCase().includes(search.toLowerCase()) || c.email.toLowerCase().includes(search.toLowerCase())
   );
@@ -71,24 +72,24 @@ export function ClientsTable({ clients }: { clients: ClientViewModel[] }) {
                   </div>
                 </td>
                 <td className="px-5 py-3.5"><span className="text-xs font-medium text-foreground">{client.plan}</span></td>
-                <td className="px-5 py-3.5"><ClientStatusBadge status={client.status} /></td>
+                <td className="px-5 py-3.5"><ClientStatusBadge status={client.status} label={client.statusLabel} /></td>
                 <td className="px-5 py-3.5">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <button className="p-1 text-muted-foreground hover:text-foreground rounded"><MoreVertical className="h-4 w-4" /></button>
+                      <button className="p-1 text-muted-foreground hover:text-foreground rounded" disabled={isPending}><MoreVertical className="h-4 w-4" /></button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuSub>
                         <DropdownMenuSubTrigger>Ativar</DropdownMenuSubTrigger>
                         <DropdownMenuSubContent>
                           {activationMonths.map((m) => (
-                            <DropdownMenuItem key={m} onSelect={() => updateClientStatus(client.id, "active" as Client["status"])}>
+                            <DropdownMenuItem key={m} onSelect={() => startTransition(() => updateClientStatus(client.id, "active" as Client["status"]))}>
                               {m} {m === 1 ? "mês" : "meses"}
                             </DropdownMenuItem>
                           ))}
                         </DropdownMenuSubContent>
                       </DropdownMenuSub>
-                      <DropdownMenuItem onSelect={() => updateClientStatus(client.id, "inactive")}>Desativar</DropdownMenuItem>
+                      <DropdownMenuItem onSelect={() => startTransition(() => updateClientStatus(client.id, "inactive"))}>Desativar</DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </td>

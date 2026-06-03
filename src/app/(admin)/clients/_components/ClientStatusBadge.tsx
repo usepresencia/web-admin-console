@@ -9,16 +9,10 @@ const styles: Record<Status, string> = {
   trial: "bg-primary/10 text-primary border-primary/20",
 };
 
-const labels: Record<Status, string> = {
-  active: "Ativo",
-  inactive: "Inativo",
-  trial: "Trial",
-};
-
-export function ClientStatusBadge({ status }: { status: Status }) {
+export function ClientStatusBadge({ status, label }: { status: Status; label: string }) {
   return (
     <Badge variant="secondary" className={cn("text-[10px] font-medium", styles[status])}>
-      {labels[status]}
+      {label}
     </Badge>
   );
 }

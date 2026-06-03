@@ -2,13 +2,12 @@
 
 import { useState, useTransition } from "react";
 import { Ticket, Trash2 } from "lucide-react";
-import { Badge } from "@/lib/_components/ui/badge";
 import { Input } from "@/lib/_components/ui/input";
 import { Label } from "@/lib/_components/ui/label";
 import { Button } from "@/lib/_components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/lib/_components/ui/select";
 import { createCoupon, deleteCoupon } from "@/actions/coupons";
-import { cn } from "@/lib/_utils/utils";
+import { CouponStatusBadge } from "./CouponStatusBadge";
 import type { CouponViewModel } from "@/api/presentation/coupon/CouponViewModel";
 import type { CouponType } from "@/api/domain/coupon/Coupon";
 
@@ -83,11 +82,7 @@ export function CouponsManager({ initialCoupons }: { initialCoupons: CouponViewM
                 </td>
                 <td className="px-5 py-3.5 text-sm text-foreground">{coupon.discount}{coupon.typeLabel}</td>
                 <td className="px-5 py-3.5">
-                  <Badge variant="secondary" className={cn("text-[10px]",
-                    coupon.status === "active" ? "bg-brand-success-light text-brand-success border-brand-success/20" : "bg-destructive/10 text-destructive border-destructive/20"
-                  )}>
-                    {coupon.statusLabel}
-                  </Badge>
+                  <CouponStatusBadge status={coupon.status} label={coupon.statusLabel} />
                 </td>
                 <td className="px-5 py-3.5">
                   <button disabled={isPending} onClick={() => handleDelete(coupon.id)}
