@@ -21,7 +21,7 @@ export function ClientsTable({ clients }: { clients: ClientViewModel[] }) {
   );
 
   return (
-    <div className="space-y-6 max-w-7xl">
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
         <p className="text-sm text-muted-foreground">Gerencie sua base de clientes</p>
         <button className="px-4 py-2 text-sm font-medium bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors">

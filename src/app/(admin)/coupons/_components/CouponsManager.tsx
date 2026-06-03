@@ -36,7 +36,7 @@ export function CouponsManager({ initialCoupons }: { initialCoupons: CouponViewM
   };
 
   return (
-    <div className="space-y-6 max-w-4xl">
+    <div className="space-y-6 max-w-4xl mx-auto">
       <div className="glass-card p-5 rounded-xl">
         <h3 className="text-sm font-semibold text-foreground mb-4 flex items-center gap-2">
           <Ticket className="h-4 w-4 text-primary" /> Criar Cupom

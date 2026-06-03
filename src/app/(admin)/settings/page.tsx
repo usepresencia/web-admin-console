@@ -13,7 +13,7 @@ const sections = [
 export default function SettingsPage() {
   return (
     <AdminLayout title="Configurações">
-      <div className="space-y-6 max-w-3xl">
+      <div className="space-y-6 max-w-3xl mx-auto">
         <p className="text-sm text-muted-foreground">Gerencie as configurações do sistema</p>
         <div className="space-y-2">
           {sections.map((section) => (

@@ -14,7 +14,7 @@ const recentSubscribers = [
 export default function DashboardPage() {
   return (
     <AdminLayout title="Dashboard">
-      <div className="space-y-6 max-w-7xl">
+      <div className="space-y-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <StatCard title="Clientes" value="1.284" change="+18%" changeType="positive" icon={Users} description="vs. mês anterior" />
           <StatCard title="Novas Assinaturas" value="110" change="+12%" changeType="positive" icon={TrendingUp} description="esta semana" />
