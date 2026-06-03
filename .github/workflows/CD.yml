@@ -73,7 +73,7 @@ jobs:
             echo "Aguardando aplicação subir..."
             sleep 15
 
-            if curl -f https://admin.agendaflow.com.br/api/health; then
+            if curl -f https://admin.agendaflow.com.br/v1/health; then
               echo "Deploy validado com sucesso."
               rm -f "${ENV_FILE}.bak"
             else
