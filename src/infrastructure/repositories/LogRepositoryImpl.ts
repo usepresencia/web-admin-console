@@ -1,10 +1,10 @@
-import { adminDb } from "@/infrastructure/firebase/firebaseAdmin";
+import { getAdminDb } from "@/infrastructure/firebase/firebaseAdmin";
 import type { LogRepository } from "@/domain/log/LogRepository";
 import type { Log } from "@/domain/log/Log";
 
 export class LogRepositoryImpl implements LogRepository {
   async findAll(limit = 50): Promise<Log[]> {
-    const snap = await adminDb
+    const snap = await getAdminDb()
       .collection("logs")
       .orderBy("timestamp", "desc")
       .limit(limit)
