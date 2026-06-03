@@ -138,7 +138,7 @@ function SidebarContent() {
           }}
           className="mt-2 text-center text-[10px] text-muted-foreground"
         >
-          v0.0.1
+          v{process.env.NEXT_PUBLIC_APP_VERSION ?? "0.0.0"}
         </motion.p>
       </div>
     </div>
