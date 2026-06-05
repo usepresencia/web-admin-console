@@ -7,7 +7,18 @@ import { cookies } from 'next/headers';
 
 const COOKIE_NAME = 'presencia_admin_session';
 
+const DEV_SESSION: SessionPayload = {
+    uid: 'dev-bypass',
+    email: 'dev@presencia.local',
+    platformRole: 'INTERNAL_ADMIN',
+};
+
+function isDevBypass(): boolean {
+    return process.env.NODE_ENV !== 'production' && process.env.DEV_AUTH_BYPASS === 'true';
+}
+
 export async function getSession(): Promise<SessionPayload | null> {
+    if (isDevBypass()) return DEV_SESSION;
     const cookieStore = await cookies();
     const token = cookieStore.get(COOKIE_NAME)?.value;
     if (!token) return null;

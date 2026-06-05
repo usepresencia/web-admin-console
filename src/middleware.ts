@@ -14,10 +14,12 @@ function hasValidSessionCookie(req: NextRequest): boolean {
     return value.split('.').length === 3;
 }
 
+const DEV_BYPASS = process.env.NODE_ENV !== 'production' && process.env.DEV_AUTH_BYPASS === 'true';
+
 export function middleware(req: NextRequest) {
     const { pathname } = req.nextUrl;
 
-    if (isPublic(pathname)) return NextResponse.next();
+    if (DEV_BYPASS || isPublic(pathname)) return NextResponse.next();
 
     if (!hasValidSessionCookie(req)) {
         return NextResponse.redirect(new URL('/unauthorized', req.url));
