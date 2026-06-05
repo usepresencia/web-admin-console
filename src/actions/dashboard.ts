@@ -1,8 +1,10 @@
-"use server";
+'use server';
 
-import { RepositoryFactory } from "@/api/infrastructure/repositories/RepositoryFactory";
-import { GetDashboardStatsUseCase } from "@/api/application/client/GetDashboardStatsUseCase";
+import { GetDashboardStatsUseCase } from '@/api/application/client/GetDashboardStatsUseCase';
+import { RepositoryFactory } from '@/api/infrastructure/repositories/RepositoryFactory';
+import { assertSession } from '@/lib/auth/session';
 
 export async function getDashboardStats() {
-  return new GetDashboardStatsUseCase(RepositoryFactory.clients()).execute();
+    await assertSession();
+    return new GetDashboardStatsUseCase(RepositoryFactory.clients()).execute();
 }
