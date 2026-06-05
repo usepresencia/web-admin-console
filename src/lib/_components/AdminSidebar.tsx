@@ -1,7 +1,8 @@
 "use client";
 
-import { LayoutDashboard, Users, UserPlus, Ticket, Settings, FileText, LogOut } from "lucide-react";
-import { motion } from "framer-motion";
+import { LayoutDashboard, Users, UserPlus, Ticket, FileText, LogOut } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/_utils/utils";
@@ -17,7 +18,6 @@ const principalNav = [
 const configNav = [
   { title: "Cupons", href: "/coupons", icon: Ticket },
   { title: "Logs", href: "/logs", icon: FileText },
-  { title: "Configurações", href: "/settings", icon: Settings },
 ];
 
 function NavItem({ href, icon: Icon, title, exact = false }: {
@@ -34,13 +34,13 @@ function NavItem({ href, icon: Icon, title, exact = false }: {
     <Link
       href={href}
       className={cn(
-        "flex items-center gap-2 rounded-lg px-2 py-2 transition-colors",
+        "flex items-center gap-2 rounded-lg p-2 transition-colors",
         isActive
           ? "bg-primary text-primary-foreground"
           : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
       )}
     >
-      <Icon className="h-5 w-5 shrink-0" />
+      <Icon className="size-5 shrink-0" />
       <motion.span
         animate={{
           display: animate ? (open ? "inline-block" : "none") : "inline-block",
@@ -62,22 +62,27 @@ function SidebarContent() {
       <div className="flex flex-1 flex-col overflow-x-hidden">
         {/* Logo */}
         <div className={cn("flex items-center gap-3 border-b border-border pb-4", !open && "justify-center")}>
-          <div className={cn("grid shrink-0 grid-cols-2 transition-all duration-300", open ? "gap-0.5" : "gap-px")}>
-            <div className={cn("rounded-tl-full bg-primary transition-all duration-300", open ? "h-4 w-4" : "h-3 w-3")} />
-            <div className={cn("rounded-tr-full bg-primary/60 transition-all duration-300", open ? "h-4 w-4" : "h-3 w-3")} />
-            <div className={cn("rounded-bl-full bg-warning transition-all duration-300", open ? "h-4 w-4" : "h-3 w-3")} />
-            <div className={cn("rounded-br-full bg-primary transition-all duration-300", open ? "h-4 w-4" : "h-3 w-3")} />
-          </div>
-          {open && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="flex min-w-0 flex-col"
-            >
-              <span className="text-base font-bold text-foreground">AgentFlow</span>
-              <span className="text-xs text-muted-foreground">Admin Panel</span>
-            </motion.div>
-          )}
+          <Image
+            src="/icon-logo-presencia-v1.0.png"
+            alt="Presencia"
+            width={40}
+            height={40}
+            quality={100}
+            className={cn("shrink-0 object-contain transition-all", open ? "size-10" : "size-8")}
+          />
+          <AnimatePresence>
+            {open && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="flex min-w-0 flex-1 flex-col items-start gap-1"
+              >
+                <span className="text-base font-bold text-foreground">Presencia</span>
+                <span className="text-xs text-muted-foreground">Admin Panel</span>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
         {/* Nav */}
@@ -107,7 +112,7 @@ function SidebarContent() {
       {/* Footer */}
       <div className="border-t border-border pt-4">
         <div className={cn("flex items-center gap-3", !open && "justify-center")}>
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sidebar-accent text-xs font-semibold text-sidebar-accent-foreground ring-2 ring-sidebar-primary/30">
+          <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-sidebar-accent text-xs font-semibold text-sidebar-accent-foreground ring-2 ring-sidebar-primary/30">
             AD
           </div>
           <motion.div
@@ -128,7 +133,7 @@ function SidebarContent() {
             className="shrink-0 text-muted-foreground hover:text-foreground"
             aria-label="Sair"
           >
-            <LogOut className="h-4 w-4" />
+            <LogOut className="size-4" />
           </motion.button>
         </div>
         <motion.p
