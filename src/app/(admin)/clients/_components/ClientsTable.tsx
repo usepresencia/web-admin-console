@@ -1,25 +1,45 @@
 'use client';
 
-import { updateClientStatus } from '@/actions/clients';
+import { generateClientLoginUrl, getClientTenants, updateClientStatus } from '@/actions/clients';
 import type { Client } from '@/api/domain/client/Client';
 import type { ClientViewModel } from '@/api/presentation/client/ClientViewModel';
+import type { ClientTenantViewModel } from '@/api/presentation/tenant/ClientTenantViewModel';
+import { Badge } from '@/lib/_components/ui/badge';
 import { Button } from '@/lib/_components/ui/button';
 import { DataTable, type DataTableColumn } from '@/lib/_components/ui/data-table';
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
+    DropdownMenuSeparator,
     DropdownMenuSub,
     DropdownMenuSubContent,
     DropdownMenuSubTrigger,
     DropdownMenuTrigger,
 } from '@/lib/_components/ui/dropdown-menu';
-import { MoreVertical, UserPlus } from 'lucide-react';
-import { useState, useTransition } from 'react';
+import { cn } from '@/lib/_utils/utils';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Building2, ExternalLink, Loader2, MoreVertical, UserPlus, X } from 'lucide-react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import { ClientStatusBadge } from './ClientStatusBadge';
 import { NewClientModal } from './NewClientModal';
 
 const activationMonths = [1, 3, 6, 12];
+
+const tenantRoleBadgeStyle: Record<string, string> = {
+    ADMIN: 'bg-primary/20 text-primary border-primary/30',
+    RECEPTION: 'bg-blue-500/20 text-blue-600 border-blue-500/30',
+    PROFESSIONAL: 'bg-violet-500/20 text-violet-600 border-violet-500/30',
+    CLIENT: 'bg-muted text-muted-foreground border-border',
+    SUPPORT: 'bg-warning/20 text-warning border-warning/30',
+};
+
+function formatJoinedAt(iso: string | null): string | null {
+    if (!iso) return null;
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return null;
+    return d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+}
 
 function formatPhoneDisplay(e164: string): string {
     const digits = e164.replace(/\D/g, '').replace(/^55/, '');
@@ -34,6 +54,54 @@ export function ClientsTable({ clients: initialClients }: { clients: ClientViewM
     const [clients, setClients] = useState(initialClients);
     const [modalOpen, setModalOpen] = useState(false);
     const [isPending, startTransition] = useTransition();
+
+    const [sheetClient, setSheetClient] = useState<ClientViewModel | null>(null);
+    const [tenants, setTenants] = useState<ClientTenantViewModel[] | null>(null);
+    const [loginPending, setLoginPending] = useState<string | null>(null);
+    const abortRef = useRef<AbortController | null>(null);
+
+    const closeSheet = () => {
+        abortRef.current?.abort();
+        setSheetClient(null);
+        setTenants(null);
+    };
+
+    const handleTenantLogin = async (tenantId: string) => {
+        if (!sheetClient?.firebaseUid || loginPending) return;
+        setLoginPending(tenantId);
+        try {
+            const url = await generateClientLoginUrl(sheetClient.firebaseUid, tenantId);
+            window.open(url, '_blank', 'noopener,noreferrer');
+        } catch (err) {
+            console.error('[handleTenantLogin] failed to generate login URL', err);
+        } finally {
+            setLoginPending(null);
+        }
+    };
+
+    // Fetch tenants whenever the selected client changes
+    useEffect(() => {
+        if (!sheetClient?.firebaseUid) return;
+        const uid = sheetClient.firebaseUid;
+
+        abortRef.current?.abort();
+        abortRef.current = new AbortController();
+
+        setTenants(null);
+        getClientTenants(uid)
+            .then(data => setTenants(data))
+            .catch(() => setTenants([]));
+
+        return () => abortRef.current?.abort();
+    }, [sheetClient?.firebaseUid]);
+
+    // Close on Escape
+    useEffect(() => {
+        if (!sheetClient) return;
+        const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeSheet();
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [sheetClient]);
 
     const columns: DataTableColumn<ClientViewModel>[] = [
         {
@@ -94,6 +162,14 @@ export function ClientsTable({ clients: initialClients }: { clients: ClientViewM
                         </button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
+                        <DropdownMenuItem
+                            onClick={() => setSheetClient(row)}
+                            disabled={!row.firebaseUid}
+                        >
+                            <Building2 className="mr-2 size-4" />
+                            Ver estabelecimentos
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
                         <DropdownMenuSub>
                             <DropdownMenuSubTrigger>Ativar</DropdownMenuSubTrigger>
                             <DropdownMenuSubContent>
@@ -147,6 +223,150 @@ export function ClientsTable({ clients: initialClients }: { clients: ClientViewM
                 onOpenChange={setModalOpen}
                 onCreated={client => setClients(prev => [client, ...prev])}
             />
+
+            <AnimatePresence>
+                {sheetClient && (
+                    <>
+                        {/* Backdrop */}
+                        <motion.div
+                            key="backdrop"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.2 }}
+                            className="bg-background/20 fixed inset-0 z-40 backdrop-blur-md"
+                            onClick={closeSheet}
+                        />
+
+                        {/* Panel — mesma linguagem visual do painel principal do AdminLayout */}
+                        <motion.div
+                            key="panel"
+                            initial={{ x: '100%' }}
+                            animate={{ x: 0 }}
+                            exit={{ x: '100%' }}
+                            transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+                            className="border-primary/5 bg-muted fixed top-0 right-0 z-50 flex h-full w-110 max-w-full flex-col overflow-hidden rounded-l-4xl border-l shadow-xl"
+                        >
+                            {/* Header */}
+                            <header className="bg-muted/80 shrink-0 px-6 pt-6 pb-4 backdrop-blur-sm">
+                                <div className="flex items-start justify-between">
+                                    <div className="min-w-0 flex-1">
+                                        <div className="flex items-center gap-2">
+                                            <Building2 className="text-primary size-4 shrink-0" />
+                                            <h2 className="text-foreground text-lg font-bold">
+                                                Estabelecimentos
+                                            </h2>
+                                        </div>
+                                        <p className="text-muted-foreground mt-0.5 truncate text-sm">
+                                            {sheetClient.name} · {sheetClient.email}
+                                        </p>
+                                    </div>
+                                    <button
+                                        onClick={closeSheet}
+                                        className="text-muted-foreground hover:text-foreground ml-3 shrink-0 rounded-md p-1 transition-colors"
+                                        aria-label="Fechar"
+                                    >
+                                        <X className="size-5" />
+                                    </button>
+                                </div>
+                                <div className="bg-primary/30 mt-4 h-px" />
+                            </header>
+
+                            {/* Content */}
+                            <div className="flex-1 overflow-y-auto p-6">
+                                {tenants === null ? (
+                                    <div className="flex items-center justify-center py-16">
+                                        <Loader2 className="text-muted-foreground size-5 animate-spin" />
+                                    </div>
+                                ) : tenants.length === 0 ? (
+                                    <div className="flex flex-col items-center justify-center gap-3 py-16">
+                                        <Building2 className="text-muted-foreground/30 size-10" />
+                                        <p className="text-muted-foreground text-center text-sm">
+                                            Nenhum estabelecimento vinculado.
+                                        </p>
+                                    </div>
+                                ) : (
+                                    <div className="space-y-3">
+                                        {tenants.map((tenant, i) => (
+                                            <motion.div
+                                                key={tenant.tenantId}
+                                                initial={{ opacity: 0, y: 10 }}
+                                                animate={{ opacity: 1, y: 0 }}
+                                                transition={{ delay: i * 0.06 }}
+                                                onClick={() => handleTenantLogin(tenant.tenantId)}
+                                                className="bg-card hover:border-primary/30 hover:bg-card/80 relative cursor-pointer space-y-3 rounded-xl border p-4 transition-colors"
+                                            >
+                                                {loginPending === tenant.tenantId && (
+                                                    <div className="bg-background/60 absolute inset-0 z-10 flex items-center justify-center rounded-xl backdrop-blur-sm">
+                                                        <Loader2 className="text-primary size-5 animate-spin" />
+                                                    </div>
+                                                )}
+
+                                                {/* Row 1 — nome + badges de estado */}
+                                                <div className="flex items-start justify-between gap-3">
+                                                    <div className="min-w-0 flex-1">
+                                                        <div className="flex items-center gap-1.5">
+                                                            <p className="text-foreground truncate text-sm font-semibold">
+                                                                {tenant.tenantName}
+                                                            </p>
+                                                            <ExternalLink className="text-muted-foreground/50 size-3 shrink-0" />
+                                                        </div>
+                                                        {tenant.niche ? (
+                                                            <p className="text-muted-foreground mt-0.5 truncate text-xs capitalize">
+                                                                {tenant.niche}
+                                                            </p>
+                                                        ) : tenant.tenantSlug ? (
+                                                            <p className="text-muted-foreground mt-0.5 truncate font-mono text-xs">
+                                                                /{tenant.tenantSlug}
+                                                            </p>
+                                                        ) : null}
+                                                    </div>
+                                                    <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                                                        {tenant.isSandbox && (
+                                                            <Badge
+                                                                variant="secondary"
+                                                                className="bg-muted text-muted-foreground border-border px-2"
+                                                            >
+                                                                Sandbox
+                                                            </Badge>
+                                                        )}
+                                                        {!tenant.isActive && (
+                                                            <Badge
+                                                                variant="secondary"
+                                                                className="bg-destructive/10 text-destructive border-destructive/20 px-2"
+                                                            >
+                                                                Inativo
+                                                            </Badge>
+                                                        )}
+                                                    </div>
+                                                </div>
+
+                                                {/* Row 2 — role + data de entrada */}
+                                                <div className="flex items-center justify-between gap-2">
+                                                    <Badge
+                                                        variant="secondary"
+                                                        className={cn(
+                                                            'px-2',
+                                                            tenantRoleBadgeStyle[tenant.role] ?? '',
+                                                        )}
+                                                    >
+                                                        {tenant.roleLabel}
+                                                    </Badge>
+                                                    {formatJoinedAt(tenant.joinedAt) && (
+                                                        <p className="text-muted-foreground text-xs">
+                                                            Desde {formatJoinedAt(tenant.joinedAt)}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                            </motion.div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        </motion.div>
+                    </>
+                )}
+            </AnimatePresence>
         </>
     );
 }

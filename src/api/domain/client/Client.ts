@@ -2,6 +2,7 @@ export type ClientStatus = 'active' | 'inactive' | 'trial';
 
 export interface Client {
     id: string;
+    firebaseUid?: string;
     name: string;
     email: string;
     phone: string;

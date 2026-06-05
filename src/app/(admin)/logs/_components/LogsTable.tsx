@@ -1,5 +1,6 @@
 import type { LogLevel } from '@/api/domain/log/Log';
 import type { LogViewModel } from '@/api/presentation/log/LogViewModel';
+import { Badge } from '@/lib/_components/ui/badge';
 import {
     Table,
     TableBody,
@@ -8,6 +9,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/lib/_components/ui/table';
+import { cn } from '@/lib/_utils/utils';
 
 const levelStyle: Record<LogLevel, string> = {
     error: 'bg-destructive/15 text-destructive border-destructive/30',
@@ -43,11 +45,15 @@ export function LogsTable({ logs }: { logs: LogViewModel[] }) {
                             <TableCell className="text-sm">{log.service}</TableCell>
                             <TableCell className="text-sm">{log.message}</TableCell>
                             <TableCell className="text-center">
-                                <span
-                                    className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${levelStyle[log.level]}`}
+                                <Badge
+                                    variant="secondary"
+                                    className={cn(
+                                        'px-2 text-[10px] uppercase',
+                                        levelStyle[log.level],
+                                    )}
                                 >
                                     {log.level}
-                                </span>
+                                </Badge>
                             </TableCell>
                         </TableRow>
                     ))}

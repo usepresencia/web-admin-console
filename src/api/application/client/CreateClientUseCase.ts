@@ -13,6 +13,7 @@ export class CreateClientUseCase {
         });
         return {
             id: client.id,
+            firebaseUid: client.firebaseUid,
             name: client.name,
             email: client.email,
             phone: client.phone,

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-const COOKIE_NAME = 'presencia_admin_session';
+const COOKIE_NAME = 'admin_session';
 const PUBLIC_PATHS = ['/api/auth', '/unauthorized'];
 
 function isPublic(pathname: string): boolean {

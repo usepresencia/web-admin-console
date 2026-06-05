@@ -1,0 +1,16 @@
+import type { ClientTenant } from '@/api/domain/tenant/ClientTenant';
+import type { ClientTenantRepository } from '@/api/domain/tenant/ClientTenantRepository';
+
+export class ClientTenantRepositoryImpl implements ClientTenantRepository {
+    constructor(private readonly bearerToken: string) {}
+
+    async findByFirebaseUid(firebaseUid: string): Promise<ClientTenant[]> {
+        const res = await fetch(`${process.env.API_AGENDAFLOW_URL}/users/${firebaseUid}/tenants`, {
+            headers: { Authorization: `Bearer ${this.bearerToken}` },
+            next: { revalidate: 0 },
+        });
+        if (res.status === 404) return [];
+        if (!res.ok) throw new Error(`Tenant API error: ${res.status}`);
+        return res.json();
+    }
+}

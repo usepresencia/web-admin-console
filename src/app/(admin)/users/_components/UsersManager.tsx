@@ -2,8 +2,10 @@
 
 import { deleteUser } from '@/actions/users';
 import type { UserViewModel } from '@/api/presentation/user/UserViewModel';
+import { Badge } from '@/lib/_components/ui/badge';
 import { Button } from '@/lib/_components/ui/button';
 import { DataTable, type DataTableColumn } from '@/lib/_components/ui/data-table';
+import { cn } from '@/lib/_utils/utils';
 import { Trash2, UserPlus } from 'lucide-react';
 import { useState, useTransition } from 'react';
 import { NewUserModal } from './NewUserModal';
@@ -40,11 +42,12 @@ export function UsersManager({ initialUsers }: { initialUsers: UserViewModel[] }
             sortable: true,
             className: 'text-center',
             render: value => (
-                <span
-                    className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${roleBadgeStyle[String(value)] ?? ''}`}
+                <Badge
+                    variant="secondary"
+                    className={cn('px-2', roleBadgeStyle[String(value)] ?? '')}
                 >
                     {String(value)}
-                </span>
+                </Badge>
             ),
         },
         {
