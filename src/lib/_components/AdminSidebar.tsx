@@ -7,24 +7,24 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/_utils/utils";
 import { SidebarBody, useSidebar } from "@/lib/_components/ui/sidebar";
+import { useAuth } from "@/lib/auth/AuthContext";
+import { signOut } from "@/actions/auth";
 import type { LucideIcon } from "lucide-react";
+import type { PlatformRole } from "@/lib/auth/AuthContext";
 
 const principalNav = [
-  { title: "Dashboard", href: "/", icon: LayoutDashboard, exact: true },
-  { title: "Clientes", href: "/clients", icon: Users },
-  { title: "Usuários", href: "/users", icon: UserPlus },
+  { title: "Dashboard", href: "/", icon: LayoutDashboard, exact: true, roles: ["INTERNAL_ADMIN", "INTERNAL_SUPPORT"] as PlatformRole[] },
+  { title: "Clientes",  href: "/clients", icon: Users,         roles: ["INTERNAL_ADMIN", "INTERNAL_SUPPORT"] as PlatformRole[] },
+  { title: "Usuários",  href: "/users",   icon: UserPlus,      roles: ["INTERNAL_ADMIN"] as PlatformRole[] },
 ];
 
 const configNav = [
-  { title: "Cupons", href: "/coupons", icon: Ticket },
-  { title: "Logs", href: "/logs", icon: FileText },
+  { title: "Cupons", href: "/coupons", icon: Ticket,   roles: ["INTERNAL_ADMIN", "INTERNAL_BILLING"] as PlatformRole[] },
+  { title: "Logs",   href: "/logs",    icon: FileText,  roles: ["INTERNAL_ADMIN", "INTERNAL_SUPPORT"] as PlatformRole[] },
 ];
 
 function NavItem({ href, icon: Icon, title, exact = false }: {
-  href: string;
-  icon: LucideIcon;
-  title: string;
-  exact?: boolean;
+  href: string; icon: LucideIcon; title: string; exact?: boolean;
 }) {
   const pathname = usePathname();
   const { open, animate } = useSidebar();
@@ -56,6 +56,18 @@ function NavItem({ href, icon: Icon, title, exact = false }: {
 
 function SidebarContent() {
   const { open, animate } = useSidebar();
+  const { email, platformRole } = useAuth();
+
+  const displayName = email?.split("@")[0] ?? "Admin";
+  const roleLabel: Record<PlatformRole, string> = {
+    INTERNAL_ADMIN:   "Administrador",
+    INTERNAL_SUPPORT: "Suporte",
+    INTERNAL_BILLING: "Billing",
+  };
+
+  const visiblePrincipal = principalNav.filter((i) => i.roles.includes(platformRole));
+  const visibleConfig    = configNav.filter((i) => i.roles.includes(platformRole));
+
 
   return (
     <div className="flex h-full flex-col justify-between gap-4">
@@ -92,20 +104,18 @@ function SidebarContent() {
               Principal
             </p>
           )}
-          {principalNav.map((item) => (
-            <NavItem key={item.href} {...item} />
-          ))}
+          {visiblePrincipal.map((item) => <NavItem key={item.href} {...item} />)}
 
-          <div className="mt-4 flex flex-col gap-1">
-            {(!animate || open) && (
-              <p className="mb-1 px-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Configuração
-              </p>
-            )}
-            {configNav.map((item) => (
-              <NavItem key={item.href} {...item} />
-            ))}
-          </div>
+          {visibleConfig.length > 0 && (
+            <div className="mt-4 flex flex-col gap-1">
+              {(!animate || open) && (
+                <p className="mb-1 px-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  Configuração
+                </p>
+              )}
+              {visibleConfig.map((item) => <NavItem key={item.href} {...item} />)}
+            </div>
+          )}
         </nav>
       </div>
 
@@ -113,7 +123,7 @@ function SidebarContent() {
       <div className="border-t border-border pt-4">
         <div className={cn("flex items-center gap-3", !open && "justify-center")}>
           <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-sidebar-accent text-xs font-semibold text-sidebar-accent-foreground ring-2 ring-sidebar-primary/30">
-            AD
+            {displayName.slice(0, 2).toUpperCase()}
           </div>
           <motion.div
             animate={{
@@ -122,14 +132,15 @@ function SidebarContent() {
             }}
             className="min-w-0 flex-1 flex-col"
           >
-            <p className="truncate text-sm font-medium text-foreground">Admin</p>
-            <p className="text-xs text-muted-foreground">Administrador</p>
+            <p className="truncate text-sm font-medium text-foreground">{displayName}</p>
+            <p className="text-xs text-muted-foreground">{roleLabel[platformRole]}</p>
           </motion.div>
           <motion.button
             animate={{
               display: animate ? (open ? "flex" : "none") : "flex",
               opacity: animate ? (open ? 1 : 0) : 1,
             }}
+            onClick={() => signOut()}
             className="shrink-0 text-muted-foreground hover:text-foreground"
             aria-label="Sair"
           >
