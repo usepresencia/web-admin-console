@@ -13,6 +13,7 @@ export class GetClientsUseCase {
       phone: c.phone,
       plan: c.plan,
       status: c.status,
+      createdAt: c.createdAt,
     }));
   }
 }

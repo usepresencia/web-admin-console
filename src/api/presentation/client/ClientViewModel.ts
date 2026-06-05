@@ -10,6 +10,7 @@ export interface ClientViewModel {
   status: "active" | "inactive" | "trial";
   statusLabel: string;
   statusVariant: "active" | "inactive" | "trial";
+  createdAt: string;
 }
 
 const statusLabels: Record<ClientViewModel["status"], string> = {

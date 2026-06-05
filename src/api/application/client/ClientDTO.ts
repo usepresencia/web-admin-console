@@ -7,4 +7,5 @@ export interface ClientDTO {
   phone: string;
   plan: string;
   status: ClientStatus;
+  createdAt: string;
 }

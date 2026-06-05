@@ -9,7 +9,9 @@ export class CouponRepositoryImpl implements CouponRepository {
   }
 
   async create(data: Omit<Coupon, "id" | "status">): Promise<Coupon> {
-    const ref = await getAdminDb().collection("coupons").add({ ...data, status: "active" });
+    const payload: Record<string, unknown> = { ...data, status: "active" };
+    if (payload.expiresAt === undefined) delete payload.expiresAt;
+    const ref = await getAdminDb().collection("coupons").add(payload);
     return { id: ref.id, ...data, status: "active" };
   }
 

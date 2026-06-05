@@ -8,6 +8,8 @@ export interface CouponViewModel {
   typeLabel: string;
   status: "active" | "expired";
   statusLabel: string;
+  expiresAt?: string;
+  expiresAtLabel: string;
 }
 
 export function toCouponViewModel(dto: CouponDTO): CouponViewModel {
@@ -15,5 +17,8 @@ export function toCouponViewModel(dto: CouponDTO): CouponViewModel {
     ...dto,
     typeLabel: dto.type === "percent" ? "%" : "R$",
     statusLabel: dto.status === "active" ? "Ativo" : "Expirado",
+    expiresAtLabel: dto.expiresAt
+      ? new Date(dto.expiresAt + "T00:00:00").toLocaleDateString("pt-BR")
+      : "Sem validade",
   };
 }

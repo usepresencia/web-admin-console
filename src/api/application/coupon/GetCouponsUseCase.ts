@@ -6,6 +6,6 @@ export class GetCouponsUseCase {
 
   async execute(): Promise<CouponDTO[]> {
     const coupons = await this.repo.findAll();
-    return coupons.map((c) => ({ id: c.id, code: c.code, discount: c.discount, type: c.type, status: c.status }));
+    return coupons.map((c) => ({ id: c.id, code: c.code, discount: c.discount, type: c.type, status: c.status, expiresAt: c.expiresAt }));
   }
 }

@@ -7,4 +7,5 @@ export interface Client {
   phone: string;
   plan: string;
   status: ClientStatus;
+  createdAt: string; // ISO date (YYYY-MM-DD)
 }

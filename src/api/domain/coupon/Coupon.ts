@@ -7,4 +7,5 @@ export interface Coupon {
   discount: string;
   type: CouponType;
   status: CouponStatus;
+  expiresAt?: string; // ISO date (YYYY-MM-DD)
 }

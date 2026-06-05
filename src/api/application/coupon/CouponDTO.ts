@@ -6,10 +6,12 @@ export interface CouponDTO {
   discount: string;
   type: CouponType;
   status: CouponStatus;
+  expiresAt?: string;
 }
 
 export interface CreateCouponDTO {
   code: string;
   discount: string;
   type: CouponType;
+  expiresAt?: string;
 }

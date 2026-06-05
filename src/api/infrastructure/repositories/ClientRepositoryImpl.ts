@@ -14,6 +14,11 @@ export class ClientRepositoryImpl implements ClientRepository {
     return { id: doc.id, ...doc.data() } as Client;
   }
 
+  async create(data: Omit<Client, "id">): Promise<Client> {
+    const ref = await getAdminDb().collection("clients").add(data);
+    return { id: ref.id, ...data };
+  }
+
   async updateStatus(id: string, status: Client["status"]): Promise<void> {
     await getAdminDb().collection("clients").doc(id).update({ status });
   }
