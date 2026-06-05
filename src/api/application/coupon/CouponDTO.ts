@@ -1,4 +1,4 @@
-import type { CouponType, CouponStatus } from "@/api/domain/coupon/Coupon";
+import type { CouponType, CouponStatus, CouponValidityType } from "@/api/domain/coupon/Coupon";
 
 export interface CouponDTO {
   id: string;
@@ -6,12 +6,17 @@ export interface CouponDTO {
   discount: string;
   type: CouponType;
   status: CouponStatus;
+  validityType: CouponValidityType;
   expiresAt?: string;
+  maxUses?: number;
+  currentUses?: number;
 }
 
 export interface CreateCouponDTO {
   code: string;
   discount: string;
   type: CouponType;
+  validityType: CouponValidityType;
   expiresAt?: string;
+  maxUses?: number;
 }

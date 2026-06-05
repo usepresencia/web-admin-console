@@ -39,13 +39,25 @@ export function CouponsManager({ initialCoupons }: { initialCoupons: CouponViewM
       ),
     },
     {
-      key: "expiresAt",
+      key: "validityLabel",
       header: "Validade",
-      sortable: true,
+      sortable: false,
       render: (_, row) => (
-        <span className={`text-sm ${row.status === "expired" ? "text-destructive" : "text-muted-foreground"}`}>
-          {row.expiresAtLabel}
-        </span>
+        <div className="flex flex-col gap-0.5">
+          <span className={`text-sm ${row.status === "expired" ? "text-destructive" : "text-muted-foreground"}`}>
+            {row.validityLabel}
+          </span>
+          {row.validityType === "usage" && row.maxUses !== undefined && (
+            <div className="flex items-center gap-1.5">
+              <div className="h-1 w-20 rounded-full bg-muted overflow-hidden">
+                <div
+                  className={`h-full rounded-full transition-all ${row.status === "expired" ? "bg-destructive" : "bg-primary"}`}
+                  style={{ width: `${Math.min(100, ((row.currentUses ?? 0) / row.maxUses) * 100)}%` }}
+                />
+              </div>
+            </div>
+          )}
+        </div>
       ),
     },
     {

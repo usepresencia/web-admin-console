@@ -12,7 +12,7 @@ import {
 } from "@/lib/_components/ui/dialog";
 import { createCoupon } from "@/actions/coupons";
 import type { CouponViewModel } from "@/api/presentation/coupon/CouponViewModel";
-import type { CouponType } from "@/api/domain/coupon/Coupon";
+import type { CouponType, CouponValidityType } from "@/api/domain/coupon/Coupon";
 
 interface NewCouponModalProps {
   open: boolean;
@@ -20,20 +20,38 @@ interface NewCouponModalProps {
   onCreated: (coupon: CouponViewModel) => void;
 }
 
+const today = new Date().toISOString().slice(0, 10);
+
 export function NewCouponModal({ open, onOpenChange, onCreated }: NewCouponModalProps) {
   const [code, setCode] = useState("");
   const [discount, setDiscount] = useState("");
   const [type, setType] = useState<CouponType>("percent");
+  const [validityType, setValidityType] = useState<CouponValidityType>("none");
   const [expiresAt, setExpiresAt] = useState("");
+  const [maxUses, setMaxUses] = useState("");
   const [isPending, startTransition] = useTransition();
 
-  const reset = () => { setCode(""); setDiscount(""); setType("percent"); setExpiresAt(""); };
+  const reset = () => {
+    setCode(""); setDiscount(""); setType("percent");
+    setValidityType("none"); setExpiresAt(""); setMaxUses("");
+  };
+
+  const isValid = code.trim() && discount.trim() &&
+    (validityType !== "date" || expiresAt) &&
+    (validityType !== "usage" || (Number(maxUses) > 0));
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!code.trim() || !discount.trim()) return;
+    if (!isValid) return;
     startTransition(async () => {
-      const coupon = await createCoupon({ code: code.trim().toUpperCase(), discount: discount.trim(), type, expiresAt: expiresAt || undefined });
+      const coupon = await createCoupon({
+        code: code.trim().toUpperCase(),
+        discount: discount.trim(),
+        type,
+        validityType,
+        expiresAt: validityType === "date" ? expiresAt : undefined,
+        maxUses: validityType === "usage" ? Number(maxUses) : undefined,
+      });
       onCreated(coupon);
       reset();
       onOpenChange(false);
@@ -62,44 +80,78 @@ export function NewCouponModal({ open, onOpenChange, onCreated }: NewCouponModal
               required
             />
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="nc-discount">Desconto</Label>
-            <Input
-              id="nc-discount"
-              placeholder="10"
-              value={discount}
-              onChange={(e) => setDiscount(e.target.value)}
-              maxLength={10}
-              required
-            />
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-2">
+              <Label htmlFor="nc-discount">Desconto</Label>
+              <Input
+                id="nc-discount"
+                placeholder="10"
+                value={discount}
+                onChange={(e) => setDiscount(e.target.value)}
+                maxLength={10}
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Tipo</Label>
+              <Select value={type} onValueChange={(v) => setType(v as CouponType)}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="percent">Percentual (%)</SelectItem>
+                  <SelectItem value="fixed">Fixo (R$)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
+
           <div className="space-y-2">
-            <Label>Tipo</Label>
-            <Select value={type} onValueChange={(v) => setType(v as CouponType)}>
+            <Label>Tipo de Validade</Label>
+            <Select value={validityType} onValueChange={(v) => { setValidityType(v as CouponValidityType); setExpiresAt(""); setMaxUses(""); }}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="percent">Percentual (%)</SelectItem>
-                <SelectItem value="fixed">Fixo (R$)</SelectItem>
+                <SelectItem value="none">Sem validade</SelectItem>
+                <SelectItem value="date">Por data</SelectItem>
+                <SelectItem value="usage">Por uso</SelectItem>
               </SelectContent>
             </Select>
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="nc-expires">Validade <span className="text-muted-foreground">(opcional)</span></Label>
-            <Input
-              id="nc-expires"
-              type="date"
-              value={expiresAt}
-              onChange={(e) => setExpiresAt(e.target.value)}
-              min={new Date().toISOString().slice(0, 10)}
-            />
-          </div>
+
+          {validityType === "date" && (
+            <div className="space-y-2">
+              <Label htmlFor="nc-expires">Data de Expiração</Label>
+              <Input
+                id="nc-expires"
+                type="date"
+                value={expiresAt}
+                onChange={(e) => setExpiresAt(e.target.value)}
+                min={today}
+                required
+              />
+            </div>
+          )}
+
+          {validityType === "usage" && (
+            <div className="space-y-2">
+              <Label htmlFor="nc-maxuses">Máximo de Usos</Label>
+              <Input
+                id="nc-maxuses"
+                type="number"
+                placeholder="100"
+                value={maxUses}
+                onChange={(e) => setMaxUses(e.target.value)}
+                min={1}
+                required
+              />
+            </div>
+          )}
         </form>
 
         <DialogFooter>
           <Button variant="outline" type="button" disabled={isPending} onClick={() => { reset(); onOpenChange(false); }}>
             Cancelar
           </Button>
-          <Button type="submit" form="new-coupon-form" disabled={isPending || !code || !discount}>
+          <Button type="submit" form="new-coupon-form" disabled={isPending || !isValid}>
             {isPending ? "Salvando…" : "Criar Cupom"}
           </Button>
         </DialogFooter>
