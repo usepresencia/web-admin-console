@@ -1,0 +1,109 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { Ticket } from "lucide-react";
+import { Button } from "@/lib/_components/ui/button";
+import { Input } from "@/lib/_components/ui/input";
+import { Label } from "@/lib/_components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/lib/_components/ui/select";
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle,
+  DialogDescription, DialogFooter,
+} from "@/lib/_components/ui/dialog";
+import { createCoupon } from "@/actions/coupons";
+import type { CouponViewModel } from "@/api/presentation/coupon/CouponViewModel";
+import type { CouponType } from "@/api/domain/coupon/Coupon";
+
+interface NewCouponModalProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onCreated: (coupon: CouponViewModel) => void;
+}
+
+export function NewCouponModal({ open, onOpenChange, onCreated }: NewCouponModalProps) {
+  const [code, setCode] = useState("");
+  const [discount, setDiscount] = useState("");
+  const [type, setType] = useState<CouponType>("percent");
+  const [expiresAt, setExpiresAt] = useState("");
+  const [isPending, startTransition] = useTransition();
+
+  const reset = () => { setCode(""); setDiscount(""); setType("percent"); setExpiresAt(""); };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!code.trim() || !discount.trim()) return;
+    startTransition(async () => {
+      const coupon = await createCoupon({ code: code.trim().toUpperCase(), discount: discount.trim(), type, expiresAt: expiresAt || undefined });
+      onCreated(coupon);
+      reset();
+      onOpenChange(false);
+    });
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={(v) => { if (!isPending) { onOpenChange(v); if (!v) reset(); } }}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Ticket className="size-4 text-primary" /> Novo Cupom
+          </DialogTitle>
+          <DialogDescription>O cupom será criado com status ativo.</DialogDescription>
+        </DialogHeader>
+
+        <form id="new-coupon-form" onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="nc-code">Código</Label>
+            <Input
+              id="nc-code"
+              placeholder="PROMO10"
+              value={code}
+              onChange={(e) => setCode(e.target.value.toUpperCase())}
+              maxLength={30}
+              required
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="nc-discount">Desconto</Label>
+            <Input
+              id="nc-discount"
+              placeholder="10"
+              value={discount}
+              onChange={(e) => setDiscount(e.target.value)}
+              maxLength={10}
+              required
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>Tipo</Label>
+            <Select value={type} onValueChange={(v) => setType(v as CouponType)}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="percent">Percentual (%)</SelectItem>
+                <SelectItem value="fixed">Fixo (R$)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="nc-expires">Validade <span className="text-muted-foreground">(opcional)</span></Label>
+            <Input
+              id="nc-expires"
+              type="date"
+              value={expiresAt}
+              onChange={(e) => setExpiresAt(e.target.value)}
+              min={new Date().toISOString().slice(0, 10)}
+            />
+          </div>
+        </form>
+
+        <DialogFooter>
+          <Button variant="outline" type="button" disabled={isPending} onClick={() => { reset(); onOpenChange(false); }}>
+            Cancelar
+          </Button>
+          <Button type="submit" form="new-coupon-form" disabled={isPending || !code || !discount}>
+            {isPending ? "Salvando…" : "Criar Cupom"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

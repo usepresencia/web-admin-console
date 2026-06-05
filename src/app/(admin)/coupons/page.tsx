@@ -7,7 +7,7 @@ import { CouponsManager } from "./_components/CouponsManager";
 export default async function CouponsPage() {
   const coupons = await getCoupons();
   return (
-    <AdminLayout title="Cupons">
+    <AdminLayout>
       <CouponsManager initialCoupons={coupons} />
     </AdminLayout>
   );

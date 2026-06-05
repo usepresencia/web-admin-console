@@ -7,7 +7,7 @@ import { UsersManager } from "./_components/UsersManager";
 export default async function UsersPage() {
   const users = await getUsers();
   return (
-    <AdminLayout title="Usuários">
+    <AdminLayout>
       <UsersManager initialUsers={users} />
     </AdminLayout>
   );

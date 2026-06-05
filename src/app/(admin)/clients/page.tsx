@@ -7,7 +7,7 @@ import { ClientsTable } from "./_components/ClientsTable";
 export default async function ClientsPage() {
   const clients = await getClients();
   return (
-    <AdminLayout title="Clientes">
+    <AdminLayout>
       <ClientsTable clients={clients} />
     </AdminLayout>
   );

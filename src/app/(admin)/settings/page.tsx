@@ -12,14 +12,14 @@ const sections = [
 
 export default function SettingsPage() {
   return (
-    <AdminLayout title="Configurações">
+    <AdminLayout>
       <div className="space-y-6 max-w-3xl mx-auto">
         <p className="text-sm text-muted-foreground">Gerencie as configurações do sistema</p>
         <div className="space-y-2">
           {sections.map((section) => (
             <div key={section.title} className="glass-card rounded-xl p-5 flex items-center gap-4 cursor-pointer hover:shadow-md transition-shadow animate-fade-in">
               <div className="p-2.5 rounded-lg bg-primary/10">
-                <section.icon className="h-5 w-5 text-primary" />
+                <section.icon className="size-5 text-primary" />
               </div>
               <div className="flex-1">
                 <h3 className="text-sm font-semibold text-foreground">{section.title}</h3>
