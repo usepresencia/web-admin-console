@@ -1,9 +1,9 @@
-import type { CouponRepository } from "@/api/domain/coupon/CouponRepository";
+import type { CouponRepository } from '@/api/domain/coupon/CouponRepository';
 
 export class DeleteCouponUseCase {
-  constructor(private readonly repo: CouponRepository) {}
+    constructor(private readonly repo: CouponRepository) {}
 
-  async execute(id: string): Promise<void> {
-    await this.repo.delete(id);
-  }
+    async execute(id: string): Promise<void> {
+        await this.repo.delete(id);
+    }
 }

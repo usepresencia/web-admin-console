@@ -1,5 +1,5 @@
-import type { Log } from "./Log";
+import type { Log } from './Log';
 
 export interface LogRepository {
-  findAll(limit?: number): Promise<Log[]>;
+    findAll(limit?: number): Promise<Log[]>;
 }

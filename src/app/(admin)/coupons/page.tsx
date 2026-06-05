@@ -1,14 +1,14 @@
-export const dynamic = "force-dynamic";
+export const dynamic = 'force-dynamic';
 
-import { AdminLayout } from "@/lib/_components/AdminLayout";
-import { getCoupons } from "@/actions/coupons";
-import { CouponsManager } from "./_components/CouponsManager";
+import { getCoupons } from '@/actions/coupons';
+import { AdminLayout } from '@/lib/_components/AdminLayout';
+import { CouponsManager } from './_components/CouponsManager';
 
 export default async function CouponsPage() {
-  const coupons = await getCoupons();
-  return (
-    <AdminLayout>
-      <CouponsManager initialCoupons={coupons} />
-    </AdminLayout>
-  );
+    const coupons = await getCoupons();
+    return (
+        <AdminLayout>
+            <CouponsManager initialCoupons={coupons} />
+        </AdminLayout>
+    );
 }

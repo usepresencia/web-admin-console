@@ -1,18 +1,18 @@
-import type { LogRepository } from "@/api/domain/log/LogRepository";
-import type { LogDTO } from "./LogDTO";
+import type { LogRepository } from '@/api/domain/log/LogRepository';
+import type { LogDTO } from './LogDTO';
 
 export class GetLogsUseCase {
-  constructor(private readonly repo: LogRepository) {}
+    constructor(private readonly repo: LogRepository) {}
 
-  async execute(limit = 50): Promise<LogDTO[]> {
-    const logs = await this.repo.findAll(limit);
-    return logs.map((l) => ({
-      id: l.id,
-      correlationId: l.correlationId,
-      level: l.level,
-      message: l.message,
-      service: l.service,
-      timestamp: l.timestamp,
-    }));
-  }
+    async execute(limit = 50): Promise<LogDTO[]> {
+        const logs = await this.repo.findAll(limit);
+        return logs.map(l => ({
+            id: l.id,
+            correlationId: l.correlationId,
+            level: l.level,
+            message: l.message,
+            service: l.service,
+            timestamp: l.timestamp,
+        }));
+    }
 }

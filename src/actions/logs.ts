@@ -1,10 +1,12 @@
-"use server";
+'use server';
 
-import { RepositoryFactory } from "@/api/infrastructure/repositories/RepositoryFactory";
-import { GetLogsUseCase } from "@/api/application/log/GetLogsUseCase";
-import { toLogViewModel } from "@/api/presentation/log/LogViewModel";
+import { GetLogsUseCase } from '@/api/application/log/GetLogsUseCase';
+import { RepositoryFactory } from '@/api/infrastructure/repositories/RepositoryFactory';
+import { toLogViewModel } from '@/api/presentation/log/LogViewModel';
+import { assertSession } from '@/lib/auth/session';
 
 export async function getLogs(limit = 50) {
-  const logs = await new GetLogsUseCase(RepositoryFactory.logs()).execute(limit);
-  return logs.map(toLogViewModel);
+    await assertSession();
+    const logs = await new GetLogsUseCase(RepositoryFactory.logs()).execute(limit);
+    return logs.map(toLogViewModel);
 }
