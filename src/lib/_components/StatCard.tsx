@@ -19,7 +19,7 @@ export function StatCard({ title, value, change, changeType = "neutral", icon: I
           <p className="text-2xl font-bold text-foreground">{value}</p>
         </div>
         <div className="p-2.5 rounded-lg bg-primary/10">
-          <Icon className="h-4 w-4 text-primary" />
+          <Icon className="size-4 text-primary" />
         </div>
       </div>
       {(change || description) && (

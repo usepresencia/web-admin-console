@@ -44,7 +44,7 @@ export function DesktopSidebar({ children, className }: { children: ReactNode; c
         transition={{ duration: 0.3, ease: EASE }}
       >
         <motion.div
-          className="flex h-full w-full flex-col overflow-hidden px-4 py-4"
+          className="flex size-full flex-col overflow-hidden p-4"
           animate={{ width: open ? EXPANDED_WIDTH : COLLAPSED_WIDTH }}
           transition={{ duration: 0.3, ease: EASE }}
         >
