@@ -63,6 +63,7 @@ export function ClientsTable({ clients: initialClients }: { clients: ClientViewM
       key: "status",
       header: "Status",
       sortable: true,
+      className: "text-center",
       render: (_, row) => <ClientStatusBadge status={row.status} label={row.statusLabel} />,
     },
     {
