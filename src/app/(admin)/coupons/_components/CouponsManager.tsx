@@ -64,6 +64,7 @@ export function CouponsManager({ initialCoupons }: { initialCoupons: CouponViewM
       key: "status",
       header: "Status",
       sortable: true,
+      className: "text-center",
       render: (_, row) => <CouponStatusBadge status={row.status} label={row.statusLabel} />,
     },
     {
