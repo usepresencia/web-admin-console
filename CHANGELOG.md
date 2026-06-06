@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.7](https://github.com/useagendaflow/web-presencia-admin/compare/v0.0.6...v0.0.7) (2026-06-06)
+
+### Bug Fixes
+
+- **ci:** add -k flag to healthcheck curl for new domain cert provisioning ([b79f3fd](https://github.com/useagendaflow/web-presencia-admin/commit/b79f3fda4a2ea8b19be676acd50898ad9d185c00))
+
 ### [0.0.6](https://github.com/useagendaflow/web-presencia-admin/compare/v0.0.5...v0.0.6) (2026-06-06)
 
 ### Bug Fixes
