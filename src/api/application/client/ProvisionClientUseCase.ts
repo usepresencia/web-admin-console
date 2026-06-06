@@ -40,7 +40,7 @@ export class ProvisionClientUseCase {
                         onboarding: { businessName: data.name },
                     });
 
-                // 3. Create Firestore user doc so api-agendaflow can bootstrap the account on first login
+                // 3. Create Firestore user doc so api-presencia can bootstrap the account on first login
                 await this.db.collection('users').doc(firebaseUid).set({
                     activationStatus: 'completed',
                     workspaceId: firebaseUid,
