@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.5](https://github.com/useagendaflow/web-presencia-admin/compare/v0.0.4...v0.0.5) (2026-06-06)
+
+### Features
+
+- **auth:** extract display name from ID token, fix signOut dev bypass ([6b8f31d](https://github.com/useagendaflow/web-presencia-admin/commit/6b8f31d3c5a0e93f97202f55a87bb7893deebbd0))
+- **observability:** add correlation ID and Firestore error logging ([f7d76b1](https://github.com/useagendaflow/web-presencia-admin/commit/f7d76b174f5c76f6f86921e1f876dd55f229a434))
+- **scripts:** add seed-admin script for first INTERNAL_ADMIN user ([9e86f61](https://github.com/useagendaflow/web-presencia-admin/commit/9e86f619115b1ee61e1b3c745d983c356da9c014))
+
+### Bug Fixes
+
+- **ci:** add placeholder env vars for Zod validation during build ([1b736b2](https://github.com/useagendaflow/web-presencia-admin/commit/1b736b2f82f9ba109487cef1229379df0d025a06))
+- **ci:** rename APP_HEALTH_URL → APP_DOMAIN, hardcode health path ([c2503f0](https://github.com/useagendaflow/web-presencia-admin/commit/c2503f089f92facfe91950333eaa37ae79201d1a))
+- **ci:** replace GHCR_TOKEN with GITHUB_TOKEN in deploy script ([21ddfa1](https://github.com/useagendaflow/web-presencia-admin/commit/21ddfa196926de22cbd5214fb6605e9cf71a96e2))
+- **ci:** replace placeholder vars with SKIP_ENV_VALIDATION ([fe67164](https://github.com/useagendaflow/web-presencia-admin/commit/fe67164ead580cf388c946b925bbefc14f1cc24e))
+- **coupons:** persist derived active field on Firestore update ([09c57b3](https://github.com/useagendaflow/web-presencia-admin/commit/09c57b3364e5b2c99961c596d83796a136bc12c0))
+- **dashboard:** correct totalChange metric and timeAgo granularity ([286946a](https://github.com/useagendaflow/web-presencia-admin/commit/286946a009c6f116ebc9082c5676f8155e29e415))
+- **docker:** remove redundant NEXT_PUBLIC_APP_VERSION ARG ([80fbd01](https://github.com/useagendaflow/web-presencia-admin/commit/80fbd0157801ea335260798b75ad20e0d3a539ed))
+- **security:** remove .env from git tracking and add to .gitignore ([75924e3](https://github.com/useagendaflow/web-presencia-admin/commit/75924e36aaa01538cdffb3cc38abdedd920be0bd))
+
 ### [0.0.4](https://github.com/useagendaflow/web-presencia-admin/compare/v0.0.3...v0.0.4) (2026-06-06)
 
 ### Features
