@@ -21,6 +21,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/lib/_components/ui/select';
+import { showToast } from '@/lib/_utils/toast';
 import { UserPlus } from 'lucide-react';
 import { useState, useTransition } from 'react';
 
@@ -46,14 +47,27 @@ export function NewUserModal({ open, onOpenChange, onCreated }: NewUserModalProp
         e.preventDefault();
         if (!name.trim() || !email.trim() || !role) return;
         startTransition(async () => {
-            const user = await createUser({
-                name: name.trim(),
-                email: email.trim(),
-                role: role as UserRole,
-            });
-            onCreated(user);
-            reset();
-            onOpenChange(false);
+            try {
+                const user = await createUser({
+                    name: name.trim(),
+                    email: email.trim(),
+                    role: role as UserRole,
+                });
+                onCreated(user);
+                reset();
+                onOpenChange(false);
+                showToast({
+                    title: 'Usuário criado',
+                    message: `${user.name} foi adicionado ao sistema.`,
+                    variant: 'success',
+                });
+            } catch {
+                showToast({
+                    title: 'Erro ao criar usuário',
+                    message: 'Não foi possível cadastrar o usuário. Tente novamente.',
+                    variant: 'error',
+                });
+            }
         });
     };
 

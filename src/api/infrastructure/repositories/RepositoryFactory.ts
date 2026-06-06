@@ -5,11 +5,14 @@ import type { ClientTenantRepository } from '@/api/domain/tenant/ClientTenantRep
 import type { UserRepository } from '@/api/domain/user/UserRepository';
 import { ClientRepositoryImpl } from './ClientRepositoryImpl';
 import { ClientTenantRepositoryImpl } from './ClientTenantRepositoryImpl';
+import { CouponRepositoryImpl } from './CouponRepositoryImpl';
+import { LogRepositoryImpl } from './LogRepositoryImpl';
 import { MockClientRepository } from './mock/MockClientRepository';
 import { MockClientTenantRepository } from './mock/MockClientTenantRepository';
 import { MockCouponRepository } from './mock/MockCouponRepository';
 import { MockLogRepository } from './mock/MockLogRepository';
 import { MockUserRepository } from './mock/MockUserRepository';
+import { UserRepositoryImpl } from './UserRepositoryImpl';
 
 function isDevBypass(): boolean {
     return process.env.NODE_ENV !== 'production' && process.env.DEV_AUTH_BYPASS === 'true';
@@ -18,9 +21,11 @@ function isDevBypass(): boolean {
 export const RepositoryFactory = {
     clients: (): ClientRepository =>
         isDevBypass() ? new MockClientRepository() : new ClientRepositoryImpl(),
-    users: (): UserRepository => new MockUserRepository(),
-    coupons: (): CouponRepository => new MockCouponRepository(),
-    logs: (): LogRepository => new MockLogRepository(),
+    users: (): UserRepository =>
+        isDevBypass() ? new MockUserRepository() : new UserRepositoryImpl(),
+    coupons: (): CouponRepository =>
+        isDevBypass() ? new MockCouponRepository() : new CouponRepositoryImpl(),
+    logs: (): LogRepository => (isDevBypass() ? new MockLogRepository() : new LogRepositoryImpl()),
 };
 
 // Repos that forward the caller's session token to downstream services.

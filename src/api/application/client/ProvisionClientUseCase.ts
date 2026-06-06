@@ -1,5 +1,6 @@
 import type { Client } from '@/api/domain/client/Client';
 import type { ClientRepository } from '@/api/domain/client/ClientRepository';
+import { sendPasswordResetEmail } from '@/api/infrastructure/firebase/sendPasswordResetEmail';
 import type { Auth } from 'firebase-admin/auth';
 import type { Firestore } from 'firebase-admin/firestore';
 import type { ClientDTO } from './ClientDTO';
@@ -56,37 +57,38 @@ export class ProvisionClientUseCase {
 
             // 5. Trigger Firebase password-reset email (user sets their own password on first access)
             if (this.firebaseWebApiKey) {
-                await fetch(
-                    `https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${this.firebaseWebApiKey}`,
-                    {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ requestType: 'PASSWORD_RESET', email: data.email }),
-                    },
-                ).catch(() => undefined); // non-fatal — admin can resend later
+                await sendPasswordResetEmail(this.firebaseWebApiKey, data.email);
             }
         }
 
-        // 6. Persist admin-side client record
-        const client = await this.repo.create({
-            firebaseUid,
-            name: data.name,
-            email: data.email,
-            phone: data.phone,
-            plan: data.plan,
-            status: 'trial',
-            createdAt: new Date().toISOString().slice(0, 10),
-        });
+        // 6. Persist admin-side client record — in a separate try/catch so a Firestore failure
+        // rolls back the Firebase Auth account that was just created.
+        try {
+            const client = await this.repo.create({
+                firebaseUid,
+                name: data.name,
+                email: data.email,
+                phone: data.phone,
+                plan: data.plan,
+                status: 'trial',
+                createdAt: new Date().toISOString().slice(0, 10),
+            });
 
-        return {
-            id: client.id,
-            firebaseUid: client.firebaseUid,
-            name: client.name,
-            email: client.email,
-            phone: client.phone,
-            plan: client.plan,
-            status: client.status,
-            createdAt: client.createdAt,
-        };
+            return {
+                id: client.id,
+                firebaseUid: client.firebaseUid,
+                name: client.name,
+                email: client.email,
+                phone: client.phone,
+                plan: client.plan,
+                status: client.status,
+                createdAt: client.createdAt,
+            };
+        } catch (err) {
+            if (this.auth && firebaseUid) {
+                await this.auth.deleteUser(firebaseUid).catch(() => undefined);
+            }
+            throw err;
+        }
     }
 }

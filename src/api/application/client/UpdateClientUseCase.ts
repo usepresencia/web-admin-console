@@ -19,7 +19,12 @@ export class UpdateClientUseCase {
                 const authUpdate: Parameters<Auth['updateUser']>[1] = {};
                 if (data.name !== undefined) authUpdate.displayName = data.name;
                 if (data.email !== undefined) authUpdate.email = data.email;
-                if (data.phone !== undefined) authUpdate.phoneNumber = data.phone;
+                if (data.phone !== undefined) {
+                    if (!/^\+[1-9]\d{7,14}$/.test(data.phone)) {
+                        throw new Error('INVALID_PHONE_FORMAT');
+                    }
+                    authUpdate.phoneNumber = data.phone;
+                }
                 if (Object.keys(authUpdate).length > 0) {
                     await this.auth.updateUser(client.firebaseUid, authUpdate);
                 }

@@ -6,7 +6,7 @@ import { toLogViewModel } from '@/api/presentation/log/LogViewModel';
 import { assertSession } from '@/lib/auth/session';
 
 export async function getLogs(limit = 50) {
-    await assertSession();
+    await assertSession(['INTERNAL_ADMIN', 'INTERNAL_SUPPORT']);
     const logs = await new GetLogsUseCase(RepositoryFactory.logs()).execute(limit);
     return logs.map(toLogViewModel);
 }

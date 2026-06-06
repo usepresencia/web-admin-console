@@ -9,13 +9,12 @@ export class CreateCouponUseCase {
         return {
             id: coupon.id,
             code: coupon.code,
-            discount: coupon.discount,
             type: coupon.type,
-            status: coupon.status,
-            validityType: coupon.validityType,
-            expiresAt: coupon.expiresAt,
+            value: coupon.value,
             maxUses: coupon.maxUses,
             currentUses: coupon.currentUses,
+            active: coupon.active,
+            createdAt: coupon.createdAt,
         };
     }
 }
