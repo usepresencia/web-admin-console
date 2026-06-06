@@ -95,8 +95,12 @@ export function ClientsTable({ clients: initialClients }: { clients: ClientViewM
         try {
             const url = await generateClientLoginUrl(sheetClient.firebaseUid, tenantId);
             window.open(url, '_blank', 'noopener,noreferrer');
-        } catch (err) {
-            console.error('[handleTenantLogin] failed to generate login URL', err);
+        } catch {
+            showToast({
+                title: 'Erro ao gerar acesso',
+                message: 'Não foi possível gerar o link de acesso. Tente novamente.',
+                variant: 'error',
+            });
         } finally {
             setLoginPending(null);
         }

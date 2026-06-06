@@ -18,7 +18,7 @@ const principalNav = [
         href: '/',
         icon: LayoutDashboard,
         exact: true,
-        roles: ['INTERNAL_ADMIN', 'INTERNAL_SUPPORT'] as PlatformRole[],
+        roles: ['INTERNAL_ADMIN', 'INTERNAL_BILLING'] as PlatformRole[],
     },
     {
         title: 'Clientes',

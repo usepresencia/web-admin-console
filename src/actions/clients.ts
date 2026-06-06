@@ -8,7 +8,6 @@ import { UpdateClientUseCase } from '@/api/application/client/UpdateClientUseCas
 import { GetClientTenantsUseCase } from '@/api/application/tenant/GetClientTenantsUseCase';
 import type { Client } from '@/api/domain/client/Client';
 import type { ClientUpdateData } from '@/api/domain/client/ClientRepository';
-import { getAdminAuth, getAdminDb } from '@/api/infrastructure/firebase/firebaseAdmin';
 import {
     RepositoryFactory,
     requestRepositories,
@@ -16,16 +15,10 @@ import {
 import { toClientViewModel } from '@/api/presentation/client/ClientViewModel';
 import { toClientTenantViewModel } from '@/api/presentation/tenant/ClientTenantViewModel';
 import { assertSession, getSessionToken } from '@/lib/auth/session';
-
-function firebaseDeps() {
-    if (process.env.NODE_ENV !== 'production' && process.env.DEV_AUTH_BYPASS === 'true') {
-        return { auth: null, db: null };
-    }
-    return { auth: getAdminAuth(), db: getAdminDb() };
-}
+import { firebaseDeps } from './_lib/firebaseDeps';
 
 export async function getClients() {
-    await assertSession();
+    await assertSession(['INTERNAL_ADMIN', 'INTERNAL_SUPPORT']);
     const clients = await new GetClientsUseCase(RepositoryFactory.clients()).execute();
     return clients.map(toClientViewModel);
 }
@@ -81,6 +74,11 @@ export async function generateClientLoginUrl(
     if (!auth) throw new Error('Firebase Auth not available in dev-bypass mode');
     const base = process.env.WEB_AGENDAFLOW_URL;
     if (!base) throw new Error('WEB_AGENDAFLOW_URL not configured');
+    try {
+        if (new URL(base).protocol !== 'https:') throw new Error();
+    } catch {
+        throw new Error('WEB_AGENDAFLOW_URL deve ser uma URL https:// válida');
+    }
     // NOTE: the custom token is passed as a query param so the browser can redirect to /auth/claim.
     // Tokens are short-lived (1 h) and consumed on first use by the receiving app.
     // Avoid logging or storing the returned URL.

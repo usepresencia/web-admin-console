@@ -4,6 +4,7 @@ import type { UserRepository } from '@/api/domain/user/UserRepository';
 const seed: User[] = [
     {
         id: 'u1',
+        firebaseUid: 'mock-uid-u1',
         name: 'Cesar Pisa',
         email: 'cpisa@presencia.app',
         role: 'Admin',
@@ -11,6 +12,7 @@ const seed: User[] = [
     },
     {
         id: 'u2',
+        firebaseUid: 'mock-uid-u2',
         name: 'Mariana Luz',
         email: 'mariana@presencia.app',
         role: 'Suporte',
@@ -18,6 +20,7 @@ const seed: User[] = [
     },
     {
         id: 'u3',
+        firebaseUid: 'mock-uid-u3',
         name: 'Rafael Melo',
         email: 'rafael@presencia.app',
         role: 'Billing',
@@ -33,6 +36,10 @@ export class MockUserRepository implements UserRepository {
         return [...store];
     }
 
+    async findById(id: string): Promise<User | null> {
+        return store.find(u => u.id === id) ?? null;
+    }
+
     async create(data: Omit<User, 'id' | 'createdAt'>): Promise<User> {
         const user: User = {
             id: `u${nextId++}`,
@@ -41,6 +48,13 @@ export class MockUserRepository implements UserRepository {
         };
         store = [user, ...store];
         return user;
+    }
+
+    async update(id: string, data: Partial<Omit<User, 'id' | 'createdAt'>>): Promise<User> {
+        const idx = store.findIndex(u => u.id === id);
+        if (idx === -1) throw new Error('USER_NOT_FOUND');
+        store[idx] = { ...store[idx], ...data };
+        return { ...store[idx] };
     }
 
     async delete(id: string): Promise<void> {

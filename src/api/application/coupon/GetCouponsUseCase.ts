@@ -9,13 +9,12 @@ export class GetCouponsUseCase {
         return coupons.map(c => ({
             id: c.id,
             code: c.code,
-            discount: c.discount,
             type: c.type,
-            status: c.status,
-            validityType: c.validityType,
-            expiresAt: c.expiresAt,
+            value: c.value,
             maxUses: c.maxUses,
             currentUses: c.currentUses,
+            active: c.active,
+            createdAt: c.createdAt,
         }));
     }
 }

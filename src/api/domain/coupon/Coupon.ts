@@ -1,15 +1,12 @@
 export type CouponType = 'percent' | 'fixed';
-export type CouponStatus = 'active' | 'expired';
-export type CouponValidityType = 'none' | 'date' | 'usage';
 
 export interface Coupon {
-    id: string;
+    id: string; // = code (document ID no Firestore)
     code: string;
-    discount: string;
     type: CouponType;
-    status: CouponStatus;
-    validityType: CouponValidityType;
-    expiresAt?: string; // ISO date (YYYY-MM-DD) — when validityType === "date"
-    maxUses?: number; // when validityType === "usage"
-    currentUses?: number; // when validityType === "usage"
+    value: number;
+    maxUses?: number;
+    currentUses: number;
+    active: boolean;
+    createdAt: string; // ISO 8601
 }

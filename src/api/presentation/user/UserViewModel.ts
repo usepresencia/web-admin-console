@@ -2,6 +2,7 @@ import type { UserDTO } from '@/api/application/user/UserDTO';
 
 export interface UserViewModel {
     id: string;
+    firebaseUid?: string;
     name: string;
     email: string;
     role: string;

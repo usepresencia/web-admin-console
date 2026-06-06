@@ -5,6 +5,6 @@ import { RepositoryFactory } from '@/api/infrastructure/repositories/RepositoryF
 import { assertSession } from '@/lib/auth/session';
 
 export async function getDashboardStats() {
-    await assertSession();
+    await assertSession(['INTERNAL_ADMIN', 'INTERNAL_BILLING']);
     return new GetDashboardStatsUseCase(RepositoryFactory.clients()).execute();
 }

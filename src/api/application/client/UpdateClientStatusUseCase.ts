@@ -5,12 +5,17 @@ export class UpdateClientStatusUseCase {
     constructor(private readonly repo: ClientRepository) {}
 
     async execute(id: string, status: Client['status'], months?: number): Promise<void> {
-        let activatedUntil: string | null = null;
-        if (status === 'active' && months) {
-            const until = new Date();
-            until.setMonth(until.getMonth() + months);
-            activatedUntil = until.toISOString().slice(0, 10);
+        if (status === 'active') {
+            let activatedUntil: string | null = null;
+            if (months) {
+                const until = new Date();
+                until.setMonth(until.getMonth() + months);
+                activatedUntil = until.toISOString().slice(0, 10);
+            }
+            await this.repo.updateStatus(id, status, activatedUntil);
+        } else {
+            // Intentionally omit activatedUntil to preserve the stored date in Firestore
+            await this.repo.updateStatus(id, status);
         }
-        await this.repo.updateStatus(id, status, activatedUntil);
     }
 }

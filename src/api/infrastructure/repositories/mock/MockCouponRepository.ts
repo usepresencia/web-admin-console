@@ -3,79 +3,107 @@ import type { CouponRepository } from '@/api/domain/coupon/CouponRepository';
 
 const seed: Coupon[] = [
     {
-        id: 'cp1',
+        id: 'BEMVINDO10',
         code: 'BEMVINDO10',
-        discount: '10',
         type: 'percent',
-        status: 'active',
-        validityType: 'date',
-        expiresAt: '2026-12-31',
+        value: 10,
+        maxUses: 200,
+        currentUses: 42,
+        active: true,
+        createdAt: '2026-01-01T00:00:00Z',
     },
     {
-        id: 'cp2',
+        id: 'STUDIO50',
         code: 'STUDIO50',
-        discount: '50',
         type: 'fixed',
-        status: 'active',
-        validityType: 'date',
-        expiresAt: '2026-09-30',
+        value: 50,
+        currentUses: 5,
+        active: true,
+        createdAt: '2026-02-01T00:00:00Z',
     },
     {
-        id: 'cp3',
+        id: 'ANUAL20',
         code: 'ANUAL20',
-        discount: '20',
         type: 'percent',
-        status: 'expired',
-        validityType: 'date',
-        expiresAt: '2025-12-31',
+        value: 20,
+        currentUses: 0,
+        active: false,
+        createdAt: '2025-06-01T00:00:00Z',
     },
     {
-        id: 'cp4',
+        id: 'PROMO30',
         code: 'PROMO30',
-        discount: '30',
         type: 'percent',
-        status: 'active',
-        validityType: 'none',
+        value: 30,
+        currentUses: 0,
+        active: true,
+        createdAt: '2026-03-01T00:00:00Z',
     },
     {
-        id: 'cp5',
+        id: 'PRIMEIROS50',
         code: 'PRIMEIROS50',
-        discount: '15',
         type: 'percent',
-        status: 'active',
-        validityType: 'usage',
+        value: 15,
         maxUses: 50,
         currentUses: 23,
+        active: true,
+        createdAt: '2026-04-01T00:00:00Z',
     },
     {
-        id: 'cp6',
+        id: 'BLACKFRIDAY',
         code: 'BLACKFRIDAY',
-        discount: '40',
         type: 'percent',
-        status: 'expired',
-        validityType: 'usage',
+        value: 40,
         maxUses: 100,
         currentUses: 100,
+        active: true,
+        createdAt: '2025-11-01T00:00:00Z',
     },
 ];
 
 let store: Coupon[] = [...seed];
-let nextId = store.length + 1;
 
 export class MockCouponRepository implements CouponRepository {
     async findAll(): Promise<Coupon[]> {
-        return [...store];
+        return store.map(c => ({
+            ...c,
+            active: c.active && (c.maxUses === undefined || c.currentUses < c.maxUses),
+        }));
     }
 
-    async create(data: Omit<Coupon, 'id' | 'status'>): Promise<Coupon> {
+    async findByCode(code: string): Promise<Coupon | null> {
+        const c = store.find(c => c.code === code);
+        if (!c) return null;
+        return { ...c, active: c.active && (c.maxUses === undefined || c.currentUses < c.maxUses) };
+    }
+
+    async create(
+        data: Omit<Coupon, 'id' | 'currentUses' | 'createdAt' | 'active'>,
+    ): Promise<Coupon> {
         const coupon: Coupon = {
-            id: `cp${nextId++}`,
-            ...data,
-            status: 'active',
-            currentUses: data.validityType === 'usage' ? 0 : undefined,
+            id: data.code,
+            code: data.code,
+            type: data.type,
+            value: data.value,
+            active: true,
+            currentUses: 0,
+            createdAt: new Date().toISOString(),
+            ...(data.maxUses !== undefined ? { maxUses: data.maxUses } : {}),
         };
         store = [coupon, ...store];
         return coupon;
+    }
+
+    async update(id: string, data: Partial<Pick<Coupon, 'active' | 'maxUses'>>): Promise<Coupon> {
+        store = store.map(c => (c.id === id ? { ...c, ...data } : c));
+        const updated = store.find(c => c.id === id);
+        if (!updated) throw new Error('Coupon not found');
+        return {
+            ...updated,
+            active:
+                updated.active &&
+                (updated.maxUses === undefined || updated.currentUses < updated.maxUses),
+        };
     }
 
     async delete(id: string): Promise<void> {

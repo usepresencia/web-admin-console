@@ -1,7 +1,7 @@
 'use client';
 
 import { createCoupon } from '@/actions/coupons';
-import type { CouponType, CouponValidityType } from '@/api/domain/coupon/Coupon';
+import type { CouponType } from '@/api/domain/coupon/Coupon';
 import type { CouponViewModel } from '@/api/presentation/coupon/CouponViewModel';
 import { Button } from '@/lib/_components/ui/button';
 import {
@@ -21,6 +21,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/lib/_components/ui/select';
+import { showToast } from '@/lib/_utils/toast';
 import { Ticket } from 'lucide-react';
 import { useState, useTransition } from 'react';
 
@@ -30,47 +31,49 @@ interface NewCouponModalProps {
     onCreated: (coupon: CouponViewModel) => void;
 }
 
-const today = new Date().toISOString().slice(0, 10);
-
 export function NewCouponModal({ open, onOpenChange, onCreated }: NewCouponModalProps) {
     const [code, setCode] = useState('');
-    const [discount, setDiscount] = useState('');
     const [type, setType] = useState<CouponType>('percent');
-    const [validityType, setValidityType] = useState<CouponValidityType>('none');
-    const [expiresAt, setExpiresAt] = useState('');
+    const [value, setValue] = useState('');
     const [maxUses, setMaxUses] = useState('');
     const [isPending, startTransition] = useTransition();
 
     const reset = () => {
         setCode('');
-        setDiscount('');
         setType('percent');
-        setValidityType('none');
-        setExpiresAt('');
+        setValue('');
         setMaxUses('');
     };
 
-    const isValid =
-        code.trim() &&
-        discount.trim() &&
-        (validityType !== 'date' || expiresAt) &&
-        (validityType !== 'usage' || Number(maxUses) > 0);
+    const parsedValue = parseFloat(value.trim());
+    const isValid = code.trim().length > 0 && !isNaN(parsedValue) && parsedValue > 0;
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         if (!isValid) return;
         startTransition(async () => {
-            const coupon = await createCoupon({
-                code: code.trim().toUpperCase(),
-                discount: discount.trim(),
-                type,
-                validityType,
-                expiresAt: validityType === 'date' ? expiresAt : undefined,
-                maxUses: validityType === 'usage' ? Number(maxUses) : undefined,
-            });
-            onCreated(coupon);
-            reset();
-            onOpenChange(false);
+            try {
+                const coupon = await createCoupon({
+                    code: code.trim().toUpperCase(),
+                    type,
+                    value: parsedValue,
+                    maxUses: maxUses.trim() ? Math.floor(Number(maxUses)) : undefined,
+                });
+                onCreated(coupon);
+                reset();
+                onOpenChange(false);
+                showToast({
+                    title: 'Cupom criado',
+                    message: `${coupon.code} está ativo.`,
+                    variant: 'success',
+                });
+            } catch {
+                showToast({
+                    title: 'Erro ao criar cupom',
+                    message: 'Não foi possível criar o cupom. Tente novamente.',
+                    variant: 'error',
+                });
+            }
         });
     };
 
@@ -89,7 +92,9 @@ export function NewCouponModal({ open, onOpenChange, onCreated }: NewCouponModal
                     <DialogTitle className="flex items-center gap-2">
                         <Ticket className="text-primary size-4" /> Novo Cupom
                     </DialogTitle>
-                    <DialogDescription>O cupom será criado com status ativo.</DialogDescription>
+                    <DialogDescription>
+                        O cupom será criado ativo e disponível imediatamente.
+                    </DialogDescription>
                 </DialogHeader>
 
                 <form id="new-coupon-form" onSubmit={handleSubmit} className="space-y-4">
@@ -107,13 +112,18 @@ export function NewCouponModal({ open, onOpenChange, onCreated }: NewCouponModal
 
                     <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-2">
-                            <Label htmlFor="nc-discount">Desconto</Label>
+                            <Label htmlFor="nc-value">
+                                Valor {type === 'percent' ? '(%)' : '(R$)'}
+                            </Label>
                             <Input
-                                id="nc-discount"
-                                placeholder="10"
-                                value={discount}
-                                onChange={e => setDiscount(e.target.value)}
-                                maxLength={10}
+                                id="nc-value"
+                                type="number"
+                                placeholder={type === 'percent' ? '10' : '29.90'}
+                                value={value}
+                                onChange={e => setValue(e.target.value)}
+                                min={0.01}
+                                step={type === 'percent' ? 1 : 0.01}
+                                max={type === 'percent' ? 100 : undefined}
                                 required
                             />
                         </div>
@@ -132,54 +142,22 @@ export function NewCouponModal({ open, onOpenChange, onCreated }: NewCouponModal
                     </div>
 
                     <div className="space-y-2">
-                        <Label>Tipo de Validade</Label>
-                        <Select
-                            value={validityType}
-                            onValueChange={v => {
-                                setValidityType(v as CouponValidityType);
-                                setExpiresAt('');
-                                setMaxUses('');
-                            }}
-                        >
-                            <SelectTrigger>
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="none">Sem validade</SelectItem>
-                                <SelectItem value="date">Por data</SelectItem>
-                                <SelectItem value="usage">Por uso</SelectItem>
-                            </SelectContent>
-                        </Select>
+                        <Label htmlFor="nc-maxuses">
+                            Máximo de usos{' '}
+                            <span className="text-muted-foreground text-xs">
+                                (deixe em branco para ilimitado)
+                            </span>
+                        </Label>
+                        <Input
+                            id="nc-maxuses"
+                            type="number"
+                            placeholder="100"
+                            value={maxUses}
+                            onChange={e => setMaxUses(e.target.value)}
+                            min={1}
+                            step={1}
+                        />
                     </div>
-
-                    {validityType === 'date' && (
-                        <div className="space-y-2">
-                            <Label htmlFor="nc-expires">Data de Expiração</Label>
-                            <Input
-                                id="nc-expires"
-                                type="date"
-                                value={expiresAt}
-                                onChange={e => setExpiresAt(e.target.value)}
-                                min={today}
-                                required
-                            />
-                        </div>
-                    )}
-
-                    {validityType === 'usage' && (
-                        <div className="space-y-2">
-                            <Label htmlFor="nc-maxuses">Máximo de Usos</Label>
-                            <Input
-                                id="nc-maxuses"
-                                type="number"
-                                placeholder="100"
-                                value={maxUses}
-                                onChange={e => setMaxUses(e.target.value)}
-                                min={1}
-                                required
-                            />
-                        </div>
-                    )}
                 </form>
 
                 <DialogFooter>
