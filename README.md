@@ -158,12 +158,12 @@ Dispara após CI bem-sucedido na `main`:
 
 #### Secrets necessários no repositório
 
-| Secret        | Descrição                                                 |
-| ------------- | --------------------------------------------------------- |
-| `VPS_HOST`    | Endereço IP ou hostname da VPS                            |
-| `VPS_USER`    | Usuário SSH                                               |
-| `VPS_SSH_KEY` | Chave privada SSH                                         |
-| `APP_DOMAIN`  | Domínio do app em produção (ex: `admin.presencia.com.br`) |
+| Secret         | Descrição                                                          |
+| -------------- | ------------------------------------------------------------------ |
+| `VPS_HOST`     | Endereço IP ou hostname da VPS                                     |
+| `VPS_USER`     | Usuário SSH                                                        |
+| `VPS_SSH_KEY`  | Chave privada SSH                                                  |
+| `ADMIN_DOMAIN` | Domínio do painel admin em produção (ex: `admin.presencia.com.br`) |
 
 > `GITHUB_TOKEN` é provido automaticamente pelo Actions — não é necessário configurar um secret separado para o GHCR.
 
