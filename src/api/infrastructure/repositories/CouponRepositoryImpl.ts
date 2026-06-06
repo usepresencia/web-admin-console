@@ -37,7 +37,7 @@ export class CouponRepositoryImpl implements CouponRepository {
             createdAt: new Date().toISOString(),
             ...(data.maxUses !== undefined ? { maxUses: data.maxUses } : {}),
         };
-        // document ID = code (matches payments-agendaflow lookup pattern)
+        // document ID = code (matches payments-presencia lookup pattern)
         await getAdminDb().collection('coupons').doc(data.code).set(payload);
         return { id: data.code, ...payload };
     }
@@ -47,7 +47,7 @@ export class CouponRepositoryImpl implements CouponRepository {
         const existing = await getAdminDb().collection('coupons').doc(id).get();
         const current = existing.data() as Omit<Coupon, 'id'>;
         const merged = { ...current, ...data };
-        // Persist derived active so payments-agendaflow sees the correct value
+        // Persist derived active so payments-presencia sees the correct value
         const active = merged.active && !isExpiredByUsage(merged);
         await getAdminDb()
             .collection('coupons')
