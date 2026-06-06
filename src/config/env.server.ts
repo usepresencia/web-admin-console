@@ -22,6 +22,7 @@ const schema = z
     });
 
 function parseEnv() {
+    if (process.env.SKIP_ENV_VALIDATION) return process.env as unknown as z.infer<typeof schema>;
     const result = schema.safeParse(process.env);
     if (!result.success) {
         const errors = result.error.flatten().fieldErrors;
@@ -29,10 +30,7 @@ function parseEnv() {
             throw new Error(`Invalid environment variables:\n${JSON.stringify(errors, null, 2)}`);
         }
         console.warn('[env] Missing or invalid environment variables:', errors);
-        return result.error.issues.reduce(
-            (acc, _) => acc,
-            process.env as unknown as z.infer<typeof schema>,
-        );
+        return process.env as unknown as z.infer<typeof schema>;
     }
     return result.data;
 }
