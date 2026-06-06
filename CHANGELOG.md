@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.6](https://github.com/useagendaflow/web-presencia-admin/compare/v0.0.5...v0.0.6) (2026-06-06)
+
+### Bug Fixes
+
+- **ci:** use github.repository for GHCR image name ([5da2dac](https://github.com/useagendaflow/web-presencia-admin/commit/5da2dacfc7d14fd6422049955ed200f4e9754baf))
+
 ### [0.0.5](https://github.com/useagendaflow/web-presencia-admin/compare/v0.0.4...v0.0.5) (2026-06-06)
 
 ### Features
