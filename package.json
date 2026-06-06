@@ -10,7 +10,8 @@
         "typecheck": "tsc --noEmit",
         "commit": "cz",
         "release": "standard-version",
-        "prepare": "husky"
+        "prepare": "husky",
+        "seed:admin": "tsx scripts/seed-admin.ts"
     },
     "dependencies": {
         "@hookform/resolvers": "^3.10.0",
@@ -73,6 +74,7 @@
         "@types/react-dom": "^18.3.7",
         "commitizen": "^4.3.1",
         "cz-conventional-changelog": "^3.3.0",
+        "dotenv": "^17.4.2",
         "eslint": "^9.32.0",
         "eslint-config-next": "^15.0.0",
         "globals": "^15.15.0",
@@ -83,6 +85,7 @@
         "prettier-plugin-tailwindcss": "^0.8.0",
         "standard-version": "^9.5.0",
         "tailwindcss": "^4.0.0",
+        "tsx": "^4.22.4",
         "typescript": "^5.8.3",
         "typescript-eslint": "^8.60.1"
     },
