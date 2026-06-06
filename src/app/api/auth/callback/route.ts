@@ -4,7 +4,7 @@ import { FirebaseAuthAdapter } from '@/api/infrastructure/firebase/AuthAdapter';
 import { COOKIE_NAME } from '@/lib/auth/session';
 import { NextRequest, NextResponse } from 'next/server';
 
-// Called by web-agendaflow via redirect: /api/auth/callback?token=<firebase-id-token>
+// Called by web-presencia via redirect: /api/auth/callback?token=<firebase-id-token>
 export async function GET(req: NextRequest) {
     const token = req.nextUrl.searchParams.get('token');
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { signOut } from '@/actions/auth';
+import { clientEnv } from '@/config/env.client';
 import { SidebarBody, useSidebar } from '@/lib/_components/ui/sidebar';
 import { cn } from '@/lib/_utils/utils';
 import type { PlatformRole } from '@/lib/auth/AuthContext';
@@ -90,9 +91,9 @@ function NavItem({
 
 function SidebarContent() {
     const { open, animate } = useSidebar();
-    const { email, platformRole } = useAuth();
+    const { email, name, platformRole } = useAuth();
 
-    const displayName = email?.split('@')[0] ?? 'Admin';
+    const displayName = name ?? email?.split('@')[0] ?? 'Admin';
     const roleLabel: Record<PlatformRole, string> = {
         INTERNAL_ADMIN: 'Administrador',
         INTERNAL_SUPPORT: 'Suporte',
@@ -134,7 +135,9 @@ function SidebarContent() {
                                 <span className="text-foreground text-base font-bold">
                                     Presencia
                                 </span>
-                                <span className="text-muted-foreground text-xs">Admin Panel</span>
+                                <span className="text-muted-foreground text-xs">
+                                    Painel do Administrador
+                                </span>
                             </motion.div>
                         )}
                     </AnimatePresence>
@@ -203,7 +206,7 @@ function SidebarContent() {
                     }}
                     className="text-muted-foreground mt-2 text-center text-[10px]"
                 >
-                    v{process.env.NEXT_PUBLIC_APP_VERSION ?? '0.0.0'}
+                    v{clientEnv.NEXT_PUBLIC_APP_VERSION}
                 </motion.p>
             </div>
         </div>

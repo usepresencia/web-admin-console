@@ -7,6 +7,7 @@ const VALID_ROLES: PlatformRole[] = ['INTERNAL_ADMIN', 'INTERNAL_SUPPORT', 'INTE
 export interface SessionPayload {
     uid: string;
     email?: string;
+    name?: string;
     platformRole: PlatformRole;
 }
 
@@ -16,7 +17,7 @@ export class FirebaseAuthAdapter {
             const decoded = await getAdminAuth().verifyIdToken(token, true);
             const platformRole = decoded['platformRole'] as PlatformRole;
             if (!VALID_ROLES.includes(platformRole)) return null;
-            return { uid: decoded.uid, email: decoded.email, platformRole };
+            return { uid: decoded.uid, email: decoded.email, name: decoded.name, platformRole };
         } catch {
             return null;
         }
