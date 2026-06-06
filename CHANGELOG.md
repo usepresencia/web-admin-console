@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.3](https://github.com/useagendaflow/web-presencia-admin/compare/v0.0.2...v0.0.3) (2026-06-06)
+
+### Features
+
+- **clients:** CRUD completo, painel de tenants, confirmation dialogs e toasts ([75abfea](https://github.com/useagendaflow/web-presencia-admin/commit/75abfea6f6dc71e154524b60556e5890d9d1c46f))
+
 ### [0.0.2](https://github.com/useagendaflow/web-presencia-admin/compare/v0.0.1...v0.0.2) (2026-06-06)
 
 ### Features
