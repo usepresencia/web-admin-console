@@ -56,15 +56,19 @@ interface NewClientModalProps {
 export function NewClientModal({ open, onOpenChange, onCreated }: NewClientModalProps) {
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
+    const [firebaseUid, setFirebaseUid] = useState('');
     const [phoneDisplay, setPhoneDisplay] = useState('');
     const [plan, setPlan] = useState('');
+    const [error, setError] = useState<string | null>(null);
     const [isPending, startTransition] = useTransition();
 
     const reset = () => {
         setName('');
         setEmail('');
+        setFirebaseUid('');
         setPhoneDisplay('');
         setPlan('');
+        setError(null);
     };
 
     const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -74,16 +78,22 @@ export function NewClientModal({ open, onOpenChange, onCreated }: NewClientModal
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         if (!name.trim() || !email.trim() || !phoneDisplay.trim() || !plan) return;
+        setError(null);
         startTransition(async () => {
-            const client = await createClient({
-                name: name.trim(),
-                email: email.trim(),
-                phone: toE164(phoneDisplay),
-                plan,
-            });
-            onCreated(client);
-            reset();
-            onOpenChange(false);
+            try {
+                const client = await createClient({
+                    name: name.trim(),
+                    email: email.trim(),
+                    firebaseUid: firebaseUid.trim(),
+                    phone: toE164(phoneDisplay),
+                    plan,
+                });
+                onCreated(client);
+                reset();
+                onOpenChange(false);
+            } catch {
+                setError('Erro ao cadastrar cliente. Tente novamente.');
+            }
         });
     };
 
@@ -132,6 +142,19 @@ export function NewClientModal({ open, onOpenChange, onCreated }: NewClientModal
                         />
                     </div>
                     <div className="space-y-2">
+                        <Label htmlFor="nc-firebase-uid">
+                            Firebase UID{' '}
+                            <span className="text-muted-foreground font-normal">(opcional)</span>
+                        </Label>
+                        <Input
+                            id="nc-firebase-uid"
+                            placeholder="UID do Firebase Auth"
+                            value={firebaseUid}
+                            onChange={e => setFirebaseUid(e.target.value)}
+                            maxLength={128}
+                        />
+                    </div>
+                    <div className="space-y-2">
                         <Label htmlFor="nc-phone">Telefone</Label>
                         <Input
                             id="nc-phone"
@@ -160,6 +183,8 @@ export function NewClientModal({ open, onOpenChange, onCreated }: NewClientModal
                         </Select>
                     </div>
                 </form>
+
+                {error && <p className="text-destructive text-sm">{error}</p>}
 
                 <DialogFooter>
                     <Button

@@ -8,6 +8,7 @@ export class GetClientsUseCase {
         const clients = await this.repo.findAll();
         return clients.map(c => ({
             id: c.id,
+            firebaseUid: c.firebaseUid,
             name: c.name,
             email: c.email,
             phone: c.phone,

@@ -10,6 +10,7 @@ function daysAgo(n: number): string {
 const seed: Client[] = [
     {
         id: 'c1',
+        firebaseUid: 'firebase-uid-c1',
         name: 'Ana Souza',
         email: 'ana@exemplo.com',
         phone: '+5511987654321',
@@ -19,6 +20,7 @@ const seed: Client[] = [
     },
     {
         id: 'c2',
+        firebaseUid: 'firebase-uid-c2',
         name: 'Bruno Lima',
         email: 'bruno@exemplo.com',
         phone: '+5521912345678',
@@ -28,6 +30,7 @@ const seed: Client[] = [
     },
     {
         id: 'c3',
+        firebaseUid: 'firebase-uid-c3',
         name: 'Carla Mendes',
         email: 'carla@exemplo.com',
         phone: '+5531999887766',
@@ -37,6 +40,7 @@ const seed: Client[] = [
     },
     {
         id: 'c4',
+        firebaseUid: 'firebase-uid-c4',
         name: 'Diego Ferreira',
         email: 'diego@exemplo.com',
         phone: '+5541988776655',
@@ -46,6 +50,7 @@ const seed: Client[] = [
     },
     {
         id: 'c5',
+        firebaseUid: 'firebase-uid-c5',
         name: 'Eva Costa',
         email: 'eva@exemplo.com',
         phone: '+5551977665544',
@@ -55,6 +60,7 @@ const seed: Client[] = [
     },
     {
         id: 'c6',
+        firebaseUid: 'firebase-uid-c6',
         name: 'Felipe Rocha',
         email: 'felipe@exemplo.com',
         phone: '+5561966554433',
@@ -64,6 +70,7 @@ const seed: Client[] = [
     },
     {
         id: 'c7',
+        firebaseUid: 'firebase-uid-c7',
         name: 'Gabriela Nunes',
         email: 'gabi@exemplo.com',
         phone: '+5571955443322',
@@ -73,6 +80,7 @@ const seed: Client[] = [
     },
     {
         id: 'c8',
+        firebaseUid: 'firebase-uid-c8',
         name: 'Hugo Alves',
         email: 'hugo@exemplo.com',
         phone: '+5581944332211',

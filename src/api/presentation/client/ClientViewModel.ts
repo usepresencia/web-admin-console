@@ -2,6 +2,7 @@ import type { ClientDTO } from '@/api/application/client/ClientDTO';
 
 export interface ClientViewModel {
     id: string;
+    firebaseUid?: string;
     name: string;
     initials: string;
     email: string;
