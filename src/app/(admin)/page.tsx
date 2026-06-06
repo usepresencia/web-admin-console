@@ -9,11 +9,10 @@ import { redirect } from 'next/navigation';
 import { DashboardChart } from './_components/DashboardChart';
 
 function timeAgo(iso: string): string {
-    const diff = Math.floor((Date.now() - new Date(iso + 'T00:00:00').getTime()) / 60000);
-    if (diff < 1) return 'agora mesmo';
-    if (diff < 60) return `${diff} min atrás`;
-    if (diff < 1440) return `${Math.floor(diff / 60)}h atrás`;
-    return `${Math.floor(diff / 1440)}d atrás`;
+    const days = Math.floor((Date.now() - new Date(iso + 'T00:00:00').getTime()) / 86400000);
+    if (days === 0) return 'hoje';
+    if (days === 1) return 'ontem';
+    return `${days}d atrás`;
 }
 
 export default async function DashboardPage() {
