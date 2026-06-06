@@ -5,9 +5,7 @@ export default function UnauthorizedPage() {
             <p className="text-muted-foreground">
                 Você não tem permissão para acessar este painel.
             </p>
-            <p className="text-muted-foreground text-sm">
-                Acesse o painel pelo menu do web-agendaflow.
-            </p>
+            <p className="text-muted-foreground text-sm">Acesse o painel pelo menu do Presencia.</p>
         </div>
     );
 }

@@ -1,73 +1,182 @@
-# Welcome to your Lovable project
+# ui-admin — Presencia Admin Panel
 
-## Project info
+Painel administrativo interno da plataforma **Presencia**. Permite gerenciar clientes, usuários internos, cupons de desconto e visualizar logs de operações em tempo real.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+Construído com Next.js 15 App Router, autenticação via Firebase e arquitetura DDD.
 
-## How can I edit this code?
+---
 
-There are several ways of editing your application.
+## Stack
 
-**Use Lovable**
+| Camada              | Tecnologia                              |
+| ------------------- | --------------------------------------- |
+| Framework           | Next.js 15 (App Router, Server Actions) |
+| Linguagem           | TypeScript 5                            |
+| Estilização         | Tailwind CSS v4, Radix UI, shadcn/ui    |
+| Animações           | Framer Motion                           |
+| Gráficos            | Recharts                                |
+| Autenticação        | Firebase Admin SDK                      |
+| Banco de dados      | Firestore (Firebase)                    |
+| Validação de schema | Zod                                     |
+| Formulários         | React Hook Form                         |
+| Runtime             | Node.js 20 / Edge (middleware)          |
+| Container           | Docker (multi-stage, standalone)        |
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+---
 
-Changes made via Lovable will be committed automatically to this repo.
+## Arquitetura
 
-**Use your preferred IDE**
+O projeto segue **Domain-Driven Design (DDD)** com separação estrita de camadas:
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+```
+src/
+├── api/
+│   ├── domain/          # Entidades e interfaces de repositório
+│   ├── application/     # Use cases e DTOs
+│   ├── infrastructure/  # Implementações (Firestore, Firebase Auth, mocks)
+│   └── presentation/    # ViewModels e transformações de UI
+├── actions/             # Server Actions (ponto de entrada do cliente)
+├── app/                 # Rotas Next.js (App Router)
+├── config/              # Validação de variáveis de ambiente (Zod)
+└── lib/                 # Utilitários, componentes compartilhados, auth
+```
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+Regra de dependência: `domain ← application ← infrastructure ← presentation ← actions ← app`.
 
-Follow these steps:
+---
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+## Módulos e Permissões
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+| Módulo    | ADMIN | SUPPORT | BILLING |
+| --------- | :---: | :-----: | :-----: |
+| Dashboard |   ✓   |    —    |    ✓    |
+| Clientes  |   ✓   |    ✓    |    —    |
+| Usuários  |   ✓   |    —    |    —    |
+| Cupons    |   ✓   |    —    |    ✓    |
+| Logs      |   ✓   |    ✓    |    —    |
 
-# Step 3: Install the necessary dependencies.
-npm i
+Roles são definidas como custom claims no Firebase: `INTERNAL_ADMIN`, `INTERNAL_SUPPORT`, `INTERNAL_BILLING`.
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+---
+
+## Pré-requisitos
+
+- **Node.js** 20+
+- **npm** 10+
+- **Projeto Firebase** com Firestore e Authentication habilitados
+- Service account com permissões de Admin SDK
+
+---
+
+## Configuração
+
+### 1. Clone e dependências
+
+```bash
+git clone https://github.com/useagendaflow/web-presencia-admin.git
+cd web-presencia-admin
+npm install
+```
+
+### 2. Variáveis de ambiente
+
+Copie o arquivo de exemplo e preencha com as credenciais do seu projeto:
+
+```bash
+cp .env.example .env
+```
+
+| Variável                | Obrigatória | Descrição                                     |
+| ----------------------- | :---------: | --------------------------------------------- |
+| `FIREBASE_PROJECT_ID`   |      ✓      | ID do projeto Firebase                        |
+| `FIREBASE_CLIENT_EMAIL` |      ✓      | E-mail da service account                     |
+| `FIREBASE_PRIVATE_KEY`  |      ✓      | Chave privada da service account              |
+| `FIREBASE_WEB_API_KEY`  |      ✓      | Web API Key (envio de e-mail de reset)        |
+| `WEB_PRESENCIA_URL`     |      ✓      | URL do app web (redirect pós-login/logout)    |
+| `API_PRESENCIA_URL`     |      —      | URL da API (tenants); usa mock quando ausente |
+| `DEV_AUTH_BYPASS`       |      —      | `true` para bypassar auth em desenvolvimento  |
+
+> `NEXT_PUBLIC_APP_VERSION` é injetado automaticamente a partir do `package.json` em build time — não precisa ser definido manualmente.
+
+### 3. Desenvolvimento
+
+```bash
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+O servidor sobe em `http://localhost:3000`. Em modo de desenvolvimento, defina `DEV_AUTH_BYPASS=true` no `.env` para acessar o painel sem autenticação Firebase (sessão mock `INTERNAL_ADMIN`).
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+---
 
-**Use GitHub Codespaces**
+## Scripts
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+| Comando             | Descrição                                                |
+| ------------------- | -------------------------------------------------------- |
+| `npm run dev`       | Servidor de desenvolvimento                              |
+| `npm run build`     | Build de produção                                        |
+| `npm run start`     | Inicia o build de produção localmente                    |
+| `npm run typecheck` | Verificação de tipos TypeScript                          |
+| `npm run lint`      | Lint com ESLint                                          |
+| `npm run commit`    | Commit interativo com Commitizen                         |
+| `npm run release`   | Bump de versão e geração de CHANGELOG (standard-version) |
 
-## What technologies are used for this project?
+---
 
-This project is built with:
+## Docker
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+Build multi-stage otimizado com output `standalone` do Next.js:
 
-## How can I deploy this project?
+```bash
+# Build
+docker build -t ui-admin .
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+# Run
+docker run -p 3000:3000 --env-file .env ui-admin
+```
 
-## Can I connect a custom domain to my Lovable project?
+A imagem final usa um usuário não-root (`nextjs`) e não inclui `node_modules` — apenas os artefatos necessários para produção.
 
-Yes, you can!
+---
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+## CI/CD
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+### CI (`/.github/workflows/CI.yml`)
+
+Dispara em push/PR para `main` e `develop`:
+
+1. **Type Check** — `tsc --noEmit`
+2. **Build** — `next build`
+3. **Release** _(apenas em push para `main`)_ — bump de versão e push das tags via `standard-version`
+
+### CD (`/.github/workflows/CD.yml`)
+
+Dispara após CI bem-sucedido na `main`:
+
+1. Build e push da imagem Docker para o GitHub Container Registry (GHCR)
+2. Deploy na VPS via SSH — atualiza a tag da imagem no `.env` do compose e recria o container
+3. Healthcheck em `APP_HEALTH_URL` — em caso de falha, faz rollback automático para a tag anterior
+
+#### Secrets necessários no repositório
+
+| Secret         | Descrição                                                          |
+| -------------- | ------------------------------------------------------------------ |
+| `VPS_HOST`     | Endereço IP ou hostname da VPS                                     |
+| `VPS_USER`     | Usuário SSH                                                        |
+| `VPS_SSH_KEY`  | Chave privada SSH                                                  |
+| `ADMIN_DOMAIN` | Domínio do painel admin em produção (ex: `admin.presencia.com.br`) |
+
+> `GITHUB_TOKEN` é provido automaticamente pelo Actions — não é necessário configurar um secret separado para o GHCR.
+
+---
+
+## Autenticação
+
+O fluxo de login é gerenciado pelo `web-presencia`. Após autenticação, o usuário é redirecionado para `/api/auth/callback?token=<firebase-id-token>`, onde o token é verificado, a role é validada e uma sessão HTTP-only é criada.
+
+O middleware valida o cookie em todas as rotas protegidas antes de atingir qualquer Server Component ou Action.
+
+---
+
+## Observabilidade
+
+Erros em Server Actions são automaticamente persistidos no Firestore sob `logs/{correlationId}/entries` com `level: error`, `module`, `message`, `context` e `timestamp`. O `correlationId` é gerado por request no middleware e propagado via header `x-correlation-id`.

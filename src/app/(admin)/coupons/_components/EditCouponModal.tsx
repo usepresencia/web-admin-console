@@ -64,7 +64,6 @@ export function EditCouponModal({ coupon, onOpenChange, onUpdated }: EditCouponM
                     message: 'Não foi possível atualizar o cupom. Tente novamente.',
                     variant: 'error',
                 });
-                throw new Error('update failed');
             }
         });
     };

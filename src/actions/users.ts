@@ -7,8 +7,10 @@ import { UpdateUserUseCase } from '@/api/application/user/UpdateUserUseCase';
 import type { CreateUserDTO, UpdateUserDTO } from '@/api/application/user/UserDTO';
 import { RepositoryFactory } from '@/api/infrastructure/repositories/RepositoryFactory';
 import { toUserViewModel } from '@/api/presentation/user/UserViewModel';
+import { env } from '@/config/env.server';
 import { assertSession } from '@/lib/auth/session';
 import { firebaseDeps } from './_lib/firebaseDeps';
+import { withActionError } from './_lib/withActionError';
 
 export async function getUsers() {
     await assertSession('INTERNAL_ADMIN');
@@ -19,24 +21,43 @@ export async function getUsers() {
 export async function createUser(data: CreateUserDTO) {
     await assertSession('INTERNAL_ADMIN');
     const { auth } = firebaseDeps();
-    const user = await new ProvisionUserUseCase(
-        RepositoryFactory.users(),
-        auth,
-        process.env.FIREBASE_WEB_API_KEY ?? null,
-    ).execute(data);
-    return toUserViewModel(user);
+    return withActionError(
+        'users',
+        'Falha ao provisionar usuário interno',
+        { action: 'createUser' },
+        async () => {
+            const user = await new ProvisionUserUseCase(
+                RepositoryFactory.users(),
+                auth,
+                env.FIREBASE_WEB_API_KEY ?? null,
+            ).execute(data);
+            return toUserViewModel(user);
+        },
+    );
 }
 
 export async function updateUser(id: string, data: UpdateUserDTO) {
     await assertSession('INTERNAL_ADMIN');
-    const user = await new UpdateUserUseCase(RepositoryFactory.users()).execute(id, data);
-    return toUserViewModel(user);
+    return withActionError(
+        'users',
+        'Falha ao atualizar usuário interno',
+        { action: 'updateUser', userId: id },
+        async () => {
+            const user = await new UpdateUserUseCase(RepositoryFactory.users()).execute(id, data);
+            return toUserViewModel(user);
+        },
+    );
 }
 
 export async function deleteUser(id: string) {
     await assertSession('INTERNAL_ADMIN');
     const { auth } = firebaseDeps();
-    await new DeleteUserUseCase(RepositoryFactory.users(), auth).execute(id);
+    return withActionError(
+        'users',
+        'Falha ao excluir usuário interno',
+        { action: 'deleteUser', userId: id },
+        () => new DeleteUserUseCase(RepositoryFactory.users(), auth).execute(id),
+    );
 }
 
 export async function generateUserLoginUrl(firebaseUid: string): Promise<string> {
@@ -45,16 +66,23 @@ export async function generateUserLoginUrl(firebaseUid: string): Promise<string>
     // Se o escopo de acesso precisar ser restringido no futuro, adicionar um check de role no target aqui.
     await assertSession('INTERNAL_ADMIN');
     const { auth } = firebaseDeps();
-    if (!auth) throw new Error('Firebase Auth not available in dev-bypass mode');
-    const base = process.env.WEB_AGENDAFLOW_URL;
-    if (!base) throw new Error('WEB_AGENDAFLOW_URL not configured');
+    if (!auth) throw new Error('INTERNAL_SERVER_ERROR');
+    const base = env.WEB_PRESENCIA_URL;
+    if (!base) throw new Error('INTERNAL_SERVER_ERROR');
     try {
         if (new URL(base).protocol !== 'https:') throw new Error();
     } catch {
-        throw new Error('WEB_AGENDAFLOW_URL deve ser uma URL https:// válida');
+        throw new Error('INTERNAL_SERVER_ERROR');
     }
-    if (!firebaseUid) throw new Error('USER_NOT_PROVISIONED');
+    if (!firebaseUid) throw new Error('INTERNAL_SERVER_ERROR');
     // Token is short-lived (1 h) and consumed on first use by the receiving app.
-    const customToken = await auth.createCustomToken(firebaseUid);
-    return `${base}/auth/claim?token=${encodeURIComponent(customToken)}`;
+    return withActionError(
+        'users',
+        'Falha ao gerar URL de login de usuário',
+        { action: 'generateUserLoginUrl' },
+        async () => {
+            const customToken = await auth.createCustomToken(firebaseUid);
+            return `${base}/auth/claim?token=${encodeURIComponent(customToken)}`;
+        },
+    );
 }

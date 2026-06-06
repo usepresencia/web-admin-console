@@ -26,7 +26,7 @@ export function LogsTable({ logs }: { logs: LogViewModel[] }) {
                     <TableRow className="bg-muted/30">
                         <TableHead className="w-45">Timestamp</TableHead>
                         <TableHead className="w-40">Correlation ID</TableHead>
-                        <TableHead className="w-40">Serviço</TableHead>
+                        <TableHead className="w-40">Módulo</TableHead>
                         <TableHead>Mensagem</TableHead>
                         <TableHead className="w-20 text-center">Nível</TableHead>
                     </TableRow>
@@ -42,7 +42,7 @@ export function LogsTable({ logs }: { logs: LogViewModel[] }) {
                                     {log.correlationId}
                                 </code>
                             </TableCell>
-                            <TableCell className="text-sm">{log.service}</TableCell>
+                            <TableCell className="text-sm">{log.module}</TableCell>
                             <TableCell className="text-sm">{log.message}</TableCell>
                             <TableCell className="text-center">
                                 <Badge

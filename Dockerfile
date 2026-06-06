@@ -10,9 +10,14 @@ FROM node:20-alpine AS builder
 WORKDIR /app
 RUN apk add --no-cache libc6-compat
 ENV NEXT_TELEMETRY_DISABLED=1
+
+# NEXT_PUBLIC_* vars are baked into the client bundle at build time.
+# If any are added in the future, declare them as ARG here and pass via --build-arg in CI.
+# NEXT_PUBLIC_APP_VERSION is injected from package.json by next.config.ts — no ARG needed.
+
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN npm run build
+RUN SKIP_ENV_VALIDATION=1 npm run build
 
 # Stage 3 – runner
 FROM node:20-alpine AS runner

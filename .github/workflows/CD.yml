@@ -1,86 +1,86 @@
 name: CD
 
 on:
-  workflow_run:
-    workflows: ['CI']
-    branches: [main]
-    types:
-      - completed
+    workflow_run:
+        workflows: ['CI']
+        branches: [main]
+        types:
+            - completed
 
 jobs:
-  deploy:
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
-    runs-on: ubuntu-latest
-    name: Deploy to VPS
+    deploy:
+        if: ${{ github.event.workflow_run.conclusion == 'success' }}
+        runs-on: ubuntu-latest
+        name: Deploy to VPS
 
-    permissions:
-      contents: read
-      packages: write
+        permissions:
+            contents: read
+            packages: write
 
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v4
+              with:
+                  ref: ${{ github.event.workflow_run.head_sha }}
 
-      - name: Setup Docker Buildx
-        uses: docker/setup-buildx-action@v3
+            - name: Setup Docker Buildx
+              uses: docker/setup-buildx-action@v3
 
-      - name: Login to GHCR
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+            - name: Login to GHCR
+              uses: docker/login-action@v3
+              with:
+                  registry: ghcr.io
+                  username: ${{ github.actor }}
+                  password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and Push Docker Image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: ./Dockerfile
-          push: true
-          tags: |
-            ghcr.io/${{ github.repository_owner }}/ui-admin:latest
-            ghcr.io/${{ github.repository_owner }}/ui-admin:${{ github.event.workflow_run.head_sha }}
+            - name: Build and Push Docker Image
+              uses: docker/build-push-action@v6
+              with:
+                  context: .
+                  file: ./Dockerfile
+                  push: true
+                  tags: |
+                      ghcr.io/${{ github.repository_owner }}/ui-admin:latest
+                      ghcr.io/${{ github.repository_owner }}/ui-admin:${{ github.event.workflow_run.head_sha }}
 
-      - name: Deploy on VPS
-        uses: appleboy/ssh-action@v1.2.0
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          script: |
-            set -e
+            - name: Deploy on VPS
+              uses: appleboy/ssh-action@v1.2.0
+              with:
+                  host: ${{ secrets.VPS_HOST }}
+                  username: ${{ secrets.VPS_USER }}
+                  key: ${{ secrets.VPS_SSH_KEY }}
+                  script: |
+                      set -e
 
-            cd /srv/presencia/
+                      cd /srv/presencia/
 
-            NEW_TAG="${{ github.event.workflow_run.head_sha }}"
-            SERVICE="ui-admin"
-            ENV_FILE=".env.ui-admin"
+                      NEW_TAG="${{ github.event.workflow_run.head_sha }}"
+                      SERVICE="ui-admin"
+                      ENV_FILE=".env.ui-admin"
 
-            echo "${{ secrets.GHCR_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+                      echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
 
-            CURRENT_TAG=$(grep '^UI_ADMIN_TAG=' "$ENV_FILE" | cut -d '=' -f2)
+                      CURRENT_TAG=$(grep '^UI_ADMIN_TAG=' "$ENV_FILE" | cut -d '=' -f2)
 
-            cp "$ENV_FILE" "${ENV_FILE}.bak"
-            sed -i "s/^UI_ADMIN_TAG=.*/UI_ADMIN_TAG=$NEW_TAG/" "$ENV_FILE"
+                      cp "$ENV_FILE" "${ENV_FILE}.bak"
+                      sed -i "s/^UI_ADMIN_TAG=.*/UI_ADMIN_TAG=$NEW_TAG/" "$ENV_FILE"
 
-            set -a; source "$ENV_FILE"; set +a
+                      set -a; source "$ENV_FILE"; set +a
 
-            docker compose pull "$SERVICE"
-            docker compose up -d --force-recreate "$SERVICE"
+                      docker compose pull "$SERVICE"
+                      docker compose up -d --force-recreate "$SERVICE"
 
-            echo "Aguardando aplicação subir..."
-            sleep 15
+                      echo "Aguardando aplicação subir..."
+                      sleep 15
 
-            if curl -f https://admin.agendaflow.com.br/v1/health; then
-              echo "Deploy validado com sucesso."
-              rm -f "${ENV_FILE}.bak"
-            else
-              echo "Falha no healthcheck. Iniciando rollback..."
-              mv "${ENV_FILE}.bak" "$ENV_FILE"
-              set -a; source "$ENV_FILE"; set +a
-              docker compose pull "$SERVICE"
-              docker compose up -d --force-recreate "$SERVICE"
-              exit 1
-            fi
+                      if curl -f "https://${{ secrets.ADMIN_DOMAIN }}/v1/health"; then
+                        echo "Deploy validado com sucesso."
+                        rm -f "${ENV_FILE}.bak"
+                      else
+                        echo "Falha no healthcheck. Iniciando rollback..."
+                        mv "${ENV_FILE}.bak" "$ENV_FILE"
+                        set -a; source "$ENV_FILE"; set +a
+                        docker compose pull "$SERVICE"
+                        docker compose up -d --force-recreate "$SERVICE"
+                        exit 1
+                      fi
