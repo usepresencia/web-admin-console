@@ -158,13 +158,14 @@ Dispara após CI bem-sucedido na `main`:
 
 #### Secrets necessários no repositório
 
-| Secret           | Descrição                                    |
-| ---------------- | -------------------------------------------- |
-| `VPS_HOST`       | Endereço IP ou hostname da VPS               |
-| `VPS_USER`       | Usuário SSH                                  |
-| `VPS_SSH_KEY`    | Chave privada SSH                            |
-| `GHCR_TOKEN`     | Token de acesso ao GitHub Container Registry |
-| `APP_HEALTH_URL` | URL do endpoint de healthcheck em produção   |
+| Secret           | Descrição                                  |
+| ---------------- | ------------------------------------------ |
+| `VPS_HOST`       | Endereço IP ou hostname da VPS             |
+| `VPS_USER`       | Usuário SSH                                |
+| `VPS_SSH_KEY`    | Chave privada SSH                          |
+| `APP_HEALTH_URL` | URL do endpoint de healthcheck em produção |
+
+> `GITHUB_TOKEN` é provido automaticamente pelo Actions — não é necessário configurar um secret separado para o GHCR.
 
 ---
 
