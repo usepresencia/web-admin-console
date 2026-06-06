@@ -1,13 +1,16 @@
 import type { LogDTO } from '@/api/application/log/LogDTO';
+import type { LogLevel } from '@/api/domain/log/Log';
 
 export interface LogViewModel {
     id: string;
     correlationId: string;
-    level: string;
-    levelVariant: 'error' | 'warn' | 'info' | 'debug';
+    level: LogLevel;
+    levelVariant: LogLevel;
+    module: string;
     message: string;
-    service: string;
+    context?: Record<string, unknown>;
     timestamp: string;
+    savedAt: string;
 }
 
 export function toLogViewModel(dto: LogDTO): LogViewModel {

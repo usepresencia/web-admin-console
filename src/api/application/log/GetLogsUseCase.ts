@@ -10,9 +10,11 @@ export class GetLogsUseCase {
             id: l.id,
             correlationId: l.correlationId,
             level: l.level,
+            module: l.module,
             message: l.message,
-            service: l.service,
+            context: l.context,
             timestamp: l.timestamp,
+            savedAt: l.savedAt,
         }));
     }
 }

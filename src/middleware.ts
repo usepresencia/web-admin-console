@@ -19,13 +19,21 @@ const DEV_BYPASS = process.env.NODE_ENV !== 'production' && process.env.DEV_AUTH
 export function middleware(req: NextRequest) {
     const { pathname } = req.nextUrl;
 
-    if (DEV_BYPASS || isPublic(pathname)) return NextResponse.next();
+    const correlationId = crypto.randomUUID();
+    const requestHeaders = new Headers(req.headers);
+    requestHeaders.set('x-correlation-id', correlationId);
+
+    if (DEV_BYPASS || isPublic(pathname)) {
+        return NextResponse.next({ request: { headers: requestHeaders } });
+    }
 
     if (!hasValidSessionCookie(req)) {
         return NextResponse.redirect(new URL('/unauthorized', req.url));
     }
 
-    return NextResponse.next();
+    const response = NextResponse.next({ request: { headers: requestHeaders } });
+    response.headers.set('x-correlation-id', correlationId);
+    return response;
 }
 
 export const config = {

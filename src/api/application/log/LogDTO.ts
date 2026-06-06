@@ -4,7 +4,9 @@ export interface LogDTO {
     id: string;
     correlationId: string;
     level: LogLevel;
+    module: string;
     message: string;
-    service: string;
+    context?: Record<string, unknown>;
     timestamp: string;
+    savedAt: string;
 }
