@@ -1,11 +1,14 @@
 'use server';
 
-import { CreateClientUseCase } from '@/api/application/client/CreateClientUseCase';
+import { DeleteClientUseCase } from '@/api/application/client/DeleteClientUseCase';
 import { GetClientsUseCase } from '@/api/application/client/GetClientsUseCase';
+import { ProvisionClientUseCase } from '@/api/application/client/ProvisionClientUseCase';
 import { UpdateClientStatusUseCase } from '@/api/application/client/UpdateClientStatusUseCase';
+import { UpdateClientUseCase } from '@/api/application/client/UpdateClientUseCase';
 import { GetClientTenantsUseCase } from '@/api/application/tenant/GetClientTenantsUseCase';
 import type { Client } from '@/api/domain/client/Client';
-import { getAdminAuth } from '@/api/infrastructure/firebase/firebaseAdmin';
+import type { ClientUpdateData } from '@/api/domain/client/ClientRepository';
+import { getAdminAuth, getAdminDb } from '@/api/infrastructure/firebase/firebaseAdmin';
 import {
     RepositoryFactory,
     requestRepositories,
@@ -14,21 +17,50 @@ import { toClientViewModel } from '@/api/presentation/client/ClientViewModel';
 import { toClientTenantViewModel } from '@/api/presentation/tenant/ClientTenantViewModel';
 import { assertSession, getSessionToken } from '@/lib/auth/session';
 
+function firebaseDeps() {
+    if (process.env.NODE_ENV !== 'production' && process.env.DEV_AUTH_BYPASS === 'true') {
+        return { auth: null, db: null };
+    }
+    return { auth: getAdminAuth(), db: getAdminDb() };
+}
+
 export async function getClients() {
     await assertSession();
     const clients = await new GetClientsUseCase(RepositoryFactory.clients()).execute();
     return clients.map(toClientViewModel);
 }
 
-export async function createClient(data: Omit<Client, 'id' | 'status' | 'createdAt'>) {
+export async function createClient(data: Pick<Client, 'name' | 'email' | 'phone' | 'plan'>) {
     await assertSession('INTERNAL_ADMIN');
-    const dto = await new CreateClientUseCase(RepositoryFactory.clients()).execute(data);
-    return toClientViewModel(dto);
+    const { auth, db } = firebaseDeps();
+    const client = await new ProvisionClientUseCase(
+        RepositoryFactory.clients(),
+        auth,
+        db,
+        process.env.FIREBASE_WEB_API_KEY ?? null,
+    ).execute(data);
+    return toClientViewModel(client);
 }
 
-export async function updateClientStatus(id: string, status: Client['status']) {
+export async function updateClient(id: string, data: ClientUpdateData) {
     await assertSession('INTERNAL_ADMIN');
-    await new UpdateClientStatusUseCase(RepositoryFactory.clients()).execute(id, status);
+    const { auth, db } = firebaseDeps();
+    const client = await new UpdateClientUseCase(RepositoryFactory.clients(), auth, db).execute(
+        id,
+        data,
+    );
+    return toClientViewModel(client);
+}
+
+export async function updateClientStatus(id: string, status: Client['status'], months?: number) {
+    await assertSession('INTERNAL_ADMIN');
+    await new UpdateClientStatusUseCase(RepositoryFactory.clients()).execute(id, status, months);
+}
+
+export async function deleteClient(id: string) {
+    await assertSession('INTERNAL_ADMIN');
+    const { auth } = firebaseDeps();
+    await new DeleteClientUseCase(RepositoryFactory.clients(), auth).execute(id);
 }
 
 export async function getClientTenants(firebaseUid: string) {
@@ -45,8 +77,13 @@ export async function generateClientLoginUrl(
     tenantId: string,
 ): Promise<string> {
     await assertSession('INTERNAL_ADMIN');
+    const { auth } = firebaseDeps();
+    if (!auth) throw new Error('Firebase Auth not available in dev-bypass mode');
     const base = process.env.WEB_AGENDAFLOW_URL;
     if (!base) throw new Error('WEB_AGENDAFLOW_URL not configured');
-    const customToken = await getAdminAuth().createCustomToken(firebaseUid);
+    // NOTE: the custom token is passed as a query param so the browser can redirect to /auth/claim.
+    // Tokens are short-lived (1 h) and consumed on first use by the receiving app.
+    // Avoid logging or storing the returned URL.
+    const customToken = await auth.createCustomToken(firebaseUid);
     return `${base}/auth/claim?token=${encodeURIComponent(customToken)}&tenant=${encodeURIComponent(tenantId)}`;
 }
