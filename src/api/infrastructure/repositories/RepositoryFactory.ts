@@ -14,8 +14,10 @@ import { MockLogRepository } from './mock/MockLogRepository';
 import { MockUserRepository } from './mock/MockUserRepository';
 import { UserRepositoryImpl } from './UserRepositoryImpl';
 
+import { env } from '@/config/env.server';
+
 function isDevBypass(): boolean {
-    return process.env.NODE_ENV !== 'production' && process.env.DEV_AUTH_BYPASS === 'true';
+    return env.NODE_ENV !== 'production' && env.DEV_AUTH_BYPASS === 'true';
 }
 
 export const RepositoryFactory = {
@@ -29,11 +31,11 @@ export const RepositoryFactory = {
 };
 
 // Repos that forward the caller's session token to downstream services.
-// Accepts null (dev bypass) — falls back to mock when token is absent or API_AGENDAFLOW_URL is unset.
+// Accepts null (dev bypass) — falls back to mock when token is absent or API_PRESENCIA_URL is unset.
 export function requestRepositories(bearerToken: string | null) {
     return {
         clientTenants: (): ClientTenantRepository => {
-            if (bearerToken && process.env.API_AGENDAFLOW_URL) {
+            if (bearerToken && env.API_PRESENCIA_URL) {
                 return new ClientTenantRepositoryImpl(bearerToken);
             }
             return new MockClientTenantRepository();

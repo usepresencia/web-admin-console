@@ -1,12 +1,13 @@
 import type { ClientTenant } from '@/api/domain/tenant/ClientTenant';
 import type { ClientTenantRepository } from '@/api/domain/tenant/ClientTenantRepository';
+import { env } from '@/config/env.server';
 
 export class ClientTenantRepositoryImpl implements ClientTenantRepository {
     constructor(private readonly bearerToken: string) {}
 
     async findByFirebaseUid(firebaseUid: string): Promise<ClientTenant[]> {
         const res = await fetch(
-            `${process.env.API_AGENDAFLOW_URL}/users/${encodeURIComponent(firebaseUid)}/tenants`,
+            `${env.API_PRESENCIA_URL}/users/${encodeURIComponent(firebaseUid)}/tenants`,
             {
                 headers: { Authorization: `Bearer ${this.bearerToken}` },
                 next: { revalidate: 0 },
