@@ -73,7 +73,7 @@ jobs:
                       echo "Aguardando aplicação subir..."
                       sleep 15
 
-                      if curl -f "${{ secrets.APP_HEALTH_URL }}"; then
+                      if curl -f "https://${{ secrets.APP_DOMAIN }}/v1/health"; then
                         echo "Deploy validado com sucesso."
                         rm -f "${ENV_FILE}.bak"
                       else
