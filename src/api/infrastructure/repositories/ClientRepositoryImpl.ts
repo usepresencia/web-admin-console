@@ -28,7 +28,27 @@ export class ClientRepositoryImpl implements ClientRepository {
         return { id: ref.id, ...data };
     }
 
-    async updateStatus(id: string, status: Client['status']): Promise<void> {
-        await getAdminDb().collection('clients').doc(id).update({ status });
+    async update(id: string, data: Partial<Omit<Client, 'id' | 'createdAt'>>): Promise<Client> {
+        await getAdminDb()
+            .collection('clients')
+            .doc(id)
+            .update(data as Record<string, unknown>);
+        const doc = await getAdminDb().collection('clients').doc(id).get();
+        if (!doc.exists) throw new Error('CLIENT_NOT_FOUND');
+        return hydrateClient(doc.id, doc.data()!);
+    }
+
+    async updateStatus(
+        id: string,
+        status: Client['status'],
+        activatedUntil?: string | null,
+    ): Promise<void> {
+        const data: Record<string, unknown> = { status };
+        if (activatedUntil !== undefined) data.activatedUntil = activatedUntil;
+        await getAdminDb().collection('clients').doc(id).update(data);
+    }
+
+    async delete(id: string): Promise<void> {
+        await getAdminDb().collection('clients').doc(id).update({ status: 'inactive' });
     }
 }

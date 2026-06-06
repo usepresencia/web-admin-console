@@ -20,32 +20,9 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/lib/_components/ui/select';
-import { UserPlus } from 'lucide-react';
+import { CheckCircle2, UserPlus } from 'lucide-react';
 import { useState, useTransition } from 'react';
-
-const PLANS: { id: string; label: string }[] = [
-    { id: 'essential', label: 'Essencial' },
-    { id: 'studio', label: 'Studio' },
-    { id: 'enterprise', label: 'Enterprise' },
-];
-
-// Formata dígitos brasileiros: (XX) XXXXX-XXXX (móvel) ou (XX) XXXX-XXXX (fixo)
-function formatPhone(digits: string): string {
-    const d = digits.replace(/\D/g, '').slice(0, 11);
-    if (d.length === 0) return '';
-    if (d.length <= 2) return `(${d}`;
-    if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
-    if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
-    return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
-}
-
-// Converte número formatado ou bruto para E.164 (+55...)
-function toE164(display: string): string {
-    const digits = display.replace(/\D/g, '');
-    if (digits.startsWith('55') && digits.length >= 12) return `+${digits}`;
-    if (digits.length === 10 || digits.length === 11) return `+55${digits}`;
-    return `+${digits}`;
-}
+import { PLANS, formatPhone, toE164 } from '../_utils/clientFormUtils';
 
 interface NewClientModalProps {
     open: boolean;
@@ -56,19 +33,19 @@ interface NewClientModalProps {
 export function NewClientModal({ open, onOpenChange, onCreated }: NewClientModalProps) {
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
-    const [firebaseUid, setFirebaseUid] = useState('');
     const [phoneDisplay, setPhoneDisplay] = useState('');
     const [plan, setPlan] = useState('');
     const [error, setError] = useState<string | null>(null);
+    const [createdEmail, setCreatedEmail] = useState<string | null>(null);
     const [isPending, startTransition] = useTransition();
 
     const reset = () => {
         setName('');
         setEmail('');
-        setFirebaseUid('');
         setPhoneDisplay('');
         setPlan('');
         setError(null);
+        setCreatedEmail(null);
     };
 
     const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -84,128 +61,128 @@ export function NewClientModal({ open, onOpenChange, onCreated }: NewClientModal
                 const client = await createClient({
                     name: name.trim(),
                     email: email.trim(),
-                    firebaseUid: firebaseUid.trim(),
                     phone: toE164(phoneDisplay),
                     plan,
                 });
                 onCreated(client);
-                reset();
-                onOpenChange(false);
+                setCreatedEmail(email.trim());
             } catch {
-                setError('Erro ao cadastrar cliente. Tente novamente.');
+                setError('Erro ao cadastrar cliente. Verifique os dados e tente novamente.');
             }
         });
     };
 
+    const handleClose = () => {
+        if (isPending) return;
+        reset();
+        onOpenChange(false);
+    };
+
     return (
-        <Dialog
-            open={open}
-            onOpenChange={v => {
-                if (!isPending) {
-                    onOpenChange(v);
-                    if (!v) reset();
-                }
-            }}
-        >
+        <Dialog open={open} onOpenChange={v => !v && handleClose()}>
             <DialogContent>
-                <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2">
-                        <UserPlus className="text-primary size-4" /> Novo Cliente
-                    </DialogTitle>
-                    <DialogDescription>
-                        Preencha os dados do cliente. O status inicial será Trial.
-                    </DialogDescription>
-                </DialogHeader>
+                {createdEmail ? (
+                    <>
+                        <DialogHeader>
+                            <DialogTitle className="flex items-center gap-2">
+                                <CheckCircle2 className="text-primary size-4" /> Cliente cadastrado
+                            </DialogTitle>
+                            <DialogDescription>
+                                Um email para definir a senha foi enviado para{' '}
+                                <span className="text-foreground font-medium">{createdEmail}</span>.
+                                O cliente já pode acessar o app após configurar a senha.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <DialogFooter>
+                            <Button onClick={handleClose}>Fechar</Button>
+                        </DialogFooter>
+                    </>
+                ) : (
+                    <>
+                        <DialogHeader>
+                            <DialogTitle className="flex items-center gap-2">
+                                <UserPlus className="text-primary size-4" /> Novo Cliente
+                            </DialogTitle>
+                            <DialogDescription>
+                                O cliente receberá um email para definir a senha e acessar o app.
+                            </DialogDescription>
+                        </DialogHeader>
 
-                <form id="new-client-form" onSubmit={handleSubmit} className="space-y-4">
-                    <div className="space-y-2">
-                        <Label htmlFor="nc-name">Nome completo</Label>
-                        <Input
-                            id="nc-name"
-                            placeholder="João da Silva"
-                            value={name}
-                            onChange={e => setName(e.target.value)}
-                            maxLength={100}
-                            required
-                        />
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="nc-email">E-mail</Label>
-                        <Input
-                            id="nc-email"
-                            type="email"
-                            placeholder="joao@exemplo.com"
-                            value={email}
-                            onChange={e => setEmail(e.target.value)}
-                            maxLength={255}
-                            required
-                        />
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="nc-firebase-uid">
-                            Firebase UID{' '}
-                            <span className="text-muted-foreground font-normal">(opcional)</span>
-                        </Label>
-                        <Input
-                            id="nc-firebase-uid"
-                            placeholder="UID do Firebase Auth"
-                            value={firebaseUid}
-                            onChange={e => setFirebaseUid(e.target.value)}
-                            maxLength={128}
-                        />
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="nc-phone">Telefone</Label>
-                        <Input
-                            id="nc-phone"
-                            type="tel"
-                            inputMode="numeric"
-                            placeholder="(11) 99999-9999"
-                            value={phoneDisplay}
-                            onChange={handlePhoneChange}
-                            maxLength={15}
-                            required
-                        />
-                    </div>
-                    <div className="space-y-2">
-                        <Label>Plano</Label>
-                        <Select value={plan} onValueChange={setPlan} required>
-                            <SelectTrigger>
-                                <SelectValue placeholder="Selecione o plano" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {PLANS.map(p => (
-                                    <SelectItem key={p.id} value={p.id}>
-                                        {p.label}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    </div>
-                </form>
+                        <form id="new-client-form" onSubmit={handleSubmit} className="space-y-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="nc-name">Nome completo</Label>
+                                <Input
+                                    id="nc-name"
+                                    placeholder="João da Silva"
+                                    value={name}
+                                    onChange={e => setName(e.target.value)}
+                                    maxLength={100}
+                                    required
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="nc-email">E-mail</Label>
+                                <Input
+                                    id="nc-email"
+                                    type="email"
+                                    placeholder="joao@exemplo.com"
+                                    value={email}
+                                    onChange={e => setEmail(e.target.value)}
+                                    maxLength={255}
+                                    required
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="nc-phone">Telefone</Label>
+                                <Input
+                                    id="nc-phone"
+                                    type="tel"
+                                    inputMode="numeric"
+                                    placeholder="(11) 99999-9999"
+                                    value={phoneDisplay}
+                                    onChange={handlePhoneChange}
+                                    maxLength={15}
+                                    required
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <Label>Plano</Label>
+                                <Select value={plan} onValueChange={setPlan} required>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Selecione o plano" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {PLANS.map(p => (
+                                            <SelectItem key={p.id} value={p.id}>
+                                                {p.label}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </form>
 
-                {error && <p className="text-destructive text-sm">{error}</p>}
+                        {error && <p className="text-destructive text-sm">{error}</p>}
 
-                <DialogFooter>
-                    <Button
-                        variant="outline"
-                        type="button"
-                        disabled={isPending}
-                        onClick={() => {
-                            reset();
-                            onOpenChange(false);
-                        }}
-                    >
-                        Cancelar
-                    </Button>
-                    <Button
-                        type="submit"
-                        form="new-client-form"
-                        disabled={isPending || !name || !email || !phoneDisplay || !plan}
-                    >
-                        {isPending ? 'Salvando…' : 'Cadastrar'}
-                    </Button>
-                </DialogFooter>
+                        <DialogFooter>
+                            <Button
+                                variant="outline"
+                                type="button"
+                                disabled={isPending}
+                                onClick={handleClose}
+                            >
+                                Cancelar
+                            </Button>
+                            <Button
+                                type="submit"
+                                form="new-client-form"
+                                disabled={isPending || !name || !email || !phoneDisplay || !plan}
+                            >
+                                {isPending ? 'Cadastrando…' : 'Cadastrar'}
+                            </Button>
+                        </DialogFooter>
+                    </>
+                )}
             </DialogContent>
         </Dialog>
     );

@@ -8,5 +8,6 @@ export interface Client {
     phone: string;
     plan: string;
     status: ClientStatus;
+    activatedUntil?: string | null; // ISO date — set when activated with a duration
     createdAt: string; // ISO date (YYYY-MM-DD)
 }

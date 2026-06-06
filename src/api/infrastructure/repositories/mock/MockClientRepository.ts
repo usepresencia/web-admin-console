@@ -108,7 +108,26 @@ export class MockClientRepository implements ClientRepository {
         return client;
     }
 
-    async updateStatus(id: string, status: Client['status']): Promise<void> {
-        store = store.map(c => (c.id === id ? { ...c, status } : c));
+    async update(id: string, data: Partial<Omit<Client, 'id' | 'createdAt'>>): Promise<Client> {
+        const idx = store.findIndex(c => c.id === id);
+        if (idx === -1) throw new Error('CLIENT_NOT_FOUND');
+        store[idx] = { ...store[idx], ...data };
+        return { ...store[idx] };
+    }
+
+    async updateStatus(
+        id: string,
+        status: Client['status'],
+        activatedUntil?: string | null,
+    ): Promise<void> {
+        store = store.map(c =>
+            c.id === id
+                ? { ...c, status, ...(activatedUntil !== undefined && { activatedUntil }) }
+                : c,
+        );
+    }
+
+    async delete(id: string): Promise<void> {
+        store = store.map(c => (c.id === id ? { ...c, status: 'inactive' } : c));
     }
 }

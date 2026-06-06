@@ -1,11 +1,16 @@
 'use client';
 
-import { generateClientLoginUrl, getClientTenants, updateClientStatus } from '@/actions/clients';
-import type { Client } from '@/api/domain/client/Client';
-import type { ClientViewModel } from '@/api/presentation/client/ClientViewModel';
+import {
+    deleteClient,
+    generateClientLoginUrl,
+    getClientTenants,
+    updateClientStatus,
+} from '@/actions/clients';
+import { STATUS_LABELS, type ClientViewModel } from '@/api/presentation/client/ClientViewModel';
 import type { ClientTenantViewModel } from '@/api/presentation/tenant/ClientTenantViewModel';
 import { Badge } from '@/lib/_components/ui/badge';
 import { Button } from '@/lib/_components/ui/button';
+import { ConfirmationDialog } from '@/lib/_components/ui/confirmation-dialog';
 import { DataTable, type DataTableColumn } from '@/lib/_components/ui/data-table';
 import {
     DropdownMenu,
@@ -17,14 +22,32 @@ import {
     DropdownMenuSubTrigger,
     DropdownMenuTrigger,
 } from '@/lib/_components/ui/dropdown-menu';
+import { showToast } from '@/lib/_utils/toast';
 import { cn } from '@/lib/_utils/utils';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Building2, ExternalLink, Loader2, MoreVertical, UserPlus, X } from 'lucide-react';
-import { useEffect, useRef, useState, useTransition } from 'react';
+import {
+    Building2,
+    ExternalLink,
+    Loader2,
+    MoreVertical,
+    Pencil,
+    Trash2,
+    UserCheck,
+    UserPlus,
+    UserX,
+    X,
+} from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { ClientStatusBadge } from './ClientStatusBadge';
+import { EditClientModal } from './EditClientModal';
 import { NewClientModal } from './NewClientModal';
 
 const activationMonths = [1, 3, 6, 12];
+
+type PendingAction =
+    | { type: 'delete'; client: ClientViewModel }
+    | { type: 'deactivate'; client: ClientViewModel }
+    | { type: 'activate'; client: ClientViewModel; months: number };
 
 const tenantRoleBadgeStyle: Record<string, string> = {
     ADMIN: 'bg-primary/20 text-primary border-primary/30',
@@ -53,8 +76,8 @@ function formatPhoneDisplay(e164: string): string {
 export function ClientsTable({ clients: initialClients }: { clients: ClientViewModel[] }) {
     const [clients, setClients] = useState(initialClients);
     const [modalOpen, setModalOpen] = useState(false);
-    const [isPending, startTransition] = useTransition();
-
+    const [editClient, setEditClient] = useState<ClientViewModel | null>(null);
+    const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
     const [sheetClient, setSheetClient] = useState<ClientViewModel | null>(null);
     const [tenants, setTenants] = useState<ClientTenantViewModel[] | null>(null);
     const [loginPending, setLoginPending] = useState<string | null>(null);
@@ -154,20 +177,21 @@ export function ClientsTable({ clients: initialClients }: { clients: ClientViewM
             render: (_, row) => (
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                        <button
-                            className="text-muted-foreground hover:text-foreground rounded p-1"
-                            disabled={isPending}
-                        >
+                        <button className="text-muted-foreground hover:text-foreground rounded p-1">
                             <MoreVertical className="size-4" />
                         </button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                         <DropdownMenuItem
-                            onClick={() => setSheetClient(row)}
+                            onSelect={() => setSheetClient(row)}
                             disabled={!row.firebaseUid}
                         >
                             <Building2 className="mr-2 size-4" />
                             Ver estabelecimentos
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => setEditClient(row)}>
+                            <Pencil className="mr-2 size-4" />
+                            Editar
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuSub>
@@ -177,12 +201,11 @@ export function ClientsTable({ clients: initialClients }: { clients: ClientViewM
                                     <DropdownMenuItem
                                         key={m}
                                         onSelect={() =>
-                                            startTransition(() =>
-                                                updateClientStatus(
-                                                    row.id,
-                                                    'active' as Client['status'],
-                                                ),
-                                            )
+                                            setPendingAction({
+                                                type: 'activate',
+                                                client: row,
+                                                months: m,
+                                            })
                                         }
                                     >
                                         {m} {m === 1 ? 'mês' : 'meses'}
@@ -191,11 +214,17 @@ export function ClientsTable({ clients: initialClients }: { clients: ClientViewM
                             </DropdownMenuSubContent>
                         </DropdownMenuSub>
                         <DropdownMenuItem
-                            onSelect={() =>
-                                startTransition(() => updateClientStatus(row.id, 'inactive'))
-                            }
+                            onSelect={() => setPendingAction({ type: 'deactivate', client: row })}
                         >
                             Desativar
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem
+                            className="text-destructive focus:text-accent-foreground"
+                            onSelect={() => setPendingAction({ type: 'delete', client: row })}
+                        >
+                            <Trash2 className="mr-2 size-4" />
+                            Excluir
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
@@ -222,6 +251,110 @@ export function ClientsTable({ clients: initialClients }: { clients: ClientViewM
                 open={modalOpen}
                 onOpenChange={setModalOpen}
                 onCreated={client => setClients(prev => [client, ...prev])}
+            />
+
+            <EditClientModal
+                client={editClient}
+                onOpenChange={open => !open && setEditClient(null)}
+                onUpdated={updated =>
+                    setClients(prev => prev.map(c => (c.id === updated.id ? updated : c)))
+                }
+            />
+
+            <ConfirmationDialog
+                open={!!pendingAction}
+                onOpenChange={open => !open && setPendingAction(null)}
+                title={
+                    pendingAction?.type === 'delete'
+                        ? 'Excluir cliente'
+                        : pendingAction?.type === 'deactivate'
+                          ? 'Desativar cliente'
+                          : 'Ativar cliente'
+                }
+                description={
+                    pendingAction?.type === 'delete'
+                        ? `Excluir ${pendingAction.client.name}? Esta ação desativa o acesso ao app.`
+                        : pendingAction?.type === 'deactivate'
+                          ? `Desativar ${pendingAction.client.name}? O cliente perderá o acesso ao app.`
+                          : `Ativar ${pendingAction?.client.name} por ${pendingAction?.months} ${pendingAction?.months === 1 ? 'mês' : 'meses'}?`
+                }
+                confirmLabel={
+                    pendingAction?.type === 'delete'
+                        ? 'Excluir'
+                        : pendingAction?.type === 'deactivate'
+                          ? 'Desativar'
+                          : 'Ativar'
+                }
+                variant={pendingAction?.type === 'activate' ? 'default' : 'destructive'}
+                icon={
+                    pendingAction?.type === 'delete' ? (
+                        <Trash2 className="text-destructive size-4" />
+                    ) : pendingAction?.type === 'deactivate' ? (
+                        <UserX className="text-destructive size-4" />
+                    ) : (
+                        <UserCheck className="text-primary size-4" />
+                    )
+                }
+                onConfirm={async () => {
+                    if (!pendingAction) return;
+                    const { client } = pendingAction;
+                    try {
+                        if (pendingAction.type === 'delete') {
+                            await deleteClient(client.id);
+                            setClients(prev => prev.filter(c => c.id !== client.id));
+                            showToast({
+                                title: 'Cliente excluído',
+                                message: `${client.name} foi removido.`,
+                                variant: 'success',
+                            });
+                        } else if (pendingAction.type === 'deactivate') {
+                            await updateClientStatus(client.id, 'inactive');
+                            setClients(prev =>
+                                prev.map(c =>
+                                    c.id === client.id
+                                        ? {
+                                              ...c,
+                                              status: 'inactive',
+                                              statusLabel: STATUS_LABELS.inactive,
+                                              statusVariant: 'inactive',
+                                          }
+                                        : c,
+                                ),
+                            );
+                            showToast({
+                                title: 'Cliente desativado',
+                                message: `${client.name} não tem mais acesso ao app.`,
+                                variant: 'warning',
+                            });
+                        } else {
+                            await updateClientStatus(client.id, 'active', pendingAction.months);
+                            setClients(prev =>
+                                prev.map(c =>
+                                    c.id === client.id
+                                        ? {
+                                              ...c,
+                                              status: 'active',
+                                              statusLabel: STATUS_LABELS.active,
+                                              statusVariant: 'active',
+                                          }
+                                        : c,
+                                ),
+                            );
+                            showToast({
+                                title: 'Cliente ativado',
+                                message: `${client.name} ativado por ${pendingAction.months} ${pendingAction.months === 1 ? 'mês' : 'meses'}.`,
+                                variant: 'success',
+                            });
+                        }
+                    } catch {
+                        showToast({
+                            title: 'Erro',
+                            message: 'Não foi possível concluir a ação. Tente novamente.',
+                            variant: 'error',
+                        });
+                        throw new Error('action failed');
+                    }
+                }}
             />
 
             <AnimatePresence>

@@ -14,7 +14,7 @@ export interface ClientViewModel {
     createdAt: string;
 }
 
-const statusLabels: Record<ClientViewModel['status'], string> = {
+export const STATUS_LABELS: Record<ClientViewModel['status'], string> = {
     active: 'Ativo',
     inactive: 'Inativo',
     trial: 'Trial',
@@ -29,7 +29,7 @@ export function toClientViewModel(dto: ClientDTO): ClientViewModel {
             .join('')
             .slice(0, 2)
             .toUpperCase(),
-        statusLabel: statusLabels[dto.status],
+        statusLabel: STATUS_LABELS[dto.status],
         statusVariant: dto.status,
     };
 }

@@ -1,5 +1,4 @@
-import { Toaster as Sonner } from '@/lib/_components/ui/sonner';
-import { Toaster } from '@/lib/_components/ui/toaster';
+import { ToastProvider } from '@/lib/_components/ui/toast-provider';
 import { TooltipProvider } from '@/lib/_components/ui/tooltip';
 import type { Metadata } from 'next';
 import { JetBrains_Mono, Outfit } from 'next/font/google';
@@ -22,8 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <html lang="pt-BR" className={`${outfit.variable} ${jetbrainsMono.variable}`}>
             <body>
                 <TooltipProvider>
-                    <Toaster />
-                    <Sonner />
+                    <ToastProvider />
                     {children}
                 </TooltipProvider>
             </body>
