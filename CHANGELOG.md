@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.2](https://github.com/useagendaflow/web-presencia-admin/compare/v0.0.1...v0.0.2) (2026-06-06)
+
+### Features
+
+- **clients:** painel de estabelecimentos com login direto por tenant ([9c61eab](https://github.com/useagendaflow/web-presencia-admin/commit/9c61eabfad94698254c9c41e2ff9f1c11c055f92))
+- **dev:** add DEV_AUTH_BYPASS to skip auth in development ([f6539f8](https://github.com/useagendaflow/web-presencia-admin/commit/f6539f8f7b6ec5b754d117204aae31ff9ec9d456))
+
 ### 0.0.1 (2026-06-05)
 
 ### Features
