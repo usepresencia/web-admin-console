@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.8](https://github.com/useagendaflow/web-presencia-admin/compare/v0.0.7...v0.0.8) (2026-06-07)
+
+### Bug Fixes
+
+- **docker:** install curl in runner stage for healthcheck ([4112087](https://github.com/useagendaflow/web-presencia-admin/commit/4112087079d47df20fabe984a3ec15907916ae20))
+
 ### [0.0.7](https://github.com/useagendaflow/web-presencia-admin/compare/v0.0.6...v0.0.7) (2026-06-06)
 
 ### Bug Fixes
