@@ -7,7 +7,7 @@ export class ClientTenantRepositoryImpl implements ClientTenantRepository {
 
     async findByFirebaseUid(firebaseUid: string): Promise<ClientTenant[]> {
         const res = await fetch(
-            `${env.API_PRESENCIA_URL}/users/${encodeURIComponent(firebaseUid)}/tenants`,
+            `${env.API_PRESENCIA_URL}/platform/users/${encodeURIComponent(firebaseUid)}/tenants`,
             {
                 headers: { Authorization: `Bearer ${this.bearerToken}` },
                 next: { revalidate: 0 },
