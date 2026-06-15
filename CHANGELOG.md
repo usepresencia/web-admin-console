@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.9](https://github.com/useagendaflow/web-presencia-admin/compare/v0.0.8...v0.0.9) (2026-06-15)
+
+### Bug Fixes
+
+- **api:** aponta consulta de tenants para GET /platform/users/:uid/tenants ([853ebdc](https://github.com/useagendaflow/web-presencia-admin/commit/853ebdc0cf5bdd589011c923d81df87b829a59b6))
+- **auth:** corrige redirects usando SITE_URL em vez de req.url interno ([a0d5464](https://github.com/useagendaflow/web-presencia-admin/commit/a0d54646717ea25322ba1fec46e424d91ff3b3a6))
+
 ### [0.0.8](https://github.com/useagendaflow/web-presencia-admin/compare/v0.0.7...v0.0.8) (2026-06-07)
 
 ### Bug Fixes
