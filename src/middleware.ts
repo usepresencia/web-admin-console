@@ -28,7 +28,8 @@ export function middleware(req: NextRequest) {
     }
 
     if (!hasValidSessionCookie(req)) {
-        return NextResponse.redirect(new URL('/unauthorized', req.url));
+        const base = process.env.SITE_URL?.replace(/\/$/, '') ?? req.nextUrl.origin;
+        return NextResponse.redirect(`${base}/unauthorized`);
     }
 
     const response = NextResponse.next({ request: { headers: requestHeaders } });
