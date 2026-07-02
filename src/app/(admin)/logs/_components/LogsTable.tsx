@@ -32,6 +32,16 @@ export function LogsTable({ logs }: { logs: LogViewModel[] }) {
                     </TableRow>
                 </TableHeader>
                 <TableBody>
+                    {logs.length === 0 && (
+                        <TableRow>
+                            <TableCell
+                                colSpan={5}
+                                className="text-muted-foreground py-10 text-center text-sm"
+                            >
+                                Nenhum log disponível.
+                            </TableCell>
+                        </TableRow>
+                    )}
                     {logs.map(log => (
                         <TableRow key={log.id}>
                             <TableCell className="text-muted-foreground font-mono text-xs">

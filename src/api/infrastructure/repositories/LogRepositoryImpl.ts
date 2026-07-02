@@ -4,11 +4,19 @@ import { getAdminDb } from '@/api/infrastructure/firebase/firebaseAdmin';
 
 export class LogRepositoryImpl implements LogRepository {
     async findAll(limit = 50): Promise<Log[]> {
-        const snap = await getAdminDb()
-            .collectionGroup('entries')
-            .orderBy('timestamp', 'desc')
-            .limit(limit)
-            .get();
+        let snap;
+        try {
+            snap = await getAdminDb()
+                .collectionGroup('entries')
+                .orderBy('timestamp', 'desc')
+                .limit(limit)
+                .get();
+        } catch (error) {
+            // Degrada de forma amigável: uma falha na consulta de logs
+            // (ex.: índice ainda propagando) não deve derrubar a página inteira.
+            console.error('[LogRepositoryImpl] Falha ao consultar logs:', error);
+            return [];
+        }
 
         return snap.docs.map(doc => {
             const data = doc.data();
