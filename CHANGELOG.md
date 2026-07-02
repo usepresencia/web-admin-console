@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.10](https://github.com/useagendaflow/web-presencia-admin/compare/v0.0.9...v0.0.10) (2026-07-02)
+
+### Bug Fixes
+
+- **logs:** adiciona índice collection group e trata falha na consulta ([109666f](https://github.com/useagendaflow/web-presencia-admin/commit/109666f8f884932b9aee12e3621596f30ef8feb1))
+
 ### [0.0.9](https://github.com/useagendaflow/web-presencia-admin/compare/v0.0.8...v0.0.9) (2026-06-15)
 
 ### Bug Fixes
