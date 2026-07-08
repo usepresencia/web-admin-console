@@ -39,7 +39,7 @@ const memberRoleBadgeStyle: Record<TenantMemberViewModel['role'], string> = {
 };
 
 function formatPhoneDisplay(e164: string | null): string {
-    if (!e164) return '—';
+    if (!e164) return 'Sem telefone';
     const digits = e164.replace(/\D/g, '').replace(/^55/, '');
     if (digits.length === 11)
         return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
@@ -159,7 +159,9 @@ export function TenantsTable({ tenants }: { tenants: TenantViewModel[] }) {
             header: 'Plano',
             sortable: true,
             render: value => (
-                <span className="text-foreground text-xs font-medium">{String(value ?? '—')}</span>
+                <span className="text-foreground text-xs font-medium">
+                    {String(value ?? 'Sem plano')}
+                </span>
             ),
         },
         {
