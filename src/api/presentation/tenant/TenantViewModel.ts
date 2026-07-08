@@ -41,7 +41,7 @@ export function toTenantViewModel(tenant: Tenant): TenantViewModel {
         ...tenant,
         initials: initialsOf(tenant.name),
         statusLabel: TENANT_STATUS_LABELS[tenant.status],
-        ownerEmail: tenant.owner?.email ?? '—',
+        ownerEmail: tenant.owner?.email ?? 'Sem e-mail',
         ownerPhone: tenant.owner?.phone ?? null,
         planLabel: tenant.plan
             ? (PLANS.find(p => p.id === tenant.plan)?.label ?? tenant.plan)
