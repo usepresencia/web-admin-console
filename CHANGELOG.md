@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.11](https://github.com/useagendaflow/web-presencia-admin/compare/v0.0.10...v0.0.11) (2026-07-09)
+
+### Features
+
+- **tenants:** actions getTenants/setTenantEntitlement/getTenantMembers ([92c4f44](https://github.com/useagendaflow/web-presencia-admin/commit/92c4f444e700a864de94f3e84ee65993eaf7a23a))
+- **tenants:** domínio, repositório e view model de Tenant ([6ef5880](https://github.com/useagendaflow/web-presencia-admin/commit/6ef588079d0695832aaece4bef7428431e0bb3eb))
+- **tenants:** domínio, repositório e view model de TenantMember ([3ef4246](https://github.com/useagendaflow/web-presencia-admin/commit/3ef424669fd43067a8776224bb146d5e66fb1a43))
+- **tenants:** página de Clientes usa TenantsTable ([cbf703c](https://github.com/useagendaflow/web-presencia-admin/commit/cbf703c3221e9550325b9a1dd76993cff06dd8ed))
+- **tenants:** TenantsTable substitui ClientsTable (pendente, ver equipe, acessar) ([37dc433](https://github.com/useagendaflow/web-presencia-admin/commit/37dc4337e5884d8df01d8d78b23de26241671a1c))
+
+### Bug Fixes
+
+- **dashboard:** usa tenants reais em vez do ClientRepository vazio; corrige parsing de createdAt ([6cbfeaa](https://github.com/useagendaflow/web-presencia-admin/commit/6cbfeaa73912d9ce8a2cfc94ca79115900e9345c))
+- remove em dashes from TenantsTable fallback display values ([9f7d453](https://github.com/useagendaflow/web-presencia-admin/commit/9f7d4533e53c30f0109b22c138846690b879cbb0))
+- remove ExternalLink icon and relative class from team member card ([046f818](https://github.com/useagendaflow/web-presencia-admin/commit/046f818a24c244a5e3eeaa8f180183b58ccf09ac))
+- replace em dash with 'Sem e-mail' in tenant owner email fallback ([55cae52](https://github.com/useagendaflow/web-presencia-admin/commit/55cae5264cb66c653c2af308c69ef088c4a10767))
+
 ### [0.0.10](https://github.com/useagendaflow/web-presencia-admin/compare/v0.0.9...v0.0.10) (2026-07-02)
 
 ### Bug Fixes
