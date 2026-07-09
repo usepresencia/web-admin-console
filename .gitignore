@@ -36,3 +36,6 @@ tsconfig.tsbuildinfo
 .env
 .env.local
 .env.*.local
+
+# Git worktrees (subagent-driven-development scratch workspaces)
+.worktrees/

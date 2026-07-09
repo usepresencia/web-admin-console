@@ -1,4 +1,4 @@
-import type { ClientRepository } from '@/api/domain/client/ClientRepository';
+import type { TenantRepository } from '@/api/domain/tenant/TenantRepository';
 
 export interface DashboardStats {
     totalClients: number;
@@ -6,13 +6,16 @@ export interface DashboardStats {
     newThisWeek: number;
     newThisWeekChange: string;
     chartData: { name: string; value: number }[];
-    recentClients: { id: string; name: string; plan: string; createdAt: string }[];
+    recentClients: { id: string; name: string; plan: string | null; createdAt: string }[];
 }
 
 const DAY_LABELS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
+// createdAt agora é datetime ISO completo (Tenant.createdAt/workspace.createdAt),
+// não mais só data (YYYY-MM-DD). Trunca antes de montar o Date para não gerar
+// Invalid Date (o que zeraria todas as contagens silenciosamente).
 function isoToDate(iso: string): Date {
-    return new Date(iso + 'T00:00:00');
+    return new Date(iso.slice(0, 10) + 'T00:00:00');
 }
 
 function pctChange(current: number, previous: number): string {
@@ -22,55 +25,52 @@ function pctChange(current: number, previous: number): string {
 }
 
 export class GetDashboardStatsUseCase {
-    constructor(private readonly repo: ClientRepository) {}
+    constructor(private readonly repo: TenantRepository) {}
 
     async execute(): Promise<DashboardStats> {
-        const clients = await this.repo.findAll();
+        const tenants = await this.repo.findAll();
 
         const today = new Date();
         today.setHours(0, 0, 0, 0);
 
-        // This week vs last week (for "Novas Assinaturas" card)
         const weekAgo = new Date(today);
         weekAgo.setDate(today.getDate() - 7);
         const twoWeeksAgo = new Date(today);
         twoWeeksAgo.setDate(today.getDate() - 14);
 
-        const thisWeek = clients.filter(c => isoToDate(c.createdAt) >= weekAgo);
-        const lastWeek = clients.filter(c => {
-            const d = isoToDate(c.createdAt);
+        const thisWeek = tenants.filter(t => isoToDate(t.createdAt) >= weekAgo);
+        const lastWeek = tenants.filter(t => {
+            const d = isoToDate(t.createdAt);
             return d >= twoWeeksAgo && d < weekAgo;
         });
 
-        // This month vs last month (for "Clientes" card)
         const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
         const lastMonthStart = new Date(today.getFullYear(), today.getMonth() - 1, 1);
         const lastMonthEnd = new Date(today.getFullYear(), today.getMonth(), 0);
 
-        const newThisMonth = clients.filter(c => isoToDate(c.createdAt) >= monthStart).length;
-        const newLastMonth = clients.filter(c => {
-            const d = isoToDate(c.createdAt);
+        const newThisMonth = tenants.filter(t => isoToDate(t.createdAt) >= monthStart).length;
+        const newLastMonth = tenants.filter(t => {
+            const d = isoToDate(t.createdAt);
             return d >= lastMonthStart && d <= lastMonthEnd;
         }).length;
 
-        // Chart: clients per day for last 7 days (oldest → newest)
         const chartData = Array.from({ length: 7 }, (_, i) => {
             const d = new Date(today);
             d.setDate(today.getDate() - (6 - i));
             const iso = d.toISOString().slice(0, 10);
             return {
                 name: DAY_LABELS[d.getDay()],
-                value: clients.filter(c => c.createdAt === iso).length,
+                value: tenants.filter(t => t.createdAt.slice(0, 10) === iso).length,
             };
         });
 
-        const recentClients = [...clients]
+        const recentClients = [...tenants]
             .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
             .slice(0, 5)
-            .map(c => ({ id: c.id, name: c.name, plan: c.plan, createdAt: c.createdAt }));
+            .map(t => ({ id: t.id, name: t.name, plan: t.plan, createdAt: t.createdAt }));
 
         return {
-            totalClients: clients.length,
+            totalClients: tenants.length,
             totalChange: pctChange(newThisMonth, newLastMonth),
             newThisWeek: thisWeek.length,
             newThisWeekChange: pctChange(thisWeek.length, lastWeek.length),

@@ -9,7 +9,9 @@ import { redirect } from 'next/navigation';
 import { DashboardChart } from './_components/DashboardChart';
 
 function timeAgo(iso: string): string {
-    const days = Math.floor((Date.now() - new Date(iso + 'T00:00:00').getTime()) / 86400000);
+    const days = Math.floor(
+        (Date.now() - new Date(iso.slice(0, 10) + 'T00:00:00').getTime()) / 86400000,
+    );
     if (days === 0) return 'hoje';
     if (days === 1) return 'ontem';
     return `${days}d atrás`;
@@ -84,7 +86,9 @@ export default async function DashboardPage() {
                                         {client.name}
                                     </p>
                                     <p className="text-muted-foreground text-xs">
-                                        Plano {client.plan}
+                                        {client.plan
+                                            ? `Plano ${client.plan}`
+                                            : 'Aguardando ativação'}
                                     </p>
                                 </div>
                                 <span className="text-muted-foreground flex items-center gap-1 text-xs">
