@@ -16,16 +16,7 @@ import {
 import { showToast } from '@/lib/_utils/toast';
 import { cn } from '@/lib/_utils/utils';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-    ExternalLink,
-    Loader2,
-    LogIn,
-    MoreVertical,
-    Power,
-    UserPlus,
-    Users,
-    X,
-} from 'lucide-react';
+import { Loader2, LogIn, MoreVertical, Power, UserPlus, Users, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { NewClientModal } from './NewClientModal';
@@ -297,7 +288,7 @@ export function TenantsTable({ tenants }: { tenants: TenantViewModel[] }) {
                                                 initial={{ opacity: 0, y: 10 }}
                                                 animate={{ opacity: 1, y: 0 }}
                                                 transition={{ delay: i * 0.06 }}
-                                                className="bg-card relative space-y-3 rounded-xl border p-4"
+                                                className="bg-card space-y-3 rounded-xl border p-4"
                                             >
                                                 <div className="flex items-start justify-between gap-3">
                                                     <div className="min-w-0 flex-1">
@@ -305,7 +296,6 @@ export function TenantsTable({ tenants }: { tenants: TenantViewModel[] }) {
                                                             <p className="text-foreground truncate text-sm font-semibold">
                                                                 {member.name}
                                                             </p>
-                                                            <ExternalLink className="text-muted-foreground/50 size-3 shrink-0" />
                                                         </div>
                                                         <p className="text-muted-foreground mt-0.5 truncate text-xs">
                                                             {member.email}
