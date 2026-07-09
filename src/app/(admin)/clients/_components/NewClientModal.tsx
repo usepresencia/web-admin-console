@@ -1,7 +1,6 @@
 'use client';
 
-import { createClient } from '@/actions/clients';
-import type { ClientViewModel } from '@/api/presentation/client/ClientViewModel';
+import { createClient } from '@/actions/tenants';
 import { Button } from '@/lib/_components/ui/button';
 import {
     Dialog,
@@ -27,7 +26,7 @@ import { PLANS, formatPhone, toE164 } from '../_utils/clientFormUtils';
 interface NewClientModalProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
-    onCreated: (client: ClientViewModel) => void;
+    onCreated: () => void;
 }
 
 export function NewClientModal({ open, onOpenChange, onCreated }: NewClientModalProps) {
@@ -58,13 +57,13 @@ export function NewClientModal({ open, onOpenChange, onCreated }: NewClientModal
         setError(null);
         startTransition(async () => {
             try {
-                const client = await createClient({
+                await createClient({
                     name: name.trim(),
                     email: email.trim(),
                     phone: toE164(phoneDisplay),
                     plan,
                 });
-                onCreated(client);
+                onCreated();
                 setCreatedEmail(email.trim());
             } catch {
                 setError('Erro ao cadastrar cliente. Verifique os dados e tente novamente.');
