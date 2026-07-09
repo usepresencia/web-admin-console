@@ -1,21 +1,22 @@
-import type { Client } from '@/api/domain/client/Client';
-import type { ClientRepository } from '@/api/domain/client/ClientRepository';
 import { sendPasswordResetEmail } from '@/api/infrastructure/firebase/sendPasswordResetEmail';
 import type { Auth } from 'firebase-admin/auth';
 import type { Firestore } from 'firebase-admin/firestore';
-import type { ClientDTO } from './ClientDTO';
 
-export type ProvisionClientInput = Pick<Client, 'name' | 'email' | 'phone' | 'plan'>;
+export type ProvisionClientInput = {
+    name: string;
+    email: string;
+    phone: string;
+    plan: string;
+};
 
 export class ProvisionClientUseCase {
     constructor(
-        private readonly repo: ClientRepository,
         private readonly auth: Auth | null,
         private readonly db: Firestore | null,
         private readonly firebaseWebApiKey: string | null,
     ) {}
 
-    async execute(data: ProvisionClientInput): Promise<ClientDTO> {
+    async execute(data: ProvisionClientInput): Promise<{ firebaseUid: string }> {
         // In dev-bypass mode auth/db are null — use a stable mock uid so the record is not orphaned
         let firebaseUid: string | undefined = !this.auth ? `dev-${crypto.randomUUID()}` : undefined;
 
@@ -61,34 +62,6 @@ export class ProvisionClientUseCase {
             }
         }
 
-        // 6. Persist admin-side client record — in a separate try/catch so a Firestore failure
-        // rolls back the Firebase Auth account that was just created.
-        try {
-            const client = await this.repo.create({
-                firebaseUid,
-                name: data.name,
-                email: data.email,
-                phone: data.phone,
-                plan: data.plan,
-                status: 'trial',
-                createdAt: new Date().toISOString().slice(0, 10),
-            });
-
-            return {
-                id: client.id,
-                firebaseUid: client.firebaseUid,
-                name: client.name,
-                email: client.email,
-                phone: client.phone,
-                plan: client.plan,
-                status: client.status,
-                createdAt: client.createdAt,
-            };
-        } catch (err) {
-            if (this.auth && firebaseUid) {
-                await this.auth.deleteUser(firebaseUid).catch(() => undefined);
-            }
-            throw err;
-        }
+        return { firebaseUid: firebaseUid! };
     }
 }
