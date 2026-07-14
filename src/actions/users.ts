@@ -43,13 +43,25 @@ export async function createUser(data: CreateUserDTO) {
 
 export async function updateUser(id: string, data: UpdateUserDTO) {
     await assertSession('INTERNAL_ADMIN');
+    const { auth } = firebaseDeps();
     return withActionError(
         'users',
         'Falha ao atualizar usuário interno',
         { action: 'updateUser', userId: id },
         async () => {
-            const user = await new UpdateUserUseCase(RepositoryFactory.users()).execute(id, data);
-            return toUserViewModel(user);
+            const { user, emailChanged } = await new UpdateUserUseCase(
+                RepositoryFactory.users(),
+                auth,
+            ).execute(id, data);
+            const activationEmailSent = emailChanged
+                ? await tryResendActivation(
+                      'users',
+                      env.FIREBASE_WEB_API_KEY ?? null,
+                      user.firebaseUid,
+                      user.email,
+                  )
+                : undefined;
+            return toUserViewModel({ ...user, activationEmailSent });
         },
     );
 }
