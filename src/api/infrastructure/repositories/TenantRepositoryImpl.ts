@@ -6,7 +6,7 @@ export class TenantRepositoryImpl implements TenantRepository {
     constructor(private readonly bearerToken: string) {}
 
     async findAll(): Promise<Tenant[]> {
-        const res = await fetch(`${env.API_PRESENCIA_URL}/platform/tenants`, {
+        const res = await fetch(`${env.API_PRESENCIA_URL}/api/v1/platform/tenants`, {
             headers: { Authorization: `Bearer ${this.bearerToken}` },
             next: { revalidate: 0 },
         });
@@ -16,7 +16,7 @@ export class TenantRepositoryImpl implements TenantRepository {
 
     async setEntitlement(id: string, isActive: boolean): Promise<void> {
         const res = await fetch(
-            `${env.API_PRESENCIA_URL}/platform/tenants/${encodeURIComponent(id)}/entitlement`,
+            `${env.API_PRESENCIA_URL}/api/v1/platform/tenants/${encodeURIComponent(id)}/entitlement`,
             {
                 method: 'PATCH',
                 headers: {
