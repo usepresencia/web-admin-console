@@ -99,7 +99,7 @@ async function seed() {
         console.log(`  ✓  Firebase Auth user criado (uid: ${uid})`);
     }
 
-    // 2. Definir custom claim — garante acesso ao ui-admin
+    // 2. Definir custom claim — garante acesso ao web-admin-console
     await auth.setCustomUserClaims(uid, { platformRole: 'INTERNAL_ADMIN' });
     console.log('  ✓  Custom claim definida: platformRole = INTERNAL_ADMIN');
 
