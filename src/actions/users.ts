@@ -103,3 +103,22 @@ export async function generateUserLoginUrl(firebaseUid: string): Promise<string>
         },
     );
 }
+
+export async function resendUserActivation(id: string): Promise<boolean> {
+    await assertSession('INTERNAL_ADMIN');
+    return withActionError(
+        'users',
+        'Falha ao reenviar e-mail de ativação',
+        { action: 'resendUserActivation', userId: id },
+        async () => {
+            const user = await RepositoryFactory.users().findById(id);
+            if (!user) throw new Error('USER_NOT_FOUND');
+            return tryResendActivation(
+                'users',
+                env.FIREBASE_WEB_API_KEY ?? null,
+                user.firebaseUid,
+                user.email,
+            );
+        },
+    );
+}
