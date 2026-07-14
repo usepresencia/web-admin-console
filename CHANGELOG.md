@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.14](https://github.com/useagendaflow/web-admin-console/compare/v0.0.13...v0.0.14) (2026-07-14)
+
+### Bug Fixes
+
+- **tenants:** adiciona prefixo /api/v1 faltando nas chamadas ao api-presencia ([6ad6715](https://github.com/useagendaflow/web-admin-console/commit/6ad6715d3594b8596b85239a66016b7c245d45b5))
+
 ### [0.0.13](https://github.com/useagendaflow/web-admin-console/compare/v0.0.12...v0.0.13) (2026-07-14)
 
 ### Bug Fixes
