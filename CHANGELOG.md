@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.13](https://github.com/useagendaflow/web-admin-console/compare/v0.0.12...v0.0.13) (2026-07-14)
+
+### Bug Fixes
+
+- **cd:** corrige secret ADMIN_DOMAIN→APP_DOMAIN e renomeia serviço para web-admin-console ([bf263a2](https://github.com/useagendaflow/web-admin-console/commit/bf263a2521e735e53ca7cecd3f077c6ffb56e132))
+
 ### [0.0.12](https://github.com/useagendaflow/web-presencia-admin/compare/v0.0.11...v0.0.12) (2026-07-14)
 
 ### Features
