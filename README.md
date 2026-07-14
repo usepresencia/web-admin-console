@@ -1,4 +1,4 @@
-# ui-admin — Presencia Admin Panel
+# web-admin-console — Presencia Admin Panel
 
 Painel administrativo interno da plataforma **Presencia**. Permite gerenciar clientes, usuários internos, cupons de desconto e visualizar logs de operações em tempo real.
 
@@ -73,8 +73,8 @@ Roles são definidas como custom claims no Firebase: `INTERNAL_ADMIN`, `INTERNAL
 ### 1. Clone e dependências
 
 ```bash
-git clone https://github.com/useagendaflow/web-presencia-admin.git
-cd web-presencia-admin
+git clone https://github.com/useagendaflow/web-admin-console.git
+cd web-admin-console
 npm install
 ```
 
@@ -128,10 +128,10 @@ Build multi-stage otimizado com output `standalone` do Next.js:
 
 ```bash
 # Build
-docker build -t ui-admin .
+docker build -t web-admin-console .
 
 # Run
-docker run -p 3000:3000 --env-file .env ui-admin
+docker run -p 3000:3000 --env-file .env web-admin-console
 ```
 
 A imagem final usa um usuário não-root (`nextjs`) e não inclui `node_modules` — apenas os artefatos necessários para produção.

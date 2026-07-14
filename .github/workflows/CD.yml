@@ -55,15 +55,15 @@ jobs:
                       cd /srv/presencia/
 
                       NEW_TAG="${{ github.event.workflow_run.head_sha }}"
-                      SERVICE="ui-admin"
-                      ENV_FILE=".env.ui-admin"
+                      SERVICE="web-admin-console"
+                      ENV_FILE=".env.web-admin-console"
 
                       echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
 
-                      CURRENT_TAG=$(grep '^UI_ADMIN_TAG=' "$ENV_FILE" | cut -d '=' -f2)
+                      CURRENT_TAG=$(grep '^WEB_ADMIN_CONSOLE_TAG=' "$ENV_FILE" | cut -d '=' -f2)
 
                       cp "$ENV_FILE" "${ENV_FILE}.bak"
-                      sed -i "s/^UI_ADMIN_TAG=.*/UI_ADMIN_TAG=$NEW_TAG/" "$ENV_FILE"
+                      sed -i "s/^WEB_ADMIN_CONSOLE_TAG=.*/WEB_ADMIN_CONSOLE_TAG=$NEW_TAG/" "$ENV_FILE"
 
                       set -a; source "$ENV_FILE"; set +a
 
@@ -73,7 +73,7 @@ jobs:
                       echo "Aguardando aplicação subir..."
                       sleep 15
 
-                      if curl -fk "https://${{ secrets.ADMIN_DOMAIN }}/v1/health"; then
+                      if curl -fk "https://$ADMIN_DOMAIN/v1/health"; then
                         echo "Deploy validado com sucesso."
                         rm -f "${ENV_FILE}.bak"
                       else
