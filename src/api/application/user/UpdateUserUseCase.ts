@@ -27,6 +27,10 @@ export class UpdateUserUseCase {
             await this.auth.updateUser(existing.firebaseUid, authUpdate);
         }
 
+        // Se a escrita no Firestore abaixo falhar depois do Auth já ter sido atualizado, os dois
+        // ficam brevemente dessincronizados na direção oposta (Auth à frente). Aceitável: Auth é
+        // autoritativo para login/reset, diferente do bug original (Firestore à frente do Auth,
+        // que fazia e-mails de reset irem para o endereço errado).
         const user = await this.repo.update(id, data);
         return {
             user: {
