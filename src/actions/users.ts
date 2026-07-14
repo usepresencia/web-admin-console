@@ -10,6 +10,7 @@ import { toUserViewModel } from '@/api/presentation/user/UserViewModel';
 import { env } from '@/config/env.server';
 import { assertSession } from '@/lib/auth/session';
 import { firebaseDeps } from './_lib/firebaseDeps';
+import { tryResendActivation } from './_lib/resendActivation';
 import { withActionError } from './_lib/withActionError';
 
 export async function getUsers() {
@@ -26,12 +27,16 @@ export async function createUser(data: CreateUserDTO) {
         'Falha ao provisionar usuário interno',
         { action: 'createUser' },
         async () => {
-            const user = await new ProvisionUserUseCase(
-                RepositoryFactory.users(),
-                auth,
+            const user = await new ProvisionUserUseCase(RepositoryFactory.users(), auth).execute(
+                data,
+            );
+            const activationEmailSent = await tryResendActivation(
+                'users',
                 env.FIREBASE_WEB_API_KEY ?? null,
-            ).execute(data);
-            return toUserViewModel(user);
+                user.firebaseUid,
+                user.email,
+            );
+            return toUserViewModel({ ...user, activationEmailSent });
         },
     );
 }
