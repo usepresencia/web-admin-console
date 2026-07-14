@@ -7,6 +7,7 @@ export interface UserDTO {
     email: string;
     role: UserRole;
     createdAt: string;
+    activationEmailSent?: boolean;
 }
 
 export interface CreateUserDTO {

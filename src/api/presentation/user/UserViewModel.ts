@@ -8,6 +8,7 @@ export interface UserViewModel {
     role: string;
     createdAt: string;
     roleVariant: 'admin' | 'suporte' | 'billing';
+    activationEmailSent?: boolean;
 }
 
 export function toUserViewModel(dto: UserDTO): UserViewModel {

@@ -56,11 +56,19 @@ export function NewUserModal({ open, onOpenChange, onCreated }: NewUserModalProp
                 onCreated(user);
                 reset();
                 onOpenChange(false);
-                showToast({
-                    title: 'Usuário criado',
-                    message: `${user.name} foi adicionado ao sistema.`,
-                    variant: 'success',
-                });
+                showToast(
+                    user.activationEmailSent === false
+                        ? {
+                              title: 'Usuário criado',
+                              message: `${user.name} foi adicionado, mas não foi possível enviar o e-mail de ativação. Use "Reenviar ativação" na lista.`,
+                              variant: 'warning',
+                          }
+                        : {
+                              title: 'Usuário criado',
+                              message: `${user.name} foi adicionado ao sistema.`,
+                              variant: 'success',
+                          },
+                );
             } catch {
                 showToast({
                     title: 'Erro ao criar usuário',

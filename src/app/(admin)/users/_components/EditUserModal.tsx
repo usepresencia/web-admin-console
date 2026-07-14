@@ -63,11 +63,25 @@ export function EditUserModal({ user, onOpenChange, onUpdated }: EditUserModalPr
             });
             onUpdated(updated);
             onOpenChange(false);
-            showToast({
-                title: 'Usuário atualizado',
-                message: `Os dados de ${updated.name} foram salvos.`,
-                variant: 'success',
-            });
+            if (updated.activationEmailSent === false) {
+                showToast({
+                    title: 'Usuário atualizado',
+                    message: `Os dados de ${updated.name} foram salvos, mas não foi possível reenviar o e-mail de ativação. Use "Reenviar ativação" na lista.`,
+                    variant: 'warning',
+                });
+            } else if (updated.activationEmailSent === true) {
+                showToast({
+                    title: 'Usuário atualizado',
+                    message: `Os dados de ${updated.name} foram salvos. Um novo e-mail de ativação foi enviado.`,
+                    variant: 'success',
+                });
+            } else {
+                showToast({
+                    title: 'Usuário atualizado',
+                    message: `Os dados de ${updated.name} foram salvos.`,
+                    variant: 'success',
+                });
+            }
         } catch {
             showToast({
                 title: 'Erro ao salvar',

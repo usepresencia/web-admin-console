@@ -10,6 +10,7 @@ import { toUserViewModel } from '@/api/presentation/user/UserViewModel';
 import { env } from '@/config/env.server';
 import { assertSession } from '@/lib/auth/session';
 import { firebaseDeps } from './_lib/firebaseDeps';
+import { tryResendActivation } from './_lib/resendActivation';
 import { withActionError } from './_lib/withActionError';
 
 export async function getUsers() {
@@ -26,25 +27,41 @@ export async function createUser(data: CreateUserDTO) {
         'Falha ao provisionar usuário interno',
         { action: 'createUser' },
         async () => {
-            const user = await new ProvisionUserUseCase(
-                RepositoryFactory.users(),
-                auth,
+            const user = await new ProvisionUserUseCase(RepositoryFactory.users(), auth).execute(
+                data,
+            );
+            const activationEmailSent = await tryResendActivation(
+                'users',
                 env.FIREBASE_WEB_API_KEY ?? null,
-            ).execute(data);
-            return toUserViewModel(user);
+                user.firebaseUid,
+                user.email,
+            );
+            return toUserViewModel({ ...user, activationEmailSent });
         },
     );
 }
 
 export async function updateUser(id: string, data: UpdateUserDTO) {
     await assertSession('INTERNAL_ADMIN');
+    const { auth } = firebaseDeps();
     return withActionError(
         'users',
         'Falha ao atualizar usuário interno',
         { action: 'updateUser', userId: id },
         async () => {
-            const user = await new UpdateUserUseCase(RepositoryFactory.users()).execute(id, data);
-            return toUserViewModel(user);
+            const { user, emailChanged } = await new UpdateUserUseCase(
+                RepositoryFactory.users(),
+                auth,
+            ).execute(id, data);
+            const activationEmailSent = emailChanged
+                ? await tryResendActivation(
+                      'users',
+                      env.FIREBASE_WEB_API_KEY ?? null,
+                      user.firebaseUid,
+                      user.email,
+                  )
+                : undefined;
+            return toUserViewModel({ ...user, activationEmailSent });
         },
     );
 }
@@ -83,6 +100,25 @@ export async function generateUserLoginUrl(firebaseUid: string): Promise<string>
         async () => {
             const customToken = await auth.createCustomToken(firebaseUid);
             return `${base}/auth/claim?token=${encodeURIComponent(customToken)}`;
+        },
+    );
+}
+
+export async function resendUserActivation(id: string): Promise<boolean> {
+    await assertSession('INTERNAL_ADMIN');
+    return withActionError(
+        'users',
+        'Falha ao reenviar e-mail de ativação',
+        { action: 'resendUserActivation', userId: id },
+        async () => {
+            const user = await RepositoryFactory.users().findById(id);
+            if (!user) throw new Error('USER_NOT_FOUND');
+            return tryResendActivation(
+                'users',
+                env.FIREBASE_WEB_API_KEY ?? null,
+                user.firebaseUid,
+                user.email,
+            );
         },
     );
 }

@@ -1,7 +1,6 @@
 import type { UserRole } from '@/api/domain/user/User';
 import type { UserRepository } from '@/api/domain/user/UserRepository';
 import type { PlatformRole } from '@/api/infrastructure/firebase/AuthAdapter';
-import { sendPasswordResetEmail } from '@/api/infrastructure/firebase/sendPasswordResetEmail';
 import type { Auth } from 'firebase-admin/auth';
 import type { CreateUserDTO, UserDTO } from './UserDTO';
 
@@ -15,7 +14,6 @@ export class ProvisionUserUseCase {
     constructor(
         private readonly repo: UserRepository,
         private readonly auth: Auth | null,
-        private readonly firebaseWebApiKey: string | null,
     ) {}
 
     async execute(data: CreateUserDTO): Promise<UserDTO> {
@@ -35,10 +33,6 @@ export class ProvisionUserUseCase {
             } catch (err) {
                 await this.auth.deleteUser(firebaseUid).catch(() => undefined);
                 throw err;
-            }
-
-            if (this.firebaseWebApiKey) {
-                await sendPasswordResetEmail(this.firebaseWebApiKey, data.email);
             }
         }
 

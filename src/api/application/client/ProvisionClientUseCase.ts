@@ -56,9 +56,17 @@ export class ProvisionClientUseCase {
                 throw err;
             }
 
-            // 5. Trigger Firebase password-reset email (user sets their own password on first access)
+            // 5. Trigger Firebase password-reset email (user sets their own password on first access).
+            // Best-effort on purpose: the client-editing UI needed to surface/retry a failed send
+            // (the activationEmailSent pattern used on the user side) was cut from this branch's
+            // scope, so a failure here must not undo the account/workspace already created above.
             if (this.firebaseWebApiKey) {
-                await sendPasswordResetEmail(this.firebaseWebApiKey, data.email);
+                try {
+                    await sendPasswordResetEmail(this.firebaseWebApiKey, data.email);
+                } catch {
+                    // Swallow: client was already provisioned successfully; the admin can
+                    // resend the reset email manually if needed.
+                }
             }
         }
 
