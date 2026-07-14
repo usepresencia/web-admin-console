@@ -7,7 +7,7 @@ export class TenantMemberRepositoryImpl implements TenantMemberRepository {
 
     async findByTenantId(tenantId: string): Promise<TenantMember[]> {
         const res = await fetch(
-            `${env.API_PRESENCIA_URL}/platform/tenants/${encodeURIComponent(tenantId)}/members`,
+            `${env.API_PRESENCIA_URL}/api/v1/platform/tenants/${encodeURIComponent(tenantId)}/members`,
             {
                 headers: { Authorization: `Bearer ${this.bearerToken}` },
                 next: { revalidate: 0 },
