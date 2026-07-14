@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.12](https://github.com/useagendaflow/web-presencia-admin/compare/v0.0.11...v0.0.12) (2026-07-14)
+
+### Features
+
+- **activation:** adiciona helper de reenvio e campo activationEmailSent ([6a7435d](https://github.com/useagendaflow/web-presencia-admin/commit/6a7435dfd2e454ab9bc7ad03ffefe9be7a66c1cf))
+- **users:** botão de reenvio manual do e-mail de ativação ([acef6fc](https://github.com/useagendaflow/web-presencia-admin/commit/acef6fc9305d446103d77de3652c9d3abf8c283b))
+- **users:** criação reporta falha de envio do e-mail de ativação ([4abc859](https://github.com/useagendaflow/web-presencia-admin/commit/4abc85965d21fd75363d35abf4b896fe30fc0ae4))
+
+### Bug Fixes
+
+- **activation:** remove arquivos de Client legado recriados por engano ([a424cae](https://github.com/useagendaflow/web-presencia-admin/commit/a424cae0e30d46207c97b232853c69016718e531))
+- **clients:** evita que falha no envio de e-mail derrube criação de cliente já bem-sucedida ([cb27067](https://github.com/useagendaflow/web-presencia-admin/commit/cb27067399c7a1938e653b2c6c1d202cf409fd7c))
+- **firebase:** sendPasswordResetEmail não engole mais falhas de envio ([5294dde](https://github.com/useagendaflow/web-presencia-admin/commit/5294dde4da5ab59ea4cc7f97c06e4214dcfa4c89))
+- **users:** sincroniza e-mail com Firebase Auth antes do Firestore e reenvia ativação ([ed2b1dd](https://github.com/useagendaflow/web-presencia-admin/commit/ed2b1dd4280e2b482d42e8ed78c4fd43ef7c362b))
+
 ### [0.0.11](https://github.com/useagendaflow/web-presencia-admin/compare/v0.0.10...v0.0.11) (2026-07-09)
 
 ### Features
