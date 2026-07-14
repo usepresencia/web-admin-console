@@ -73,8 +73,8 @@ Roles são definidas como custom claims no Firebase: `INTERNAL_ADMIN`, `INTERNAL
 ### 1. Clone e dependências
 
 ```bash
-git clone https://github.com/useagendaflow/web-presencia-admin.git
-cd web-presencia-admin
+git clone https://github.com/useagendaflow/web-admin-console.git
+cd web-admin-console
 npm install
 ```
 
