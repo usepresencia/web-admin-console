@@ -7,7 +7,7 @@ describe('slugify', () => {
     });
 
     it('remove acentos', () => {
-        expect(slugify('Arquitetura & Construcao')).toBe('arquitetura-construcao');
+        expect(slugify('Arquitetura & Construção')).toBe('arquitetura-construcao');
     });
 
     it('colapsa separadores repetidos e remove hifen nas pontas', () => {
