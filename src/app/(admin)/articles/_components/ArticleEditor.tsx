@@ -1,0 +1,133 @@
+'use client';
+
+import { Button } from '@/lib/_components/ui/button';
+import { Input } from '@/lib/_components/ui/input';
+import { Label } from '@/lib/_components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/lib/_components/ui/select';
+import { ArrowLeft, Rocket } from 'lucide-react';
+import Link from 'next/link';
+import { useArticleEditor, type ArticleDraft } from '../_hooks/useArticleEditor';
+import { ARTICLE_CATEGORIES } from '../_utils/types';
+import { BlockEditor } from './BlockEditor';
+import { ImageUploadField } from './ImageUploadField';
+
+export function ArticleEditor({
+    initial,
+}: {
+    initial?: Partial<ArticleDraft> & { currentSlug?: string };
+}) {
+    const { draft, setTitle, setSlug, update, readingTimeMinutes, error, isPending, save } =
+        useArticleEditor(initial);
+
+    return (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
+            <div className="space-y-4">
+                <Link
+                    href="/articles"
+                    className="text-muted-foreground inline-flex items-center gap-1.5 text-xs"
+                >
+                    <ArrowLeft className="size-3.5" /> Meus Artigos
+                </Link>
+
+                <Input
+                    value={draft.title}
+                    onChange={e => setTitle(e.target.value)}
+                    placeholder="Título do Artigo"
+                    className="h-auto border-none px-0 text-3xl font-bold shadow-none focus-visible:ring-0"
+                />
+
+                <div className="space-y-1">
+                    <Label htmlFor="article-slug" className="text-muted-foreground text-xs">
+                        Slug
+                    </Label>
+                    <Input
+                        id="article-slug"
+                        value={draft.slug}
+                        onChange={e => setSlug(e.target.value)}
+                        className="font-mono text-xs"
+                    />
+                </div>
+
+                <BlockEditor
+                    blocks={draft.content}
+                    onChange={blocks => update('content', blocks)}
+                />
+            </div>
+
+            <div className="space-y-5">
+                <div className="flex items-center justify-between">
+                    <p className="text-sm font-bold">Configurações</p>
+                    <Button size="sm" disabled={isPending} onClick={() => save('published')}>
+                        <Rocket className="mr-1.5 size-4" /> Publicar
+                    </Button>
+                </div>
+
+                {error && <p className="text-destructive text-xs">{error}</p>}
+
+                <div className="space-y-2">
+                    <Label className="text-xs uppercase">Imagem de Capa</Label>
+                    <ImageUploadField
+                        value={draft.coverImageUrl}
+                        onChange={url => update('coverImageUrl', url)}
+                        folder="presencia/news/covers"
+                        label="capa"
+                    />
+                    <Input
+                        value={draft.coverImageAlt}
+                        onChange={e => update('coverImageAlt', e.target.value)}
+                        placeholder="Texto alternativo da capa"
+                    />
+                </div>
+
+                <div className="space-y-2">
+                    <Label className="text-xs uppercase">Categoria</Label>
+                    <Select value={draft.category} onValueChange={v => update('category', v)}>
+                        <SelectTrigger>
+                            <SelectValue placeholder="Selecione uma categoria" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {ARTICLE_CATEGORIES.map(category => (
+                                <SelectItem key={category} value={category}>
+                                    {category}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                </div>
+
+                <div className="space-y-2">
+                    <Label className="text-xs uppercase">SEO &amp; Metadados</Label>
+                    <textarea
+                        className="border-input bg-background w-full rounded-md border p-2 text-xs"
+                        rows={3}
+                        value={draft.excerpt}
+                        onChange={e => update('excerpt', e.target.value)}
+                        placeholder="Resumo do artigo..."
+                    />
+                </div>
+
+                <div className="bg-background border-border flex items-center justify-between rounded-lg border p-3">
+                    <span className="text-sm font-medium">Tempo de Leitura</span>
+                    <span className="bg-primary/10 text-primary rounded-full px-2 py-0.5 text-xs font-bold">
+                        ~ {readingTimeMinutes} min
+                    </span>
+                </div>
+
+                <Button
+                    variant="outline"
+                    className="w-full"
+                    disabled={isPending}
+                    onClick={() => save('draft')}
+                >
+                    Salvar rascunho
+                </Button>
+            </div>
+        </div>
+    );
+}
