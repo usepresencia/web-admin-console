@@ -89,7 +89,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                                 <p className="text-muted-foreground mt-1 text-sm">{monthYear}</p>
                             </div>
                         </div>
-                        <div className="bg-primary/30 mt-4 h-px" />
+                        <div className="from-primary/30 mt-4 h-px bg-gradient-to-r from-50% to-transparent" />
                     </div>
                 </header>
                 <main className="flex-1 overflow-y-auto p-6">
