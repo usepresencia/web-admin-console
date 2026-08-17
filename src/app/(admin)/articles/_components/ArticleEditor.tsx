@@ -31,7 +31,7 @@ export function ArticleEditor({
     const [view, setView] = useState<ViewMode>('edit');
 
     return (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-[1fr_340px] lg:gap-6">
             <div className="space-y-4">
                 <Link
                     href="/articles"
