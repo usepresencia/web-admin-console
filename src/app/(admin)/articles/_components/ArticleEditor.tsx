@@ -66,7 +66,7 @@ export function ArticleEditor({
                 </div>
 
                 {view === 'edit' ? (
-                    <div className="space-y-4">
+                    <div className="space-y-6">
                         <Input
                             value={draft.title}
                             onChange={e => setTitle(e.target.value)}
