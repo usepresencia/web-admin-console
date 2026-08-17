@@ -33,7 +33,7 @@ export default async function ArticlesPage() {
                         value={
                             <>
                                 {stats.totalSaves}{' '}
-                                <span className="text-primary text-base font-medium">vezes.</span>
+                                <span className="text-primary text-base font-thin">vezes.</span>
                             </>
                         }
                         icon={Eye}
