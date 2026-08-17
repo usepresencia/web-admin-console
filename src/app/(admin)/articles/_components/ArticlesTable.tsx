@@ -2,7 +2,6 @@
 
 import { Button } from '@/lib/_components/ui/button';
 import { DataTable, type DataTableColumn } from '@/lib/_components/ui/data-table';
-import { Tabs, TabsList, TabsTrigger } from '@/lib/_components/ui/tabs';
 import { Plus } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -10,6 +9,12 @@ import type { ArticleListItem, ArticleStatus } from '../_utils/types';
 import { ArticleStatusBadge } from './ArticleStatusBadge';
 
 type Filter = 'all' | ArticleStatus;
+
+const FILTERS: { id: Filter; label: string }[] = [
+    { id: 'all', label: 'Todos os Artigos' },
+    { id: 'published', label: 'Publicados' },
+    { id: 'draft', label: 'Rascunhos' },
+];
 
 export function ArticlesTable({ articles }: { articles: ArticleListItem[] }) {
     const [filter, setFilter] = useState<Filter>('all');
@@ -72,14 +77,21 @@ export function ArticlesTable({ articles }: { articles: ArticleListItem[] }) {
 
     return (
         <div className="space-y-4">
-            <div className="flex items-center justify-between">
-                <Tabs value={filter} onValueChange={v => setFilter(v as Filter)}>
-                    <TabsList>
-                        <TabsTrigger value="all">Todos os Artigos</TabsTrigger>
-                        <TabsTrigger value="published">Publicados</TabsTrigger>
-                        <TabsTrigger value="draft">Rascunhos</TabsTrigger>
-                    </TabsList>
-                </Tabs>
+            <div className="border-border relative z-10 flex shrink-0 gap-1 border-b px-1">
+                {FILTERS.map(f => (
+                    <button
+                        key={f.id}
+                        type="button"
+                        onClick={() => setFilter(f.id)}
+                        className={`-mb-px border-b-2 px-4 py-2.5 text-sm font-medium transition-colors ${
+                            filter === f.id
+                                ? 'border-accent text-accent'
+                                : 'text-muted-foreground hover:text-foreground border-transparent'
+                        }`}
+                    >
+                        {f.label}
+                    </button>
+                ))}
             </div>
             <DataTable
                 data={filtered}
