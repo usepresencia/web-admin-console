@@ -1,0 +1,150 @@
+'use server';
+
+import { getAdminDb } from '@/api/infrastructure/firebase/firebaseAdmin';
+import { calculateReadingTimeMinutes } from '@/app/(admin)/articles/_utils/calculateReadingTime';
+import { ARTICLES_COLLECTION } from '@/app/(admin)/articles/_utils/collections';
+import type {
+    ArticleListItem,
+    ArticleStatus,
+    ContentBlock,
+} from '@/app/(admin)/articles/_utils/types';
+import { assertSession } from '@/lib/auth/session';
+import { FieldValue } from 'firebase-admin/firestore';
+
+export interface ArticleFormInput {
+    title: string;
+    slug: string;
+    category: string;
+    excerpt: string;
+    coverImageUrl: string;
+    coverImageAlt: string;
+    content: ContentBlock[];
+    status: ArticleStatus;
+}
+
+interface AuthorInfo {
+    name: string;
+    authorTitle: string;
+}
+
+export function buildArticleDocument(input: ArticleFormInput, author: AuthorInfo) {
+    return {
+        title: input.title,
+        excerpt: input.excerpt,
+        category: input.category,
+        coverImageUrl: input.coverImageUrl,
+        coverImageAlt: input.coverImageAlt,
+        authorName: author.name,
+        authorRole: author.authorTitle,
+        readingTimeMinutes: calculateReadingTimeMinutes(input.content),
+        status: input.status,
+        content: input.content,
+        saveCount: 0,
+    };
+}
+
+export async function checkSlugAvailable(slug: string, currentSlug?: string): Promise<boolean> {
+    await assertSession(['INTERNAL_ADMIN', 'COPYWRITE']);
+    if (slug === currentSlug) return true;
+    const doc = await getAdminDb().collection(ARTICLES_COLLECTION).doc(slug).get();
+    return !doc.exists;
+}
+
+export async function saveArticle(
+    input: ArticleFormInput,
+    currentSlug?: string,
+): Promise<{ slug: string }> {
+    const session = await assertSession(['INTERNAL_ADMIN', 'COPYWRITE']);
+    if (!session.name) throw new Error('MISSING_AUTHOR_NAME');
+
+    const db = getAdminDb();
+    const ref = db.collection(ARTICLES_COLLECTION).doc(input.slug);
+
+    if (input.slug !== currentSlug) {
+        const existing = await ref.get();
+        if (existing.exists) throw new Error('SLUG_TAKEN');
+    }
+
+    const userDoc = await db
+        .collection('admin_users')
+        .where('email', '==', session.email)
+        .limit(1)
+        .get();
+    const authorTitle = (userDoc.docs[0]?.data()?.authorTitle as string | undefined) ?? '';
+    if (!authorTitle) throw new Error('MISSING_AUTHOR_PROFILE');
+
+    const payload = buildArticleDocument(input, { name: session.name, authorTitle });
+
+    const existingDoc = currentSlug
+        ? await db.collection(ARTICLES_COLLECTION).doc(currentSlug).get()
+        : null;
+    const wasAlreadyPublished = existingDoc?.exists && existingDoc.data()?.status === 'published';
+
+    await ref.set(
+        {
+            ...payload,
+            // updatedAt sempre e setado (rascunho ou publicado) - e o campo usado pra
+            // ordenar a listagem. publishedAt so existe em artigos que ja foram
+            // publicados pelo menos uma vez; orderBy('publishedAt') exclui
+            // silenciosamente documentos sem esse campo, por isso NAO pode ser o
+            // campo de ordenacao da listagem (rascunhos sumiriam da tabela).
+            updatedAt: FieldValue.serverTimestamp(),
+            ...(input.status === 'published' && !wasAlreadyPublished
+                ? { publishedAt: FieldValue.serverTimestamp() }
+                : {}),
+        },
+        { merge: true },
+    );
+
+    if (currentSlug && currentSlug !== input.slug) {
+        await db.collection(ARTICLES_COLLECTION).doc(currentSlug).delete();
+    }
+
+    return { slug: input.slug };
+}
+
+export async function getArticles(): Promise<ArticleListItem[]> {
+    const session = await assertSession(['INTERNAL_ADMIN', 'COPYWRITE']);
+    const db = getAdminDb();
+    // updatedAt e setado em todo save (rascunho ou publicado) - ver saveArticle.
+    // publishedAt nao serve pra ordenar aqui: rascunhos nunca o tem, e orderBy
+    // do Firestore exclui silenciosamente documentos sem o campo ordenado.
+    const baseQuery = db.collection(ARTICLES_COLLECTION).orderBy('updatedAt', 'desc');
+    const finalQuery: FirebaseFirestore.Query =
+        session.platformRole === 'COPYWRITE'
+            ? baseQuery.where('authorName', '==', session.name ?? '')
+            : baseQuery;
+    const snap = await finalQuery.get();
+    return snap.docs.map(doc => {
+        const data = doc.data();
+        return {
+            slug: doc.id,
+            title: data.title,
+            status: data.status,
+            category: data.category,
+            coverImageUrl: data.coverImageUrl,
+            publishedAt: data.publishedAt ? data.publishedAt.toDate().toISOString() : null,
+            updatedAt: data.updatedAt
+                ? data.updatedAt.toDate().toISOString()
+                : new Date().toISOString(),
+            authorName: data.authorName,
+            commentCount: 0,
+            saveCount: data.saveCount ?? 0,
+        };
+    });
+}
+
+export interface ArticleStats {
+    total: number;
+    drafts: number;
+    totalSaves: number;
+}
+
+export async function getArticleStats(): Promise<ArticleStats> {
+    const articles = await getArticles();
+    return {
+        total: articles.length,
+        drafts: articles.filter(a => a.status === 'draft').length,
+        totalSaves: articles.reduce((sum, a) => sum + a.saveCount, 0),
+    };
+}
