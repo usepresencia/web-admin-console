@@ -30,9 +30,13 @@ export default async function ArticlesPage() {
                     />
                     <StatCard
                         title="Artigos Salvos"
-                        value={String(stats.totalSaves)}
+                        value={
+                            <>
+                                {stats.totalSaves}{' '}
+                                <span className="text-primary text-base font-medium">vezes.</span>
+                            </>
+                        }
                         icon={Eye}
-                        description="vezes salvo"
                     />
                     <StatCard
                         title="Comentários"

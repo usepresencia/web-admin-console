@@ -1,9 +1,10 @@
 import { cn } from '@/lib/_utils/utils';
 import { LucideIcon } from 'lucide-react';
+import type { ReactNode } from 'react';
 
 interface StatCardProps {
     title: string;
-    value: string;
+    value: ReactNode;
     change?: string;
     changeType?: 'positive' | 'negative' | 'neutral';
     icon: LucideIcon;
