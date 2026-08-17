@@ -3,7 +3,8 @@
     "private": true,
     "version": "0.0.15",
     "scripts": {
-        "dev": "next dev",
+        "dev": "bash scripts/dev-with-seed.sh",
+        "dev:next": "next dev",
         "build": "next build",
         "start": "next start",
         "lint": "next lint",
@@ -13,7 +14,8 @@
         "commit": "cz",
         "release": "standard-version",
         "prepare": "husky",
-        "seed:admin": "tsx scripts/seed-admin.ts"
+        "seed:admin": "tsx scripts/seed-admin.ts",
+        "seed:dev-user": "tsx scripts/seed-dev-user.ts"
     },
     "dependencies": {
         "@hookform/resolvers": "^3.10.0",
