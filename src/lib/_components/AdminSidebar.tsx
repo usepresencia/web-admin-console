@@ -98,6 +98,7 @@ function SidebarContent() {
         INTERNAL_ADMIN: 'Administrador',
         INTERNAL_SUPPORT: 'Suporte',
         INTERNAL_BILLING: 'Billing',
+        COPYWRITE: 'Redator',
     };
 
     const visiblePrincipal = principalNav.filter(i => i.roles.includes(platformRole));
