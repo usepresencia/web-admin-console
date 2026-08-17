@@ -8,6 +8,8 @@
         "start": "next start",
         "lint": "next lint",
         "typecheck": "tsc --noEmit",
+        "test": "vitest run",
+        "test:watch": "vitest",
         "commit": "cz",
         "release": "standard-version",
         "prepare": "husky",
@@ -87,7 +89,8 @@
         "tailwindcss": "^4.0.0",
         "tsx": "^4.22.4",
         "typescript": "^5.8.3",
-        "typescript-eslint": "^8.60.1"
+        "typescript-eslint": "^8.60.1",
+        "vitest": "^2.1.9"
     },
     "lint-staged": {
         "**/*.{css,scss,yaml,yml,ts,js,jsx,tsx,json,md}": "prettier --write"
