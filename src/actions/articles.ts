@@ -89,29 +89,33 @@ export async function getArticles(): Promise<ArticleListItem[]> {
             ? baseQuery.where('authorUid', '==', session.uid)
             : baseQuery;
     const snap = await finalQuery.get();
-    return snap.docs.map(doc => {
-        const data = doc.data();
-        return {
-            slug: doc.id,
-            title: data.title,
-            status: data.status,
-            category: data.category,
-            coverImageUrl: data.coverImageUrl,
-            publishedAt: data.publishedAt ? data.publishedAt.toDate().toISOString() : null,
-            updatedAt: data.updatedAt
-                ? data.updatedAt.toDate().toISOString()
-                : new Date().toISOString(),
-            authorName: data.authorName,
-            commentCount: 0,
-            saveCount: data.saveCount ?? 0,
-        };
-    });
+    return Promise.all(
+        snap.docs.map(async doc => {
+            const data = doc.data();
+            const commentsCount = await doc.ref.collection('comments').count().get();
+            return {
+                slug: doc.id,
+                title: data.title,
+                status: data.status,
+                category: data.category,
+                coverImageUrl: data.coverImageUrl,
+                publishedAt: data.publishedAt ? data.publishedAt.toDate().toISOString() : null,
+                updatedAt: data.updatedAt
+                    ? data.updatedAt.toDate().toISOString()
+                    : new Date().toISOString(),
+                authorName: data.authorName,
+                commentCount: commentsCount.data().count,
+                saveCount: data.saveCount ?? 0,
+            };
+        }),
+    );
 }
 
 export interface ArticleStats {
     total: number;
     drafts: number;
     totalSaves: number;
+    totalComments: number;
 }
 
 export async function getArticleStats(): Promise<ArticleStats> {
@@ -120,6 +124,7 @@ export async function getArticleStats(): Promise<ArticleStats> {
         total: articles.length,
         drafts: articles.filter(a => a.status === 'draft').length,
         totalSaves: articles.reduce((sum, a) => sum + a.saveCount, 0),
+        totalComments: articles.reduce((sum, a) => sum + a.commentCount, 0),
     };
 }
 

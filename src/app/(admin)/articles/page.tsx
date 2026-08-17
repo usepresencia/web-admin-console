@@ -28,8 +28,17 @@ export default async function ArticlesPage() {
                         value={String(stats.total)}
                         icon={FileText}
                     />
-                    <StatCard title="Artigos Salvos" value={String(stats.totalSaves)} icon={Eye} />
-                    <StatCard title="Comentários" value="0" icon={MessageSquare} />
+                    <StatCard
+                        title="Artigos Salvos"
+                        value={String(stats.totalSaves)}
+                        icon={Eye}
+                        description="vezes salvo"
+                    />
+                    <StatCard
+                        title="Comentários"
+                        value={String(stats.totalComments)}
+                        icon={MessageSquare}
+                    />
                     <StatCard title="Rascunhos" value={String(stats.drafts)} icon={PenLine} />
                 </div>
                 <ArticlesTable articles={articles} />
