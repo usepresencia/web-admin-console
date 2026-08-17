@@ -12,10 +12,14 @@ import {
 } from '@/lib/_components/ui/select';
 import { ArrowLeft, Rocket } from 'lucide-react';
 import Link from 'next/link';
+import { useState } from 'react';
 import { useArticleEditor, type ArticleDraft } from '../_hooks/useArticleEditor';
 import { ARTICLE_CATEGORIES } from '../_utils/types';
+import { ArticlePreviewPanel } from './ArticlePreviewPanel';
 import { BlockEditor } from './BlockEditor';
 import { ImageUploadField } from './ImageUploadField';
+
+type ViewMode = 'edit' | 'preview';
 
 export function ArticleEditor({
     initial,
@@ -24,6 +28,7 @@ export function ArticleEditor({
 }) {
     const { draft, setTitle, setSlug, update, readingTimeMinutes, error, isPending, save } =
         useArticleEditor(initial);
+    const [view, setView] = useState<ViewMode>('edit');
 
     return (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
@@ -35,17 +40,53 @@ export function ArticleEditor({
                     <ArrowLeft className="size-3.5" /> Meus Artigos
                 </Link>
 
-                <Input
-                    value={draft.title}
-                    onChange={e => setTitle(e.target.value)}
-                    placeholder="Título do Artigo"
-                    className="h-auto border-none px-0 text-3xl font-bold shadow-none focus-visible:ring-0"
-                />
+                <div className="border-border flex gap-1 border-b">
+                    <button
+                        type="button"
+                        onClick={() => setView('edit')}
+                        className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
+                            view === 'edit'
+                                ? 'border-accent text-accent'
+                                : 'text-muted-foreground hover:text-foreground border-transparent'
+                        }`}
+                    >
+                        Editar
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setView('preview')}
+                        className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
+                            view === 'preview'
+                                ? 'border-accent text-accent'
+                                : 'text-muted-foreground hover:text-foreground border-transparent'
+                        }`}
+                    >
+                        Preview
+                    </button>
+                </div>
 
-                <BlockEditor
-                    blocks={draft.content}
-                    onChange={blocks => update('content', blocks)}
-                />
+                {view === 'edit' ? (
+                    <div className="space-y-4">
+                        <Input
+                            value={draft.title}
+                            onChange={e => setTitle(e.target.value)}
+                            placeholder="Título do Artigo"
+                            className="h-auto border-none px-0 text-3xl font-bold shadow-none focus-visible:ring-0"
+                        />
+
+                        <BlockEditor
+                            blocks={draft.content}
+                            onChange={blocks => update('content', blocks)}
+                        />
+                    </div>
+                ) : (
+                    <ArticlePreviewPanel
+                        title={draft.title}
+                        coverImageUrl={draft.coverImageUrl}
+                        coverImageAlt={draft.coverImageAlt}
+                        content={draft.content}
+                    />
+                )}
             </div>
 
             <div className="space-y-5">
