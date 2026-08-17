@@ -35,23 +35,27 @@ export function NewUserModal({ open, onOpenChange, onCreated }: NewUserModalProp
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [role, setRole] = useState<UserRole | ''>('');
+    const [authorTitle, setAuthorTitle] = useState('');
     const [isPending, startTransition] = useTransition();
 
     const reset = () => {
         setName('');
         setEmail('');
         setRole('');
+        setAuthorTitle('');
     };
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         if (!name.trim() || !email.trim() || !role) return;
+        if (role === 'Redator' && !authorTitle.trim()) return;
         startTransition(async () => {
             try {
                 const user = await createUser({
                     name: name.trim(),
                     email: email.trim(),
                     role: role as UserRole,
+                    ...(role === 'Redator' ? { authorTitle } : {}),
                 });
                 onCreated(user);
                 reset();
@@ -133,9 +137,26 @@ export function NewUserModal({ open, onOpenChange, onCreated }: NewUserModalProp
                                 <SelectItem value="Admin">Admin</SelectItem>
                                 <SelectItem value="Suporte">Suporte</SelectItem>
                                 <SelectItem value="Billing">Billing</SelectItem>
+                                <SelectItem value="Redator">Redator</SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
+                    {role === 'Redator' && (
+                        <div className="space-y-2">
+                            <Label htmlFor="nu-author-title">Título editorial</Label>
+                            <Input
+                                id="nu-author-title"
+                                placeholder="Ex: Crítica de Arquitetura"
+                                value={authorTitle}
+                                onChange={e => setAuthorTitle(e.target.value)}
+                                maxLength={100}
+                                required
+                            />
+                            <p className="text-muted-foreground text-xs">
+                                Aparece como o cargo do autor abaixo do nome nos artigos publicados.
+                            </p>
+                        </div>
+                    )}
                 </form>
 
                 <DialogFooter>
@@ -153,7 +174,13 @@ export function NewUserModal({ open, onOpenChange, onCreated }: NewUserModalProp
                     <Button
                         type="submit"
                         form="new-user-form"
-                        disabled={isPending || !name || !email || !role}
+                        disabled={
+                            isPending ||
+                            !name ||
+                            !email ||
+                            !role ||
+                            (role === 'Redator' && !authorTitle)
+                        }
                     >
                         {isPending ? 'Salvando…' : 'Cadastrar'}
                     </Button>
