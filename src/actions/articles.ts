@@ -132,7 +132,7 @@ export async function getCurrentAuthorProfile(): Promise<{
     const db = getAdminDb();
     const snap = await db
         .collection('admin_users')
-        .where('email', '==', session.email)
+        .where('firebaseUid', '==', session.uid)
         .limit(1)
         .get();
     const authorTitle = (snap.docs[0]?.data()?.authorTitle as string | undefined) ?? '';
@@ -145,7 +145,7 @@ export async function updateCurrentUserAuthorTitle(authorTitle: string): Promise
     const db = getAdminDb();
     const snap = await db
         .collection('admin_users')
-        .where('email', '==', session.email)
+        .where('firebaseUid', '==', session.uid)
         .limit(1)
         .get();
     const doc = snap.docs[0];
