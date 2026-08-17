@@ -89,7 +89,7 @@ export function ArticleEditor({
                 )}
             </div>
 
-            <div className="bg-muted sticky top-6 max-h-[calc(100vh-3rem)] space-y-5 self-start overflow-y-auto rounded-xl p-5">
+            <div className="bg-muted sticky top-0 max-h-[calc(100vh-3rem)] space-y-4 self-start overflow-hidden rounded-xl p-5">
                 <div className="flex items-center justify-between">
                     <p className="text-sm font-bold">Configurações</p>
                     <Button size="sm" disabled={isPending} onClick={() => save('published')}>
@@ -99,7 +99,7 @@ export function ArticleEditor({
 
                 {error && <p className="text-destructive text-xs">{error}</p>}
 
-                <div className="space-y-2">
+                <div className="bg-card space-y-2 rounded-lg p-3">
                     <Label className="text-xs uppercase">Imagem de Capa</Label>
                     <ImageUploadField
                         value={draft.coverImageUrl}
@@ -114,7 +114,7 @@ export function ArticleEditor({
                     />
                 </div>
 
-                <div className="space-y-2">
+                <div className="bg-card space-y-2 rounded-lg p-3">
                     <Label className="text-xs uppercase">Categoria</Label>
                     <Select value={draft.category} onValueChange={v => update('category', v)}>
                         <SelectTrigger>
@@ -130,7 +130,7 @@ export function ArticleEditor({
                     </Select>
                 </div>
 
-                <div className="space-y-1">
+                <div className="bg-card space-y-1 rounded-lg p-3">
                     <Label htmlFor="article-slug" className="text-muted-foreground text-xs">
                         Slug
                     </Label>
@@ -142,7 +142,7 @@ export function ArticleEditor({
                     />
                 </div>
 
-                <div className="space-y-2">
+                <div className="bg-card space-y-2 rounded-lg p-3">
                     <Label className="text-xs uppercase">SEO &amp; Metadados</Label>
                     <textarea
                         className="border-input bg-background w-full rounded-md border p-2 text-xs"
@@ -153,7 +153,7 @@ export function ArticleEditor({
                     />
                 </div>
 
-                <div className="bg-background border-border flex items-center justify-between rounded-lg border p-3">
+                <div className="bg-card flex items-center justify-between rounded-lg p-3">
                     <span className="text-sm font-medium">Tempo de Leitura</span>
                     <span className="bg-primary/10 text-primary rounded-full px-2 py-0.5 text-xs font-bold">
                         ~ {readingTimeMinutes} min
