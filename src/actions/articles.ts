@@ -1,47 +1,16 @@
 'use server';
 
 import { getAdminDb } from '@/api/infrastructure/firebase/firebaseAdmin';
-import { calculateReadingTimeMinutes } from '@/app/(admin)/articles/_utils/calculateReadingTime';
+import {
+    buildArticleDocument,
+    type ArticleFormInput,
+} from '@/app/(admin)/articles/_utils/buildArticleDocument';
 import { ARTICLES_COLLECTION } from '@/app/(admin)/articles/_utils/collections';
-import type {
-    ArticleListItem,
-    ArticleStatus,
-    ContentBlock,
-} from '@/app/(admin)/articles/_utils/types';
+import type { ArticleListItem } from '@/app/(admin)/articles/_utils/types';
 import { assertSession } from '@/lib/auth/session';
 import { FieldValue } from 'firebase-admin/firestore';
 
-export interface ArticleFormInput {
-    title: string;
-    slug: string;
-    category: string;
-    excerpt: string;
-    coverImageUrl: string;
-    coverImageAlt: string;
-    content: ContentBlock[];
-    status: ArticleStatus;
-}
-
-interface AuthorInfo {
-    name: string;
-    authorTitle: string;
-}
-
-export function buildArticleDocument(input: ArticleFormInput, author: AuthorInfo) {
-    return {
-        title: input.title,
-        excerpt: input.excerpt,
-        category: input.category,
-        coverImageUrl: input.coverImageUrl,
-        coverImageAlt: input.coverImageAlt,
-        authorName: author.name,
-        authorRole: author.authorTitle,
-        readingTimeMinutes: calculateReadingTimeMinutes(input.content),
-        status: input.status,
-        content: input.content,
-        saveCount: 0,
-    };
-}
+export type { ArticleFormInput };
 
 export async function checkSlugAvailable(slug: string, currentSlug?: string): Promise<boolean> {
     await assertSession(['INTERNAL_ADMIN', 'COPYWRITE']);

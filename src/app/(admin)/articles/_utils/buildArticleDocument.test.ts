@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildArticleDocument } from './articles';
+import { buildArticleDocument } from './buildArticleDocument';
 
 describe('buildArticleDocument', () => {
     it('calcula tempo de leitura e preenche autor a partir da sessao', () => {
