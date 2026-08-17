@@ -67,7 +67,7 @@ export async function saveArticle(
 
     const userDoc = await db
         .collection('admin_users')
-        .where('email', '==', session.email)
+        .where('firebaseUid', '==', session.uid)
         .limit(1)
         .get();
     const authorTitle = (userDoc.docs[0]?.data()?.authorTitle as string | undefined) ?? '';
@@ -83,6 +83,11 @@ export async function saveArticle(
     await ref.set(
         {
             ...payload,
+            // authorUid identifica o autor de forma estavel (nome/email podem mudar) -
+            // usado pelo filtro de COPYWRITE em getArticles. Campo interno do admin
+            // console, fora de buildArticleDocument; news-presencia ignora campos
+            // desconhecidos no schema Zod dele.
+            authorUid: session.uid,
             // updatedAt sempre e setado (rascunho ou publicado) - e o campo usado pra
             // ordenar a listagem. publishedAt so existe em artigos que ja foram
             // publicados pelo menos uma vez; orderBy('publishedAt') exclui
@@ -112,7 +117,7 @@ export async function getArticles(): Promise<ArticleListItem[]> {
     const baseQuery = db.collection(ARTICLES_COLLECTION).orderBy('updatedAt', 'desc');
     const finalQuery: FirebaseFirestore.Query =
         session.platformRole === 'COPYWRITE'
-            ? baseQuery.where('authorName', '==', session.name ?? '')
+            ? baseQuery.where('authorUid', '==', session.uid)
             : baseQuery;
     const snap = await finalQuery.get();
     return snap.docs.map(doc => {
