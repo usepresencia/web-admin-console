@@ -122,3 +122,33 @@ export async function getArticleStats(): Promise<ArticleStats> {
         totalSaves: articles.reduce((sum, a) => sum + a.saveCount, 0),
     };
 }
+
+export async function getCurrentAuthorProfile(): Promise<{
+    name: string;
+    authorTitle: string;
+} | null> {
+    const session = await assertSession(['INTERNAL_ADMIN', 'COPYWRITE']);
+    if (!session.name) return null;
+    const db = getAdminDb();
+    const snap = await db
+        .collection('admin_users')
+        .where('email', '==', session.email)
+        .limit(1)
+        .get();
+    const authorTitle = (snap.docs[0]?.data()?.authorTitle as string | undefined) ?? '';
+    if (!authorTitle) return null;
+    return { name: session.name, authorTitle };
+}
+
+export async function updateCurrentUserAuthorTitle(authorTitle: string): Promise<void> {
+    const session = await assertSession(['INTERNAL_ADMIN']);
+    const db = getAdminDb();
+    const snap = await db
+        .collection('admin_users')
+        .where('email', '==', session.email)
+        .limit(1)
+        .get();
+    const doc = snap.docs[0];
+    if (!doc) throw new Error('USER_NOT_FOUND');
+    await doc.ref.update({ authorTitle });
+}
