@@ -19,6 +19,7 @@ function timeAgo(iso: string): string {
 
 export default async function DashboardPage() {
     const session = await getSession();
+    if (session?.platformRole === 'COPYWRITE') redirect('/articles');
     if (session?.platformRole === 'INTERNAL_SUPPORT') redirect('/unauthorized');
     const stats = await getDashboardStats();
 

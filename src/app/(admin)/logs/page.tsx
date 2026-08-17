@@ -8,6 +8,7 @@ import { LogsTable } from './_components/LogsTable';
 
 export default async function LogsPage() {
     const session = await getSession();
+    if (session?.platformRole === 'COPYWRITE') redirect('/articles');
     if (session?.platformRole === 'INTERNAL_BILLING') redirect('/unauthorized');
     const logs = await getLogs();
     return (
