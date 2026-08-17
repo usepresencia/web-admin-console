@@ -7,6 +7,8 @@ import { CouponRepositoryImpl } from './CouponRepositoryImpl';
 import { LogRepositoryImpl } from './LogRepositoryImpl';
 import { MockCouponRepository } from './mock/MockCouponRepository';
 import { MockLogRepository } from './mock/MockLogRepository';
+import { MockTenantMemberRepository } from './mock/MockTenantMemberRepository';
+import { MockTenantRepository } from './mock/MockTenantRepository';
 import { MockUserRepository } from './mock/MockUserRepository';
 import { TenantMemberRepositoryImpl } from './TenantMemberRepositoryImpl';
 import { TenantRepositoryImpl } from './TenantRepositoryImpl';
@@ -29,12 +31,14 @@ export const RepositoryFactory = {
 export function requestRepositories(bearerToken: string | null) {
     return {
         tenants: (): TenantRepository => {
+            if (isDevBypass()) return new MockTenantRepository();
             if (!bearerToken || !env.API_PRESENCIA_URL) {
                 throw new Error('INTERNAL_SERVER_ERROR');
             }
             return new TenantRepositoryImpl(bearerToken);
         },
         tenantMembers: (): TenantMemberRepository => {
+            if (isDevBypass()) return new MockTenantMemberRepository();
             if (!bearerToken || !env.API_PRESENCIA_URL) {
                 throw new Error('INTERNAL_SERVER_ERROR');
             }
