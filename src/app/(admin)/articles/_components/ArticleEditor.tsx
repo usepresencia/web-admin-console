@@ -89,7 +89,7 @@ export function ArticleEditor({
                 )}
             </div>
 
-            <div className="bg-muted sticky top-0 max-h-[calc(100vh-3rem)] space-y-4 self-start overflow-hidden rounded-xl p-5">
+            <div className="bg-muted sticky top-0 max-h-[calc(100vh-3rem)] space-y-4 self-start overflow-hidden rounded-xl p-3">
                 <div className="flex items-center justify-between">
                     <p className="text-sm font-bold">Configurações</p>
                     <Button size="sm" disabled={isPending} onClick={() => save('published')}>
