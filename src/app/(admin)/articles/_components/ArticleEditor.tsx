@@ -42,18 +42,6 @@ export function ArticleEditor({
                     className="h-auto border-none px-0 text-3xl font-bold shadow-none focus-visible:ring-0"
                 />
 
-                <div className="space-y-1">
-                    <Label htmlFor="article-slug" className="text-muted-foreground text-xs">
-                        Slug
-                    </Label>
-                    <Input
-                        id="article-slug"
-                        value={draft.slug}
-                        onChange={e => setSlug(e.target.value)}
-                        className="font-mono text-xs"
-                    />
-                </div>
-
                 <BlockEditor
                     blocks={draft.content}
                     onChange={blocks => update('content', blocks)}
@@ -99,6 +87,18 @@ export function ArticleEditor({
                             ))}
                         </SelectContent>
                     </Select>
+                </div>
+
+                <div className="space-y-1">
+                    <Label htmlFor="article-slug" className="text-muted-foreground text-xs">
+                        Slug
+                    </Label>
+                    <Input
+                        id="article-slug"
+                        value={draft.slug}
+                        onChange={e => setSlug(e.target.value)}
+                        className="font-mono text-xs"
+                    />
                 </div>
 
                 <div className="space-y-2">
