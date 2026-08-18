@@ -23,7 +23,7 @@ export function AuthorProfileGate({ name }: { name: string }) {
             setOpen(false);
             window.location.reload();
         } catch {
-            setError('Nao foi possivel salvar. Tente novamente.');
+            setError('Não foi possível salvar. Tente novamente.');
         } finally {
             setIsSubmitting(false);
         }
@@ -41,7 +41,7 @@ export function AuthorProfileGate({ name }: { name: string }) {
                         <Input value={name} disabled />
                     </div>
                     <div className="space-y-2">
-                        <Label htmlFor="apg-title">Titulo editorial</Label>
+                        <Label htmlFor="apg-title">Título editorial</Label>
                         <Input
                             id="apg-title"
                             value={authorTitle}
