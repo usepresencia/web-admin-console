@@ -101,11 +101,16 @@ export function ArticleEditor({
             </div>
 
             <div className="bg-muted sticky top-0 max-h-[calc(100vh-3rem)] space-y-4 self-start overflow-hidden rounded-xl p-3">
-                <div className="flex items-center justify-between">
+                <div className="space-y-2">
                     <p className="text-sm font-bold">Configurações</p>
                     <div className="flex items-center gap-2">
                         <ImportArticleJsonDialog onImport={handleImport} />
-                        <Button size="sm" disabled={isPending} onClick={() => save('published')}>
+                        <Button
+                            size="sm"
+                            className="flex-1"
+                            disabled={isPending}
+                            onClick={() => save('published')}
+                        >
                             <Rocket className="mr-1.5 size-4" /> Publicar
                         </Button>
                     </div>
