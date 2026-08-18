@@ -51,4 +51,51 @@ describe('parseArticleImportJson', () => {
         const result = parseArticleImportJson(JSON.stringify(invalid));
         expect(result).toEqual({ error: 'Campo "slug" precisa ser um texto.' });
     });
+
+    it('rejeita titulo vazio', () => {
+        const invalid = JSON.parse(VALID_JSON);
+        invalid.title = '   ';
+        const result = parseArticleImportJson(JSON.stringify(invalid));
+        expect(result).toEqual({ error: 'Campo "title" não pode ser vazio.' });
+    });
+
+    it('rejeita slug fora do formato de slugify', () => {
+        const invalid = JSON.parse(VALID_JSON);
+        invalid.slug = 'Slug Com Espaço/../etc';
+        const result = parseArticleImportJson(JSON.stringify(invalid));
+        expect('error' in result).toBe(true);
+    });
+
+    it('rejeita content que nao e array', () => {
+        const invalid = JSON.parse(VALID_JSON);
+        invalid.content = 'nao e uma lista';
+        const result = parseArticleImportJson(JSON.stringify(invalid));
+        expect(result).toEqual({ error: 'Campo "content" precisa ser uma lista de blocos.' });
+    });
+
+    it('rejeita JSON de nivel superior que nao e objeto', () => {
+        expect('error' in parseArticleImportJson('[]')).toBe(true);
+        expect('error' in parseArticleImportJson('null')).toBe(true);
+        expect('error' in parseArticleImportJson('"string"')).toBe(true);
+    });
+
+    it('rejeita heading com level fora de 2 ou 3', () => {
+        const invalidNumber = JSON.parse(VALID_JSON);
+        invalidNumber.content = [{ type: 'heading', text: 'X', level: 4 }];
+        expect('error' in parseArticleImportJson(JSON.stringify(invalidNumber))).toBe(true);
+
+        const invalidString = JSON.parse(VALID_JSON);
+        invalidString.content = [{ type: 'heading', text: 'X', level: '2' }];
+        expect('error' in parseArticleImportJson(JSON.stringify(invalidString))).toBe(true);
+    });
+
+    it('ignora author nao-string em vez de rejeitar o bloco', () => {
+        const withNonStringAuthor = JSON.parse(VALID_JSON);
+        withNonStringAuthor.content = [{ type: 'quote', text: 'X', author: 123 }];
+        const result = parseArticleImportJson(JSON.stringify(withNonStringAuthor));
+        expect('data' in result).toBe(true);
+        if ('data' in result) {
+            expect(result.data.content).toEqual([{ type: 'quote', text: 'X' }]);
+        }
+    });
 });

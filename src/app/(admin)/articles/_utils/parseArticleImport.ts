@@ -1,3 +1,4 @@
+import { slugify } from './slugify';
 import { ARTICLE_CATEGORIES, type ArticleCategory, type ContentBlock } from './types';
 
 export interface ArticleImportData {
@@ -31,6 +32,15 @@ export function parseArticleImportJson(raw: string): ArticleImportResult {
         if (typeof obj[field] !== 'string') {
             return { error: `Campo "${field}" precisa ser um texto.` };
         }
+    }
+
+    if (!(obj.title as string).trim()) {
+        return { error: 'Campo "title" não pode ser vazio.' };
+    }
+
+    const slug = obj.slug as string;
+    if (!slug || slug !== slugify(slug)) {
+        return { error: `Slug inválido: "${slug}".` };
     }
 
     if (!ARTICLE_CATEGORIES.includes(obj.category as ArticleCategory)) {
