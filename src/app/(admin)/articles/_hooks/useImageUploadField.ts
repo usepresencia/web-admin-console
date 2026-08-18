@@ -1,6 +1,6 @@
 'use client';
 
-import { deleteCloudinaryImage, uploadImage, validateImageFile } from '@/lib/_utils/cloudinary';
+import { uploadImage, validateImageFile } from '@/lib/_utils/cloudinary';
 import { useState } from 'react';
 
 export function useImageUploadField(
@@ -29,12 +29,11 @@ export function useImageUploadField(
         }
     }
 
-    async function handleRemove() {
-        const previous = value;
+    // Nao apaga do Cloudinary aqui: o usuario pode remover a imagem e sair sem salvar,
+    // e se o artigo publicado ainda referencia essa URL em algum lugar ela ja teria
+    // sumido. Aceita imagens orfas no Cloudinary como tradeoff mais seguro.
+    function handleRemove() {
         onChange('');
-        if (previous) {
-            await deleteCloudinaryImage(previous).catch(() => undefined);
-        }
     }
 
     return { isUploading, error, handleFile, handleRemove };
