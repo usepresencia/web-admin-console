@@ -86,15 +86,19 @@ Copie o arquivo de exemplo e preencha com as credenciais do seu projeto:
 cp .env.example .env
 ```
 
-| Variável                | Obrigatória | Descrição                                     |
-| ----------------------- | :---------: | --------------------------------------------- |
-| `FIREBASE_PROJECT_ID`   |      ✓      | ID do projeto Firebase                        |
-| `FIREBASE_CLIENT_EMAIL` |      ✓      | E-mail da service account                     |
-| `FIREBASE_PRIVATE_KEY`  |      ✓      | Chave privada da service account              |
-| `FIREBASE_WEB_API_KEY`  |      ✓      | Web API Key (envio de e-mail de reset)        |
-| `WEB_PRESENCIA_URL`     |      ✓      | URL do app web (redirect pós-login/logout)    |
-| `API_PRESENCIA_URL`     |      —      | URL da API (tenants); usa mock quando ausente |
-| `DEV_AUTH_BYPASS`       |      —      | `true` para bypassar auth em desenvolvimento  |
+| Variável                               | Obrigatória | Descrição                                     |
+| -------------------------------------- | :---------: | --------------------------------------------- |
+| `FIREBASE_PROJECT_ID`                  |      ✓      | ID do projeto Firebase                        |
+| `FIREBASE_CLIENT_EMAIL`                |      ✓      | E-mail da service account                     |
+| `FIREBASE_PRIVATE_KEY`                 |      ✓      | Chave privada da service account              |
+| `FIREBASE_WEB_API_KEY`                 |      ✓      | Web API Key (envio de e-mail de reset)        |
+| `WEB_PRESENCIA_URL`                    |      ✓      | URL do app web (redirect pós-login/logout)    |
+| `API_PRESENCIA_URL`                    |      —      | URL da API (tenants); usa mock quando ausente |
+| `DEV_AUTH_BYPASS`                      |      —      | `true` para bypassar auth em desenvolvimento  |
+| `CLOUDINARY_API_KEY`                   |      ✓      | Upload/exclusão de imagens (módulo Artigos)   |
+| `CLOUDINARY_API_SECRET`                |      ✓      | Upload/exclusão de imagens (módulo Artigos)   |
+| `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`    |      ✓      | Cloud name da conta Cloudinary do projeto     |
+| `NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET` |      -      | Preset de upload sem assinatura (client-side) |
 
 > `NEXT_PUBLIC_APP_VERSION` é injetado automaticamente a partir do `package.json` em build time — não precisa ser definido manualmente.
 
