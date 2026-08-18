@@ -171,7 +171,7 @@ export async function getCurrentAuthorProfile(): Promise<{
 }
 
 export async function updateCurrentUserAuthorTitle(authorTitle: string): Promise<void> {
-    const session = await assertSession(['INTERNAL_ADMIN']);
+    const session = await assertSession(['INTERNAL_ADMIN', 'COPYWRITE']);
     const db = getAdminDb();
     const snap = await db
         .collection('admin_users')
