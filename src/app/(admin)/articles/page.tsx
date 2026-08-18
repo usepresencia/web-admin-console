@@ -9,14 +9,16 @@ import { ArticlesTable } from './_components/ArticlesTable';
 import { AuthorProfileGate } from './_components/AuthorProfileGate';
 
 export default async function ArticlesPage() {
-    const [articles, stats, authorProfile, session] = await Promise.all([
+    const [articles, authorProfile, session] = await Promise.all([
         getArticles(),
-        getArticleStats(),
         getCurrentAuthorProfile(),
         getSession(),
     ]);
+    const stats = await getArticleStats(articles);
 
-    const needsAuthorProfile = session?.platformRole === 'INTERNAL_ADMIN' && !authorProfile;
+    const needsAuthorProfile =
+        (session?.platformRole === 'INTERNAL_ADMIN' || session?.platformRole === 'COPYWRITE') &&
+        !authorProfile;
 
     return (
         <AdminLayout>

@@ -142,8 +142,9 @@ export interface ArticleStats {
     totalComments: number;
 }
 
-export async function getArticleStats(): Promise<ArticleStats> {
-    const articles = await getArticles();
+// Recebe os artigos ja buscados (getArticles) em vez de rebuscar - Server Actions
+// exportadas de um arquivo 'use server' precisam ser async mesmo sem await interno.
+export async function getArticleStats(articles: ArticleListItem[]): Promise<ArticleStats> {
     return {
         total: articles.length,
         drafts: articles.filter(a => a.status === 'draft').length,
