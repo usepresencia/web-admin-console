@@ -1,5 +1,5 @@
 import { env } from '@/config/env.server';
-import { getSession } from '@/lib/auth/session';
+import { assertSession } from '@/lib/auth/session';
 import { NextResponse } from 'next/server';
 
 function getPublicIdFromUrl(url: string): string | null {
@@ -22,8 +22,9 @@ function getPublicIdFromUrl(url: string): string | null {
 }
 
 export async function POST(request: Request) {
-    const session = await getSession();
-    if (!session) {
+    try {
+        await assertSession(['INTERNAL_ADMIN', 'COPYWRITE']);
+    } catch {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
@@ -43,7 +44,19 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: 'Campo url obrigatório' }, { status: 400 });
     }
 
-    if (!url.includes('res.cloudinary.com') || !url.includes(cloudName)) {
+    let parsed: URL;
+    try {
+        parsed = new URL(url);
+    } catch {
+        return NextResponse.json({ error: 'URL inválida' }, { status: 400 });
+    }
+    // Checagem de host + primeiro segmento do path (cloud name), não substring da URL
+    // inteira - `url.includes(cloudName)` deixava passar qualquer URL que contivesse o
+    // cloud name em qualquer lugar da string, mesmo em outra conta Cloudinary.
+    if (
+        parsed.hostname !== 'res.cloudinary.com' ||
+        !parsed.pathname.startsWith(`/${cloudName}/image/upload/`)
+    ) {
         return NextResponse.json(
             { error: 'URL não é do Cloudinary deste projeto' },
             { status: 400 },
@@ -51,9 +64,9 @@ export async function POST(request: Request) {
     }
 
     const publicId = getPublicIdFromUrl(url);
-    if (!publicId) {
+    if (!publicId || !publicId.startsWith('presencia/news/')) {
         return NextResponse.json(
-            { error: 'Não foi possível extrair public_id da URL' },
+            { error: 'Só é possível excluir imagens da pasta presencia/news' },
             { status: 400 },
         );
     }
