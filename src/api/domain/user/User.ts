@@ -1,4 +1,4 @@
-export type UserRole = 'Admin' | 'Suporte' | 'Billing';
+export type UserRole = 'Admin' | 'Suporte' | 'Billing' | 'Redator';
 
 export interface User {
     id: string;
@@ -6,5 +6,7 @@ export interface User {
     name: string;
     email: string;
     role: UserRole;
+    /** Título editorial exibido como authorRole no byline do artigo. Obrigatório para Redator. */
+    authorTitle?: string;
     createdAt: string;
 }

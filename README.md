@@ -86,15 +86,19 @@ Copie o arquivo de exemplo e preencha com as credenciais do seu projeto:
 cp .env.example .env
 ```
 
-| Variável                | Obrigatória | Descrição                                     |
-| ----------------------- | :---------: | --------------------------------------------- |
-| `FIREBASE_PROJECT_ID`   |      ✓      | ID do projeto Firebase                        |
-| `FIREBASE_CLIENT_EMAIL` |      ✓      | E-mail da service account                     |
-| `FIREBASE_PRIVATE_KEY`  |      ✓      | Chave privada da service account              |
-| `FIREBASE_WEB_API_KEY`  |      ✓      | Web API Key (envio de e-mail de reset)        |
-| `WEB_PRESENCIA_URL`     |      ✓      | URL do app web (redirect pós-login/logout)    |
-| `API_PRESENCIA_URL`     |      —      | URL da API (tenants); usa mock quando ausente |
-| `DEV_AUTH_BYPASS`       |      —      | `true` para bypassar auth em desenvolvimento  |
+| Variável                               | Obrigatória | Descrição                                     |
+| -------------------------------------- | :---------: | --------------------------------------------- |
+| `FIREBASE_PROJECT_ID`                  |      ✓      | ID do projeto Firebase                        |
+| `FIREBASE_CLIENT_EMAIL`                |      ✓      | E-mail da service account                     |
+| `FIREBASE_PRIVATE_KEY`                 |      ✓      | Chave privada da service account              |
+| `FIREBASE_WEB_API_KEY`                 |      ✓      | Web API Key (envio de e-mail de reset)        |
+| `WEB_PRESENCIA_URL`                    |      ✓      | URL do app web (redirect pós-login/logout)    |
+| `API_PRESENCIA_URL`                    |      —      | URL da API (tenants); usa mock quando ausente |
+| `DEV_AUTH_BYPASS`                      |      —      | `true` para bypassar auth em desenvolvimento  |
+| `CLOUDINARY_API_KEY`                   |      ✓      | Upload/exclusão de imagens (módulo Artigos)   |
+| `CLOUDINARY_API_SECRET`                |      ✓      | Upload/exclusão de imagens (módulo Artigos)   |
+| `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`    |      ✓      | Cloud name da conta Cloudinary do projeto     |
+| `NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET` |      -      | Preset de upload sem assinatura (client-side) |
 
 > `NEXT_PUBLIC_APP_VERSION` é injetado automaticamente a partir do `package.json` em build time — não precisa ser definido manualmente.
 
@@ -174,6 +178,12 @@ Dispara após CI bem-sucedido na `main`:
 O fluxo de login é gerenciado pelo `web-presencia`. Após autenticação, o usuário é redirecionado para `/api/auth/callback?token=<firebase-id-token>`, onde o token é verificado, a role é validada e uma sessão HTTP-only é criada.
 
 O middleware valida o cookie em todas as rotas protegidas antes de atingir qualquer Server Component ou Action.
+
+---
+
+## Firestore
+
+Este projeto compartilha o mesmo projeto Firebase (`api-agendaflow`) com o `news-presencia`. Os índices da coleção `articles` são espelhados em `firestore.indexes.json` nos dois repositórios: `news-presencia` é a fonte primária (dono do domínio de artigos), e este arquivo deve ser mantido em sincronia manualmente sempre que um novo índice de `articles` for adicionado lá. `firebase deploy --only firestore:indexes` é destrutivo, ele remove do projeto qualquer índice que não esteja declarado no arquivo do repositório de onde o deploy é feito, então rodar esse comando aqui sem espelhar os índices apagaria os do `news-presencia`.
 
 ---
 

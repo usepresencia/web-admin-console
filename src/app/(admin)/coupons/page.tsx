@@ -8,6 +8,7 @@ import { CouponsManager } from './_components/CouponsManager';
 
 export default async function CouponsPage() {
     const session = await getSession();
+    if (session?.platformRole === 'COPYWRITE') redirect('/articles');
     if (session?.platformRole === 'INTERNAL_SUPPORT') redirect('/unauthorized');
     const coupons = await getCoupons();
     return (

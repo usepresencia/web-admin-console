@@ -8,6 +8,7 @@ const ROLE_TO_PLATFORM: Record<UserRole, PlatformRole> = {
     Admin: 'INTERNAL_ADMIN',
     Suporte: 'INTERNAL_SUPPORT',
     Billing: 'INTERNAL_BILLING',
+    Redator: 'COPYWRITE',
 };
 
 export class ProvisionUserUseCase {
@@ -43,6 +44,7 @@ export class ProvisionUserUseCase {
             name: user.name,
             email: user.email,
             role: user.role,
+            authorTitle: user.authorTitle,
             createdAt: user.createdAt,
         };
     }

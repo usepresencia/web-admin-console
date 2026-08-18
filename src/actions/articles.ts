@@ -1,0 +1,184 @@
+'use server';
+
+import { getAdminDb } from '@/api/infrastructure/firebase/firebaseAdmin';
+import {
+    buildArticleDocument,
+    type ArticleFormInput,
+} from '@/app/(admin)/articles/_utils/buildArticleDocument';
+import { ARTICLES_COLLECTION } from '@/app/(admin)/articles/_utils/collections';
+import type { ArticleListItem } from '@/app/(admin)/articles/_utils/types';
+import { assertSession } from '@/lib/auth/session';
+import { FieldValue } from 'firebase-admin/firestore';
+
+export type { ArticleFormInput };
+
+export async function checkSlugAvailable(slug: string, currentSlug?: string): Promise<boolean> {
+    await assertSession(['INTERNAL_ADMIN', 'COPYWRITE']);
+    if (slug === currentSlug) return true;
+    const doc = await getAdminDb().collection(ARTICLES_COLLECTION).doc(slug).get();
+    return !doc.exists;
+}
+
+export async function saveArticle(
+    input: ArticleFormInput,
+    currentSlug?: string,
+): Promise<{ slug: string }> {
+    const session = await assertSession(['INTERNAL_ADMIN', 'COPYWRITE']);
+    if (!session.name) throw new Error('MISSING_AUTHOR_NAME');
+
+    const db = getAdminDb();
+    const ref = db.collection(ARTICLES_COLLECTION).doc(input.slug);
+
+    const existingDoc = currentSlug
+        ? await db.collection(ARTICLES_COLLECTION).doc(currentSlug).get()
+        : null;
+
+    if (existingDoc?.exists) {
+        // COPYWRITE só edita os próprios artigos - getArticles já filtra a listagem por
+        // authorUid, mas o editor é acessado por slug direto e precisa da mesma checagem.
+        if (session.platformRole === 'COPYWRITE' && existingDoc.data()?.authorUid !== session.uid) {
+            throw new Error('NOT_AUTHOR');
+        }
+        // Renomear o slug de um artigo já publicado troca o ID do documento: o novo doc
+        // nao existe ainda, entao merge:true nao tem nada pra preservar. publishedAt seria
+        // perdido, e as subcollections comments/saves ficariam orfas presas no slug antigo
+        // apos o delete no fim desta funcao. Mais simples e seguro travar o slug depois de
+        // publicado do que tentar copiar as subcollections.
+        if (existingDoc.data()?.status === 'published' && input.slug !== currentSlug) {
+            throw new Error('SLUG_LOCKED');
+        }
+    }
+
+    if (input.slug !== currentSlug) {
+        const existing = await ref.get();
+        if (existing.exists) throw new Error('SLUG_TAKEN');
+    }
+
+    const userDoc = await db
+        .collection('admin_users')
+        .where('firebaseUid', '==', session.uid)
+        .limit(1)
+        .get();
+    const authorTitle = (userDoc.docs[0]?.data()?.authorTitle as string | undefined) ?? '';
+    if (!authorTitle) throw new Error('MISSING_AUTHOR_PROFILE');
+
+    const payload = buildArticleDocument(input, { name: session.name, authorTitle });
+
+    const wasAlreadyPublished = existingDoc?.exists && existingDoc.data()?.status === 'published';
+    // saveCount e o contador publico de "salvos" do news-presencia. buildArticleDocument
+    // nao o inclui: se fosse setado incondicionalmente aqui, merge:true nao teria efeito
+    // (o campo estaria presente no payload) e todo save do admin zeraria o contador real
+    // (ou o perderia de vez, no caso de rename de slug, ja que o doc novo ainda nao existe
+    // para o merge preservar nada). Preserva o valor existente, ou 0 para artigo novo.
+    const saveCount = (existingDoc?.data()?.saveCount as number | undefined) ?? 0;
+
+    await ref.set(
+        {
+            ...payload,
+            saveCount,
+            // authorUid identifica o autor de forma estavel (nome/email podem mudar) -
+            // usado pelo filtro de COPYWRITE em getArticles. Campo interno do admin
+            // console, fora de buildArticleDocument; news-presencia ignora campos
+            // desconhecidos no schema Zod dele.
+            authorUid: session.uid,
+            // updatedAt sempre e setado (rascunho ou publicado) - e o campo usado pra
+            // ordenar a listagem. publishedAt so existe em artigos que ja foram
+            // publicados pelo menos uma vez; orderBy('publishedAt') exclui
+            // silenciosamente documentos sem esse campo, por isso NAO pode ser o
+            // campo de ordenacao da listagem (rascunhos sumiriam da tabela).
+            updatedAt: FieldValue.serverTimestamp(),
+            ...(input.status === 'published' && !wasAlreadyPublished
+                ? { publishedAt: FieldValue.serverTimestamp() }
+                : {}),
+        },
+        { merge: true },
+    );
+
+    if (currentSlug && currentSlug !== input.slug) {
+        await db.collection(ARTICLES_COLLECTION).doc(currentSlug).delete();
+    }
+
+    return { slug: input.slug };
+}
+
+export async function getArticles(): Promise<ArticleListItem[]> {
+    const session = await assertSession(['INTERNAL_ADMIN', 'COPYWRITE']);
+    const db = getAdminDb();
+    // updatedAt e setado em todo save (rascunho ou publicado) - ver saveArticle.
+    // publishedAt nao serve pra ordenar aqui: rascunhos nunca o tem, e orderBy
+    // do Firestore exclui silenciosamente documentos sem o campo ordenado.
+    const baseQuery = db.collection(ARTICLES_COLLECTION).orderBy('updatedAt', 'desc');
+    const finalQuery: FirebaseFirestore.Query =
+        session.platformRole === 'COPYWRITE'
+            ? baseQuery.where('authorUid', '==', session.uid)
+            : baseQuery;
+    const snap = await finalQuery.get();
+    return Promise.all(
+        snap.docs.map(async doc => {
+            const data = doc.data();
+            const commentsCount = await doc.ref.collection('comments').count().get();
+            return {
+                slug: doc.id,
+                title: data.title,
+                status: data.status,
+                category: data.category,
+                coverImageUrl: data.coverImageUrl,
+                publishedAt: data.publishedAt ? data.publishedAt.toDate().toISOString() : null,
+                updatedAt: data.updatedAt
+                    ? data.updatedAt.toDate().toISOString()
+                    : new Date().toISOString(),
+                authorName: data.authorName,
+                commentCount: commentsCount.data().count,
+                saveCount: data.saveCount ?? 0,
+            };
+        }),
+    );
+}
+
+export interface ArticleStats {
+    total: number;
+    drafts: number;
+    totalSaves: number;
+    totalComments: number;
+}
+
+// Recebe os artigos ja buscados (getArticles) em vez de rebuscar - Server Actions
+// exportadas de um arquivo 'use server' precisam ser async mesmo sem await interno.
+export async function getArticleStats(articles: ArticleListItem[]): Promise<ArticleStats> {
+    return {
+        total: articles.length,
+        drafts: articles.filter(a => a.status === 'draft').length,
+        totalSaves: articles.reduce((sum, a) => sum + a.saveCount, 0),
+        totalComments: articles.reduce((sum, a) => sum + a.commentCount, 0),
+    };
+}
+
+export async function getCurrentAuthorProfile(): Promise<{
+    name: string;
+    authorTitle: string;
+} | null> {
+    const session = await assertSession(['INTERNAL_ADMIN', 'COPYWRITE']);
+    if (!session.name) return null;
+    const db = getAdminDb();
+    const snap = await db
+        .collection('admin_users')
+        .where('firebaseUid', '==', session.uid)
+        .limit(1)
+        .get();
+    const authorTitle = (snap.docs[0]?.data()?.authorTitle as string | undefined) ?? '';
+    if (!authorTitle) return null;
+    return { name: session.name, authorTitle };
+}
+
+export async function updateCurrentUserAuthorTitle(authorTitle: string): Promise<void> {
+    const session = await assertSession(['INTERNAL_ADMIN', 'COPYWRITE']);
+    const db = getAdminDb();
+    const snap = await db
+        .collection('admin_users')
+        .where('firebaseUid', '==', session.uid)
+        .limit(1)
+        .get();
+    const doc = snap.docs[0];
+    if (!doc) throw new Error('USER_NOT_FOUND');
+    await doc.ref.update({ authorTitle });
+}

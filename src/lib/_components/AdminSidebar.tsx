@@ -8,49 +8,88 @@ import type { PlatformRole } from '@/lib/auth/AuthContext';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { LucideIcon } from 'lucide-react';
-import { FileText, LayoutDashboard, LogOut, Ticket, UserPlus, Users } from 'lucide-react';
+import {
+    FileText,
+    LayoutDashboard,
+    LogOut,
+    Newspaper,
+    Ticket,
+    UserPlus,
+    Users,
+} from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-const principalNav = [
+interface NavItem {
+    title: string;
+    href: string;
+    icon: LucideIcon;
+    exact?: boolean;
+    roles: PlatformRole[];
+}
+
+interface NavSection {
+    title: string;
+    items: NavItem[];
+}
+
+const NAV_SECTIONS: NavSection[] = [
     {
-        title: 'Dashboard',
-        href: '/',
-        icon: LayoutDashboard,
-        exact: true,
-        roles: ['INTERNAL_ADMIN', 'INTERNAL_BILLING'] as PlatformRole[],
+        title: 'Principal',
+        items: [
+            {
+                title: 'Dashboard',
+                href: '/',
+                icon: LayoutDashboard,
+                exact: true,
+                roles: ['INTERNAL_ADMIN', 'INTERNAL_BILLING'],
+            },
+            {
+                title: 'Clientes',
+                href: '/clients',
+                icon: Users,
+                roles: ['INTERNAL_ADMIN', 'INTERNAL_SUPPORT'],
+            },
+            {
+                title: 'Usuários',
+                href: '/users',
+                icon: UserPlus,
+                roles: ['INTERNAL_ADMIN'],
+            },
+        ],
     },
     {
-        title: 'Clientes',
-        href: '/clients',
-        icon: Users,
-        roles: ['INTERNAL_ADMIN', 'INTERNAL_SUPPORT'] as PlatformRole[],
+        title: 'Configuração',
+        items: [
+            {
+                title: 'Cupons',
+                href: '/coupons',
+                icon: Ticket,
+                roles: ['INTERNAL_ADMIN', 'INTERNAL_BILLING'],
+            },
+            {
+                title: 'Logs',
+                href: '/logs',
+                icon: FileText,
+                roles: ['INTERNAL_ADMIN', 'INTERNAL_SUPPORT'],
+            },
+        ],
     },
     {
-        title: 'Usuários',
-        href: '/users',
-        icon: UserPlus,
-        roles: ['INTERNAL_ADMIN'] as PlatformRole[],
+        title: 'Newsletter',
+        items: [
+            {
+                title: 'Artigos',
+                href: '/articles',
+                icon: Newspaper,
+                roles: ['INTERNAL_ADMIN', 'COPYWRITE'],
+            },
+        ],
     },
 ];
 
-const configNav = [
-    {
-        title: 'Cupons',
-        href: '/coupons',
-        icon: Ticket,
-        roles: ['INTERNAL_ADMIN', 'INTERNAL_BILLING'] as PlatformRole[],
-    },
-    {
-        title: 'Logs',
-        href: '/logs',
-        icon: FileText,
-        roles: ['INTERNAL_ADMIN', 'INTERNAL_SUPPORT'] as PlatformRole[],
-    },
-];
-
-function NavItem({
+function NavLinkButton({
     href,
     icon: Icon,
     title,
@@ -98,10 +137,8 @@ function SidebarContent() {
         INTERNAL_ADMIN: 'Administrador',
         INTERNAL_SUPPORT: 'Suporte',
         INTERNAL_BILLING: 'Billing',
+        COPYWRITE: 'Redator',
     };
-
-    const visiblePrincipal = principalNav.filter(i => i.roles.includes(platformRole));
-    const visibleConfig = configNav.filter(i => i.roles.includes(platformRole));
 
     return (
         <div className="flex h-full flex-col justify-between gap-4">
@@ -144,28 +181,25 @@ function SidebarContent() {
                 </div>
 
                 {/* Nav */}
-                <nav className="mt-4 flex flex-col gap-1">
-                    {(!animate || open) && (
-                        <p className="text-muted-foreground mb-1 px-2 text-[10px] font-semibold tracking-wider uppercase">
-                            Principal
-                        </p>
-                    )}
-                    {visiblePrincipal.map(item => (
-                        <NavItem key={item.href} {...item} />
-                    ))}
-
-                    {visibleConfig.length > 0 && (
-                        <div className="mt-4 flex flex-col gap-1">
-                            {(!animate || open) && (
-                                <p className="text-muted-foreground mb-1 px-2 text-[10px] font-semibold tracking-wider uppercase">
-                                    Configuração
-                                </p>
-                            )}
-                            {visibleConfig.map(item => (
-                                <NavItem key={item.href} {...item} />
-                            ))}
-                        </div>
-                    )}
+                <nav className="mt-4 flex flex-col gap-4">
+                    {NAV_SECTIONS.map(section => {
+                        const visibleItems = section.items.filter(item =>
+                            item.roles.includes(platformRole),
+                        );
+                        if (visibleItems.length === 0) return null;
+                        return (
+                            <div key={section.title} className="flex flex-col gap-1">
+                                {(!animate || open) && (
+                                    <p className="text-muted-foreground mb-1 px-2 text-[10px] font-semibold tracking-wider uppercase">
+                                        {section.title}
+                                    </p>
+                                )}
+                                {visibleItems.map(item => (
+                                    <NavLinkButton key={item.href} {...item} />
+                                ))}
+                            </div>
+                        );
+                    })}
                 </nav>
             </div>
 

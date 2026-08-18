@@ -8,6 +8,7 @@ import { UsersManager } from './_components/UsersManager';
 
 export default async function UsersPage() {
     const session = await getSession();
+    if (session?.platformRole === 'COPYWRITE') redirect('/articles');
     if (
         session?.platformRole === 'INTERNAL_BILLING' ||
         session?.platformRole === 'INTERNAL_SUPPORT'

@@ -14,6 +14,11 @@ const schema = z
         WEB_PRESENCIA_URL: z.string().url(),
         API_PRESENCIA_URL: z.string().url().optional(),
 
+        // Cloudinary (image upload)
+        CLOUDINARY_API_KEY: z.string().min(1),
+        CLOUDINARY_API_SECRET: z.string().min(1),
+        NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: z.string().min(1),
+
         // Dev only — ignored when NODE_ENV=production
         DEV_AUTH_BYPASS: z.literal('true').optional(),
     })
