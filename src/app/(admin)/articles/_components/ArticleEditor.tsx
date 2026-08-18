@@ -76,28 +76,30 @@ export function ArticleEditor({
                     </button>
                 </div>
 
-                {view === 'edit' ? (
-                    <div className="space-y-6">
-                        <Input
-                            value={draft.title}
-                            onChange={e => setTitle(e.target.value)}
-                            placeholder="Título do Artigo"
-                            className="h-auto border-none px-0 text-3xl font-bold shadow-none focus-visible:ring-0"
-                        />
+                <div className="bg-card rounded-2xl p-6 md:p-8">
+                    {view === 'edit' ? (
+                        <div className="space-y-6">
+                            <Input
+                                value={draft.title}
+                                onChange={e => setTitle(e.target.value)}
+                                placeholder="Título do Artigo"
+                                className="h-auto border-none px-0 text-3xl font-bold shadow-none focus-visible:ring-0"
+                            />
 
-                        <BlockEditor
-                            blocks={draft.content}
-                            onChange={blocks => update('content', blocks)}
+                            <BlockEditor
+                                blocks={draft.content}
+                                onChange={blocks => update('content', blocks)}
+                            />
+                        </div>
+                    ) : (
+                        <ArticlePreviewPanel
+                            title={draft.title}
+                            coverImageUrl={draft.coverImageUrl}
+                            coverImageAlt={draft.coverImageAlt}
+                            content={draft.content}
                         />
-                    </div>
-                ) : (
-                    <ArticlePreviewPanel
-                        title={draft.title}
-                        coverImageUrl={draft.coverImageUrl}
-                        coverImageAlt={draft.coverImageAlt}
-                        content={draft.content}
-                    />
-                )}
+                    )}
+                </div>
             </div>
 
             <div className="bg-muted sticky top-0 max-h-[calc(100vh-3rem)] space-y-4 self-start overflow-hidden rounded-xl p-3">
