@@ -195,7 +195,7 @@ export function BlockEditor({
                     )}
 
                     {block.type === 'quote' && (
-                        <div className="border-primary bg-secondary/50 space-y-2 border-l-4 py-4 pr-4 pl-6">
+                        <div className="border-primary space-y-2 border-l-4 bg-[#f6f2ee]/50 py-4 pr-4 pl-6">
                             <textarea
                                 className="text-foreground w-full resize-none border-none bg-transparent text-lg italic outline-none"
                                 rows={2}
@@ -217,7 +217,7 @@ export function BlockEditor({
                     )}
 
                     {block.type === 'definition' && (
-                        <div className="bg-secondary flex gap-4 rounded-lg p-6">
+                        <div className="flex items-center gap-4 rounded-lg bg-[#f6f2ee] p-6">
                             <input
                                 value={block.icon}
                                 onChange={e =>
