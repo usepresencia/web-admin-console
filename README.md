@@ -177,6 +177,12 @@ O middleware valida o cookie em todas as rotas protegidas antes de atingir qualq
 
 ---
 
+## Firestore
+
+Este projeto compartilha o mesmo projeto Firebase (`api-agendaflow`) com o `news-presencia`. Os índices da coleção `articles` são espelhados em `firestore.indexes.json` nos dois repositórios: `news-presencia` é a fonte primária (dono do domínio de artigos), e este arquivo deve ser mantido em sincronia manualmente sempre que um novo índice de `articles` for adicionado lá. `firebase deploy --only firestore:indexes` é destrutivo, ele remove do projeto qualquer índice que não esteja declarado no arquivo do repositório de onde o deploy é feito, então rodar esse comando aqui sem espelhar os índices apagaria os do `news-presencia`.
+
+---
+
 ## Observabilidade
 
 Erros em Server Actions são automaticamente persistidos no Firestore sob `logs/{correlationId}/entries` com `level: error`, `module`, `message`, `context` e `timestamp`. O `correlationId` é gerado por request no middleware e propagado via header `x-correlation-id`.
