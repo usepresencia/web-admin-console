@@ -14,10 +14,12 @@ import { ArrowLeft, Rocket } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useArticleEditor, type ArticleDraft } from '../_hooks/useArticleEditor';
+import type { ArticleImportData } from '../_utils/parseArticleImport';
 import { ARTICLE_CATEGORIES } from '../_utils/types';
 import { ArticlePreviewPanel } from './ArticlePreviewPanel';
 import { BlockEditor } from './BlockEditor';
 import { ImageUploadField } from './ImageUploadField';
+import { ImportArticleJsonDialog } from './ImportArticleJsonDialog';
 
 type ViewMode = 'edit' | 'preview';
 
@@ -29,6 +31,15 @@ export function ArticleEditor({
     const { draft, setTitle, setSlug, update, readingTimeMinutes, error, isPending, save } =
         useArticleEditor(initial);
     const [view, setView] = useState<ViewMode>('edit');
+
+    function handleImport(data: ArticleImportData) {
+        setTitle(data.title);
+        setSlug(data.slug);
+        update('category', data.category);
+        update('excerpt', data.excerpt);
+        update('coverImageAlt', data.coverImageAlt);
+        update('content', data.content);
+    }
 
     return (
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-[1fr_340px] lg:gap-6">
@@ -92,9 +103,12 @@ export function ArticleEditor({
             <div className="bg-muted sticky top-0 max-h-[calc(100vh-3rem)] space-y-4 self-start overflow-hidden rounded-xl p-3">
                 <div className="flex items-center justify-between">
                     <p className="text-sm font-bold">Configurações</p>
-                    <Button size="sm" disabled={isPending} onClick={() => save('published')}>
-                        <Rocket className="mr-1.5 size-4" /> Publicar
-                    </Button>
+                    <div className="flex items-center gap-2">
+                        <ImportArticleJsonDialog onImport={handleImport} />
+                        <Button size="sm" disabled={isPending} onClick={() => save('published')}>
+                            <Rocket className="mr-1.5 size-4" /> Publicar
+                        </Button>
+                    </div>
                 </div>
 
                 {error && <p className="text-destructive text-xs">{error}</p>}
