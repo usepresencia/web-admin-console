@@ -94,8 +94,10 @@ export function useArticleEditor(initial?: Partial<ArticleDraft> & { currentSlug
 
 function articleErrorMessage(code: string): string {
     if (code === 'SLUG_TAKEN') return 'Esse slug já está em uso por outro artigo.';
-    if (code === 'MISSING_AUTHOR_PROFILE')
-        return 'Complete seu perfil de autor antes de publicar (Task 15).';
+    if (code === 'SLUG_LOCKED') return 'O slug não pode ser alterado depois de publicado.';
+    if (code === 'NOT_AUTHOR') return 'Você só pode editar os próprios artigos.';
+    if (code === 'MISSING_AUTHOR_PROFILE') return 'Complete seu perfil de autor antes de publicar.';
+    if (code === 'MISSING_AUTHOR_NAME') return 'Sua conta não tem um nome cadastrado.';
     return 'Falha ao salvar o artigo.';
 }
 

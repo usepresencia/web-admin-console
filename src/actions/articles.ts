@@ -29,6 +29,26 @@ export async function saveArticle(
     const db = getAdminDb();
     const ref = db.collection(ARTICLES_COLLECTION).doc(input.slug);
 
+    const existingDoc = currentSlug
+        ? await db.collection(ARTICLES_COLLECTION).doc(currentSlug).get()
+        : null;
+
+    if (existingDoc?.exists) {
+        // COPYWRITE só edita os próprios artigos - getArticles já filtra a listagem por
+        // authorUid, mas o editor é acessado por slug direto e precisa da mesma checagem.
+        if (session.platformRole === 'COPYWRITE' && existingDoc.data()?.authorUid !== session.uid) {
+            throw new Error('NOT_AUTHOR');
+        }
+        // Renomear o slug de um artigo já publicado troca o ID do documento: o novo doc
+        // nao existe ainda, entao merge:true nao tem nada pra preservar. publishedAt seria
+        // perdido, e as subcollections comments/saves ficariam orfas presas no slug antigo
+        // apos o delete no fim desta funcao. Mais simples e seguro travar o slug depois de
+        // publicado do que tentar copiar as subcollections.
+        if (existingDoc.data()?.status === 'published' && input.slug !== currentSlug) {
+            throw new Error('SLUG_LOCKED');
+        }
+    }
+
     if (input.slug !== currentSlug) {
         const existing = await ref.get();
         if (existing.exists) throw new Error('SLUG_TAKEN');
@@ -44,9 +64,6 @@ export async function saveArticle(
 
     const payload = buildArticleDocument(input, { name: session.name, authorTitle });
 
-    const existingDoc = currentSlug
-        ? await db.collection(ARTICLES_COLLECTION).doc(currentSlug).get()
-        : null;
     const wasAlreadyPublished = existingDoc?.exists && existingDoc.data()?.status === 'published';
     // saveCount e o contador publico de "salvos" do news-presencia. buildArticleDocument
     // nao o inclui: se fosse setado incondicionalmente aqui, merge:true nao teria efeito

@@ -15,7 +15,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useArticleEditor, type ArticleDraft } from '../_hooks/useArticleEditor';
 import type { ArticleImportData } from '../_utils/parseArticleImport';
-import { ARTICLE_CATEGORIES } from '../_utils/types';
+import { ARTICLE_CATEGORIES, type ArticleStatus } from '../_utils/types';
 import { ArticlePreviewPanel } from './ArticlePreviewPanel';
 import { BlockEditor } from './BlockEditor';
 import { ImageUploadField } from './ImageUploadField';
@@ -26,11 +26,15 @@ type ViewMode = 'edit' | 'preview';
 export function ArticleEditor({
     initial,
 }: {
-    initial?: Partial<ArticleDraft> & { currentSlug?: string };
+    initial?: Partial<ArticleDraft> & { currentSlug?: string; status?: ArticleStatus };
 }) {
     const { draft, setTitle, setSlug, update, readingTimeMinutes, error, isPending, save } =
         useArticleEditor(initial);
     const [view, setView] = useState<ViewMode>('edit');
+    // Renomear o slug de um artigo ja publicado troca o ID do documento e perde
+    // publishedAt/comentarios/saves - saveArticle rejeita isso no servidor, mas travar o
+    // campo aqui evita o usuario tentar e so descobrir depois de clicar em salvar.
+    const isSlugLocked = Boolean(initial?.currentSlug) && initial?.status === 'published';
 
     function handleImport(data: ArticleImportData) {
         setTitle(data.title);
@@ -159,8 +163,14 @@ export function ArticleEditor({
                         id="article-slug"
                         value={draft.slug}
                         onChange={e => setSlug(e.target.value)}
+                        disabled={isSlugLocked}
                         className="font-mono text-xs"
                     />
+                    {isSlugLocked && (
+                        <p className="text-muted-foreground text-xs">
+                            O slug não pode ser alterado depois de publicado.
+                        </p>
+                    )}
                 </div>
 
                 <div className="bg-card space-y-2 rounded-lg p-3">
