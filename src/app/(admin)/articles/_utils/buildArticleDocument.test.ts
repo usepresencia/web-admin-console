@@ -21,6 +21,6 @@ describe('buildArticleDocument', () => {
         expect(doc.authorRole).toBe('Redatora Editorial');
         expect(doc.readingTimeMinutes).toBe(1);
         expect(doc.status).toBe('draft');
-        expect(doc.saveCount).toBe(0);
+        expect(doc).not.toHaveProperty('saveCount');
     });
 });

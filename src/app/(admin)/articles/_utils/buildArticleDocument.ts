@@ -29,6 +29,5 @@ export function buildArticleDocument(input: ArticleFormInput, author: AuthorInfo
         readingTimeMinutes: calculateReadingTimeMinutes(input.content),
         status: input.status,
         content: input.content,
-        saveCount: 0,
     };
 }

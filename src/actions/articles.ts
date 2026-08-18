@@ -48,10 +48,17 @@ export async function saveArticle(
         ? await db.collection(ARTICLES_COLLECTION).doc(currentSlug).get()
         : null;
     const wasAlreadyPublished = existingDoc?.exists && existingDoc.data()?.status === 'published';
+    // saveCount e o contador publico de "salvos" do news-presencia. buildArticleDocument
+    // nao o inclui: se fosse setado incondicionalmente aqui, merge:true nao teria efeito
+    // (o campo estaria presente no payload) e todo save do admin zeraria o contador real
+    // (ou o perderia de vez, no caso de rename de slug, ja que o doc novo ainda nao existe
+    // para o merge preservar nada). Preserva o valor existente, ou 0 para artigo novo.
+    const saveCount = (existingDoc?.data()?.saveCount as number | undefined) ?? 0;
 
     await ref.set(
         {
             ...payload,
+            saveCount,
             // authorUid identifica o autor de forma estavel (nome/email podem mudar) -
             // usado pelo filtro de COPYWRITE em getArticles. Campo interno do admin
             // console, fora de buildArticleDocument; news-presencia ignora campos
