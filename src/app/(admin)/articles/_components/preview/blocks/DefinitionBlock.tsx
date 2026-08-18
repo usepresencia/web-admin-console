@@ -8,7 +8,7 @@ export function DefinitionBlock({
     text: string;
 }) {
     return (
-        <div className="flex gap-4 rounded-lg bg-[#f6f2ee] p-6">
+        <div className="flex items-start gap-4 rounded-lg bg-[#f6f2ee] p-6">
             <span
                 aria-hidden
                 className="bg-primary text-primary-foreground flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
