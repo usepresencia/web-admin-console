@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.17](https://github.com/useagendaflow/web-admin-console/compare/v0.0.16...v0.0.17) (2026-08-19)
+
+### Bug Fixes
+
+- **articles:** permite editar nome no gate de perfil e fechar redireciona pro dashboard ([ef7bce7](https://github.com/useagendaflow/web-admin-console/commit/ef7bce763ebfd6ad69dffce614b85c605caa9f58))
+
 ### [0.0.16](https://github.com/useagendaflow/web-admin-console/compare/v0.0.15...v0.0.16) (2026-08-18)
 
 ### Features
