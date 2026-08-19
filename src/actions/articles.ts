@@ -1,6 +1,6 @@
 'use server';
 
-import { getAdminDb } from '@/api/infrastructure/firebase/firebaseAdmin';
+import { getAdminAuth, getAdminDb } from '@/api/infrastructure/firebase/firebaseAdmin';
 import {
     buildArticleDocument,
     type ArticleFormInput,
@@ -24,7 +24,6 @@ export async function saveArticle(
     currentSlug?: string,
 ): Promise<{ slug: string }> {
     const session = await assertSession(['INTERNAL_ADMIN', 'COPYWRITE']);
-    if (!session.name) throw new Error('MISSING_AUTHOR_NAME');
 
     const db = getAdminDb();
     const ref = db.collection(ARTICLES_COLLECTION).doc(input.slug);
@@ -59,10 +58,15 @@ export async function saveArticle(
         .where('firebaseUid', '==', session.uid)
         .limit(1)
         .get();
-    const authorTitle = (userDoc.docs[0]?.data()?.authorTitle as string | undefined) ?? '';
+    const userData = userDoc.docs[0]?.data();
+    // admin_users.name e a fonte de verdade (editavel via AuthorProfileGate); session.name
+    // vem do claim `name` do ID token, que so atualiza depois de um novo login.
+    const authorName = (userData?.name as string | undefined) || session.name;
+    const authorTitle = (userData?.authorTitle as string | undefined) ?? '';
+    if (!authorName) throw new Error('MISSING_AUTHOR_NAME');
     if (!authorTitle) throw new Error('MISSING_AUTHOR_PROFILE');
 
-    const payload = buildArticleDocument(input, { name: session.name, authorTitle });
+    const payload = buildArticleDocument(input, { name: authorName, authorTitle });
 
     const wasAlreadyPublished = existingDoc?.exists && existingDoc.data()?.status === 'published';
     // saveCount e o contador publico de "salvos" do news-presencia. buildArticleDocument
@@ -158,19 +162,25 @@ export async function getCurrentAuthorProfile(): Promise<{
     authorTitle: string;
 } | null> {
     const session = await assertSession(['INTERNAL_ADMIN', 'COPYWRITE']);
-    if (!session.name) return null;
     const db = getAdminDb();
     const snap = await db
         .collection('admin_users')
         .where('firebaseUid', '==', session.uid)
         .limit(1)
         .get();
-    const authorTitle = (snap.docs[0]?.data()?.authorTitle as string | undefined) ?? '';
+    const data = snap.docs[0]?.data();
+    // authorTitle e o unico campo que de fato bloqueia publicar - name e best-effort
+    // (admin_users.name, com fallback pro claim do token) e nao deve travar o gate sozinho.
+    const authorTitle = (data?.authorTitle as string | undefined) ?? '';
     if (!authorTitle) return null;
-    return { name: session.name, authorTitle };
+    const name = (data?.name as string | undefined) || session.name || '';
+    return { name, authorTitle };
 }
 
-export async function updateCurrentUserAuthorTitle(authorTitle: string): Promise<void> {
+export async function updateCurrentUserAuthorProfile(
+    name: string,
+    authorTitle: string,
+): Promise<void> {
     const session = await assertSession(['INTERNAL_ADMIN', 'COPYWRITE']);
     const db = getAdminDb();
     const snap = await db
@@ -180,5 +190,14 @@ export async function updateCurrentUserAuthorTitle(authorTitle: string): Promise
         .get();
     const doc = snap.docs[0];
     if (!doc) throw new Error('USER_NOT_FOUND');
-    await doc.ref.update({ authorTitle });
+    await doc.ref.update({ name, authorTitle });
+
+    // Mantem o displayName do Firebase Auth em sincronia, para o claim `name` do token
+    // voltar a vir preenchido no proximo login. admin_users.name acima ja e a fonte usada
+    // pelo modulo Artigos, entao uma falha aqui nao deve travar o fluxo.
+    try {
+        await getAdminAuth().updateUser(session.uid, { displayName: name });
+    } catch {
+        // Best-effort - segue sem bloquear o usuario.
+    }
 }
