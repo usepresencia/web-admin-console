@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.18](https://github.com/useagendaflow/web-admin-console/compare/v0.0.17...v0.0.18) (2026-08-19)
+
+### Bug Fixes
+
+- **docker:** passa variaveis NEXT_PUBLIC_CLOUDINARY como build-arg ([d1ba1f1](https://github.com/useagendaflow/web-admin-console/commit/d1ba1f1110343143783849408d59fe4c1ee182fc))
+
 ### [0.0.17](https://github.com/useagendaflow/web-admin-console/compare/v0.0.16...v0.0.17) (2026-08-19)
 
 ### Bug Fixes
