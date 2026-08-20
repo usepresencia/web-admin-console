@@ -46,8 +46,8 @@ export function ArticleEditor({
     }
 
     return (
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-[1fr_340px] lg:gap-6">
-            <div className="space-y-4">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-6">
+            <div className="min-w-0 space-y-4">
                 <Link
                     href="/articles"
                     className="text-muted-foreground inline-flex items-center gap-1.5 text-xs"
@@ -106,7 +106,7 @@ export function ArticleEditor({
                 </div>
             </div>
 
-            <div className="bg-muted sticky top-0 max-h-[calc(100vh-3rem)] space-y-4 self-start overflow-hidden rounded-xl p-3">
+            <div className="bg-muted sticky top-0 max-h-[calc(100vh-3rem)] space-y-4 self-start overflow-y-auto rounded-xl p-3">
                 <div className="space-y-2">
                     <p className="text-sm font-bold">Configurações</p>
                     <div className="flex items-center gap-2">
