@@ -1,6 +1,7 @@
 'use client';
 
 import { AdminSidebar } from '@/lib/_components/AdminSidebar';
+import { useAuth } from '@/lib/auth/AuthContext';
 import { useEffect, useState } from 'react';
 
 const DAYS_PT = [
@@ -56,6 +57,7 @@ interface AdminLayoutProps {
 }
 
 export function AdminLayout({ children }: AdminLayoutProps) {
+    const { email, name } = useAuth();
     const [now, setNow] = useState<Date | null>(null);
     const [phrase, setPhrase] = useState('');
 
@@ -64,7 +66,8 @@ export function AdminLayout({ children }: AdminLayoutProps) {
         setPhrase(PHRASES[Math.floor(Math.random() * PHRASES.length)]);
     }, []);
 
-    const greeting = now ? getGreeting(now.getHours()) : ' ';
+    const displayName = (name ?? email?.split('@')[0] ?? 'Admin').split(' ')[0];
+    const greeting = now ? getGreeting(now.getHours()) : ' ';
     const dayName = now ? `${DAYS_PT[now.getDay()]},` : '';
     const dayNumber = now ? now.getDate() : '';
     const monthYear = now ? `${MONTHS_PT[now.getMonth()]} De ${now.getFullYear()}.` : '';
@@ -78,7 +81,9 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                         <div className="flex items-start justify-between">
                             <div>
                                 <p className="text-muted-foreground text-sm">{greeting}</p>
-                                <h1 className="text-foreground text-2xl font-bold">Eng Pisa.</h1>
+                                <h1 className="text-foreground text-2xl font-bold">
+                                    {displayName}.
+                                </h1>
                                 <p className="text-muted-foreground mt-1 text-sm">{phrase}</p>
                             </div>
                             <div className="text-right">

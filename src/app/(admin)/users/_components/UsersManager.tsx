@@ -17,10 +17,12 @@ const roleBadgeStyle: Record<string, string> = {
     Admin: 'bg-primary/20 text-primary border-primary/30',
     Suporte: 'bg-info/20 text-info border-info/30',
     Billing: 'bg-warning/20 text-warning border-warning/30',
+    Redator: 'bg-success/20 text-success border-success/30',
 };
 
 type PendingAction =
-    { type: 'delete'; id: string; name: string } | { type: 'resend'; id: string; name: string };
+    | { type: 'delete'; id: string; name: string }
+    | { type: 'resend'; id: string; name: string };
 
 export function UsersManager({ initialUsers }: { initialUsers: UserViewModel[] }) {
     const [users, setUsers] = useState(initialUsers);

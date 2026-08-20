@@ -6,8 +6,9 @@ export interface UserViewModel {
     name: string;
     email: string;
     role: string;
+    authorTitle?: string;
     createdAt: string;
-    roleVariant: 'admin' | 'suporte' | 'billing';
+    roleVariant: 'admin' | 'suporte' | 'billing' | 'redator';
     activationEmailSent?: boolean;
 }
 

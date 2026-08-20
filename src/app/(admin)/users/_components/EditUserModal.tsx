@@ -36,6 +36,7 @@ export function EditUserModal({ user, onOpenChange, onUpdated }: EditUserModalPr
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [role, setRole] = useState<UserRole | ''>('');
+    const [authorTitle, setAuthorTitle] = useState('');
     const [confirmOpen, setConfirmOpen] = useState(false);
 
     useEffect(() => {
@@ -43,12 +44,14 @@ export function EditUserModal({ user, onOpenChange, onUpdated }: EditUserModalPr
             setName(user.name);
             setEmail(user.email);
             setRole(user.role as UserRole);
+            setAuthorTitle(user.authorTitle ?? '');
         }
     }, [user]);
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         if (!user || !name.trim() || !email.trim() || !role) return;
+        if (role === 'Redator' && !authorTitle.trim()) return;
         if (confirmOpen) return;
         setConfirmOpen(true);
     };
@@ -60,6 +63,7 @@ export function EditUserModal({ user, onOpenChange, onUpdated }: EditUserModalPr
                 name: name.trim(),
                 email: email.trim(),
                 role: role as UserRole,
+                ...(role === 'Redator' ? { authorTitle: authorTitle.trim() } : {}),
             });
             onUpdated(updated);
             onOpenChange(false);
@@ -144,9 +148,27 @@ export function EditUserModal({ user, onOpenChange, onUpdated }: EditUserModalPr
                                     <SelectItem value="Admin">Admin</SelectItem>
                                     <SelectItem value="Suporte">Suporte</SelectItem>
                                     <SelectItem value="Billing">Billing</SelectItem>
+                                    <SelectItem value="Redator">Redator</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
+                        {role === 'Redator' && (
+                            <div className="space-y-2">
+                                <Label htmlFor="eu-author-title">Título editorial</Label>
+                                <Input
+                                    id="eu-author-title"
+                                    placeholder="Ex: Crítica de Arquitetura"
+                                    value={authorTitle}
+                                    onChange={e => setAuthorTitle(e.target.value)}
+                                    maxLength={100}
+                                    required
+                                />
+                                <p className="text-muted-foreground text-xs">
+                                    Aparece como o cargo do autor abaixo do nome nos artigos
+                                    publicados.
+                                </p>
+                            </div>
+                        )}
                     </form>
 
                     <DialogFooter>
@@ -156,7 +178,13 @@ export function EditUserModal({ user, onOpenChange, onUpdated }: EditUserModalPr
                         <Button
                             type="submit"
                             form="edit-user-form"
-                            disabled={!name || !email || !role || confirmOpen}
+                            disabled={
+                                !name ||
+                                !email ||
+                                !role ||
+                                (role === 'Redator' && !authorTitle) ||
+                                confirmOpen
+                            }
                         >
                             Salvar
                         </Button>
