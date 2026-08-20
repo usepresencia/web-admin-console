@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.20](https://github.com/useagendaflow/web-admin-console/compare/v0.0.18...v0.0.20) (2026-08-20)
+
+### Bug Fixes
+
+- **admin:** saudação do header usa o nome do usuário logado e edição de usuário suporta cargo Redator ([02d6d50](https://github.com/useagendaflow/web-admin-console/commit/02d6d504e87105d7403156d60b8526633ef8e85f))
+- **articles:** painel de configurações do editor não corta mais em telas com pouca altura útil ([6938649](https://github.com/useagendaflow/web-admin-console/commit/6938649a1ff4050bcb49b9ad93e7b7eb44eab613))
+- **auth:** logout navega de verdade para o WEB_PRESENCIA_URL em vez de travar em /unauthorized ([4307553](https://github.com/useagendaflow/web-admin-console/commit/4307553e49d682ccda62e5d0befc6d03a7c45e9d))
+
 ### [0.0.19](https://github.com/useagendaflow/web-admin-console/compare/v0.0.18...v0.0.19) (2026-08-20)
 
 ### Bug Fixes
