@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.21](https://github.com/useagendaflow/web-admin-console/compare/v0.0.20...v0.0.21) (2026-08-20)
+
+### Bug Fixes
+
+- **articles:** elimina scroll duplicado no editor em telas pequenas ou com zoom ([ed2e165](https://github.com/useagendaflow/web-admin-console/commit/ed2e165e29439c801bf024f9dc36133f4cc34a76))
+
 ### [0.0.20](https://github.com/useagendaflow/web-admin-console/compare/v0.0.18...v0.0.20) (2026-08-20)
 
 ### Bug Fixes
