@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.19](https://github.com/useagendaflow/web-admin-console/compare/v0.0.18...v0.0.19) (2026-08-20)
+
+### Bug Fixes
+
+- **articles:** painel de configurações do editor não corta mais em telas com pouca altura útil ([6938649](https://github.com/useagendaflow/web-admin-console/commit/6938649a1ff4050bcb49b9ad93e7b7eb44eab613))
+
 ### [0.0.18](https://github.com/useagendaflow/web-admin-console/compare/v0.0.17...v0.0.18) (2026-08-19)
 
 ### Bug Fixes
