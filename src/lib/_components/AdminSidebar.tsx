@@ -226,7 +226,10 @@ function SidebarContent() {
                             display: animate ? (open ? 'flex' : 'none') : 'flex',
                             opacity: animate ? (open ? 1 : 0) : 1,
                         }}
-                        onClick={() => signOut()}
+                        onClick={async () => {
+                            const url = await signOut();
+                            window.location.href = url;
+                        }}
                         className="text-muted-foreground hover:text-foreground shrink-0"
                         aria-label="Sair"
                     >
