@@ -14,6 +14,7 @@ import { ArrowLeft, Rocket } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useArticleEditor, type ArticleDraft } from '../_hooks/useArticleEditor';
+import { useAvailableHeight } from '../_hooks/useAvailableHeight';
 import type { ArticleImportData } from '../_utils/parseArticleImport';
 import { ARTICLE_CATEGORIES, type ArticleStatus } from '../_utils/types';
 import { ArticlePreviewPanel } from './ArticlePreviewPanel';
@@ -31,6 +32,7 @@ export function ArticleEditor({
     const { draft, setTitle, setSlug, update, readingTimeMinutes, error, isPending, save } =
         useArticleEditor(initial);
     const [view, setView] = useState<ViewMode>('edit');
+    const { ref: gridRef, height: availableHeight } = useAvailableHeight();
     // Renomear o slug de um artigo ja publicado troca o ID do documento e perde
     // publishedAt/comentarios/saves - saveArticle rejeita isso no servidor, mas travar o
     // campo aqui evita o usuario tentar e so descobrir depois de clicar em salvar.
@@ -46,8 +48,14 @@ export function ArticleEditor({
     }
 
     return (
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-6">
-            <div className="min-w-0 space-y-4">
+        <div
+            ref={gridRef}
+            className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-6"
+        >
+            <div
+                className="min-w-0 space-y-4 lg:overflow-y-auto"
+                style={availableHeight ? { maxHeight: availableHeight } : undefined}
+            >
                 <Link
                     href="/articles"
                     className="text-muted-foreground inline-flex items-center gap-1.5 text-xs"
@@ -106,7 +114,10 @@ export function ArticleEditor({
                 </div>
             </div>
 
-            <div className="bg-muted sticky top-0 max-h-[calc(100vh-3rem)] space-y-4 self-start overflow-y-auto rounded-xl p-3">
+            <div
+                className="bg-muted sticky top-0 space-y-4 self-start overflow-y-auto rounded-xl p-3"
+                style={availableHeight ? { maxHeight: availableHeight } : undefined}
+            >
                 <div className="space-y-2">
                     <p className="text-sm font-bold">Configurações</p>
                     <div className="flex items-center gap-2">
