@@ -29,10 +29,9 @@ describe('ProvisionOuvidoriaFuncionarioUseCase', () => {
             createUser: vi.fn().mockResolvedValue({ uid: 'uid-1' }),
             setCustomUserClaims: vi.fn().mockResolvedValue(undefined),
         };
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const useCase = new ProvisionOuvidoriaFuncionarioUseCase(
             repo,
-            auth as any,
+            auth as any, // eslint-disable-line @typescript-eslint/no-explicit-any
             'prototype-tenant',
         );
 
@@ -72,10 +71,9 @@ describe('ProvisionOuvidoriaFuncionarioUseCase', () => {
             createUser: vi.fn().mockResolvedValue({ uid: 'uid-2' }),
             setCustomUserClaims: vi.fn().mockResolvedValue(undefined),
         };
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const useCase = new ProvisionOuvidoriaFuncionarioUseCase(
             repo,
-            auth as any,
+            auth as any, // eslint-disable-line @typescript-eslint/no-explicit-any
             'prototype-tenant',
         );
 
@@ -94,10 +92,9 @@ describe('ProvisionOuvidoriaFuncionarioUseCase', () => {
     it('lanca erro quando papel e funcionario sem setorId', async () => {
         const repo = makeRepo({} as OuvidoriaFuncionario);
         const auth = { createUser: vi.fn(), setCustomUserClaims: vi.fn() };
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const useCase = new ProvisionOuvidoriaFuncionarioUseCase(
             repo,
-            auth as any,
+            auth as any, // eslint-disable-line @typescript-eslint/no-explicit-any
             'prototype-tenant',
         );
 
@@ -120,10 +117,9 @@ describe('ProvisionOuvidoriaFuncionarioUseCase', () => {
             setCustomUserClaims: vi.fn().mockRejectedValue(new Error('claims failed')),
             deleteUser: vi.fn().mockResolvedValue(undefined),
         };
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const useCase = new ProvisionOuvidoriaFuncionarioUseCase(
             repo,
-            auth as any,
+            auth as any, // eslint-disable-line @typescript-eslint/no-explicit-any
             'prototype-tenant',
         );
 
