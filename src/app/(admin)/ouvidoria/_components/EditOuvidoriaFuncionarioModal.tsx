@@ -119,6 +119,10 @@ export function EditOuvidoriaFuncionarioModal({
                             />
                         </div>
                         <div className="space-y-2">
+                            <Label htmlFor="eof-email">E-mail</Label>
+                            <Input id="eof-email" value={funcionario?.email ?? ''} disabled />
+                        </div>
+                        <div className="space-y-2">
                             <Label>Papel</Label>
                             <Select
                                 value={papel}

@@ -30,6 +30,7 @@ export class UpdateOuvidoriaFuncionarioUseCase {
             id: funcionario.id,
             firebaseUid: funcionario.firebaseUid,
             nome: funcionario.nome,
+            email: funcionario.email,
             papel: funcionario.papel,
             setorId: funcionario.setorId,
             createdAt: funcionario.createdAt,

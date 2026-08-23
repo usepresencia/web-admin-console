@@ -7,6 +7,7 @@ const seed: OuvidoriaFuncionario[] = [
         tenantId: 'prototype-tenant',
         firebaseUid: 'mock-uid-of1',
         nome: 'Fernanda Prefeitura',
+        email: 'fernanda@prefeitura.gov.br',
         papel: 'gestor',
         setorId: null,
         createdAt: '2026-08-01',

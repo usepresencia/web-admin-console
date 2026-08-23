@@ -89,6 +89,12 @@ export function OuvidoriaFuncionariosManager({
     const columns: DataTableColumn<OuvidoriaFuncionarioDTO>[] = [
         { key: 'nome', header: 'Nome', sortable: true },
         {
+            key: 'email',
+            header: 'E-mail',
+            sortable: true,
+            render: value => <span className="text-muted-foreground">{String(value)}</span>,
+        },
+        {
             key: 'papel',
             header: 'Papel',
             sortable: true,

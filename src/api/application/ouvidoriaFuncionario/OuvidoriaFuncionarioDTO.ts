@@ -4,6 +4,7 @@ export interface OuvidoriaFuncionarioDTO {
     id: string;
     firebaseUid: string;
     nome: string;
+    email: string;
     papel: OuvidoriaFuncionarioPapel;
     setorId: string | null;
     createdAt: string;

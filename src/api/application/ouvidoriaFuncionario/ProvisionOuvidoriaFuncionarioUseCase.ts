@@ -39,6 +39,7 @@ export class ProvisionOuvidoriaFuncionarioUseCase {
             tenantId: this.tenantId,
             firebaseUid,
             nome: data.nome,
+            email: data.email,
             papel: data.papel,
             setorId,
         });
@@ -47,6 +48,7 @@ export class ProvisionOuvidoriaFuncionarioUseCase {
             id: funcionario.id,
             firebaseUid: funcionario.firebaseUid,
             nome: funcionario.nome,
+            email: funcionario.email,
             papel: funcionario.papel,
             setorId: funcionario.setorId,
             createdAt: funcionario.createdAt,

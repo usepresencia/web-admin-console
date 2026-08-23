@@ -10,6 +10,7 @@ describe('DeleteOuvidoriaFuncionarioUseCase', () => {
             tenantId: 'prototype-tenant',
             firebaseUid: 'uid-1',
             nome: 'Fernanda Prefeitura',
+            email: 'fernanda@prefeitura.gov.br',
             papel: 'gestor',
             setorId: null,
             createdAt: '2026-08-23',

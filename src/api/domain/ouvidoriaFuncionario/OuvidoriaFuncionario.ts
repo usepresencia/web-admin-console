@@ -5,6 +5,7 @@ export interface OuvidoriaFuncionario {
     tenantId: string;
     firebaseUid: string;
     nome: string;
+    email: string;
     papel: OuvidoriaFuncionarioPapel;
     setorId: string | null;
     createdAt: string;

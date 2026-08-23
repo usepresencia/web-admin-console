@@ -20,6 +20,7 @@ describe('ProvisionOuvidoriaFuncionarioUseCase', () => {
             tenantId: 'prototype-tenant',
             firebaseUid: 'uid-1',
             nome: 'Fernanda Prefeitura',
+            email: 'fernanda@prefeitura.gov.br',
             papel: 'gestor',
             setorId: null,
             createdAt: '2026-08-23',
@@ -51,6 +52,7 @@ describe('ProvisionOuvidoriaFuncionarioUseCase', () => {
             tenantId: 'prototype-tenant',
             firebaseUid: 'uid-1',
             nome: 'Fernanda Prefeitura',
+            email: 'fernanda@prefeitura.gov.br',
             papel: 'gestor',
             setorId: null,
         });
@@ -62,6 +64,7 @@ describe('ProvisionOuvidoriaFuncionarioUseCase', () => {
             tenantId: 'prototype-tenant',
             firebaseUid: 'uid-2',
             nome: 'Carlos Setor',
+            email: 'carlos@prefeitura.gov.br',
             papel: 'funcionario',
             setorId: 'setor-obras',
             createdAt: '2026-08-23',

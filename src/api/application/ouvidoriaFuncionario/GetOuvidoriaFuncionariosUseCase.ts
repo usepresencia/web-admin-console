@@ -10,6 +10,7 @@ export class GetOuvidoriaFuncionariosUseCase {
             id: f.id,
             firebaseUid: f.firebaseUid,
             nome: f.nome,
+            email: f.email,
             papel: f.papel,
             setorId: f.setorId,
             createdAt: f.createdAt,
