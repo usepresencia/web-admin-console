@@ -10,6 +10,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import type { LucideIcon } from 'lucide-react';
 import {
     FileText,
+    LandPlot,
     LayoutDashboard,
     LogOut,
     Newspaper,
@@ -55,6 +56,12 @@ const NAV_SECTIONS: NavSection[] = [
                 title: 'Usuários',
                 href: '/users',
                 icon: UserPlus,
+                roles: ['INTERNAL_ADMIN'],
+            },
+            {
+                title: 'Ouvidoria',
+                href: '/ouvidoria',
+                icon: LandPlot,
                 roles: ['INTERNAL_ADMIN'],
             },
         ],
