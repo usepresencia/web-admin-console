@@ -58,6 +58,11 @@ const NAV_SECTIONS: NavSection[] = [
                 icon: UserPlus,
                 roles: ['INTERNAL_ADMIN'],
             },
+        ],
+    },
+    {
+        title: 'Prefeitura',
+        items: [
             {
                 title: 'Ouvidoria',
                 href: '/ouvidoria',
