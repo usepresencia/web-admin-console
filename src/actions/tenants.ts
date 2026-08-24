@@ -62,18 +62,15 @@ export async function createClient(data: {
                 env.FIREBASE_WEB_API_KEY ?? null,
             ).execute(data);
             if (data.plan === 'ouvidoria' && db) {
-                await db
-                    .collection('funcionarios')
-                    .doc(result.firebaseUid)
-                    .set({
-                        tenantId: result.firebaseUid,
-                        firebaseUid: result.firebaseUid,
-                        nome: data.name,
-                        email: data.email,
-                        papel: 'gestor',
-                        setorId: null,
-                        createdAt: new Date().toISOString().slice(0, 10),
-                    });
+                await db.collection('funcionarios').doc(result.firebaseUid).set({
+                    tenantId: result.firebaseUid,
+                    firebaseUid: result.firebaseUid,
+                    nome: data.name,
+                    email: data.email,
+                    papel: 'gestor',
+                    setorId: null,
+                    createdAt: new Date().toISOString(),
+                });
             }
             return result;
         },
