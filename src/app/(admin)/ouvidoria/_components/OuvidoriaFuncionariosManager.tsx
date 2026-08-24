@@ -124,35 +124,40 @@ export function OuvidoriaFuncionariosManager({
             key: 'id',
             header: '',
             width: '80px',
-            render: (_, row) => (
-                <div className="flex items-center gap-1">
-                    <button
-                        onClick={() => setEditFuncionario(row)}
-                        title="Editar"
-                        className="text-muted-foreground hover:text-foreground hover:bg-muted rounded-md p-1.5 transition-colors"
-                    >
-                        <Pencil className="size-4" />
-                    </button>
-                    <button
-                        onClick={() =>
-                            setPendingAction({ type: 'resend', id: row.id, nome: row.nome })
-                        }
-                        title="Reenviar ativação"
-                        className="text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-md p-1.5 transition-colors"
-                    >
-                        <Mail className="size-4" />
-                    </button>
-                    <button
-                        onClick={() =>
-                            setPendingAction({ type: 'delete', id: row.id, nome: row.nome })
-                        }
-                        title="Excluir"
-                        className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-md p-1.5 transition-colors"
-                    >
-                        <Trash2 className="size-4" />
-                    </button>
-                </div>
-            ),
+            render: (_, row) => {
+                const isGestor = row.papel === 'gestor';
+                return (
+                    <div className="flex items-center gap-1">
+                        <button
+                            onClick={() => setEditFuncionario(row)}
+                            title="Editar"
+                            className="text-muted-foreground hover:text-foreground hover:bg-muted rounded-md p-1.5 transition-colors"
+                        >
+                            <Pencil className="size-4" />
+                        </button>
+                        <button
+                            onClick={() =>
+                                setPendingAction({ type: 'resend', id: row.id, nome: row.nome })
+                            }
+                            title="Reenviar ativação"
+                            className="text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-md p-1.5 transition-colors"
+                        >
+                            <Mail className="size-4" />
+                        </button>
+                        <button
+                            onClick={() =>
+                                !isGestor &&
+                                setPendingAction({ type: 'delete', id: row.id, nome: row.nome })
+                            }
+                            disabled={isGestor}
+                            title={isGestor ? 'O gestor não pode ser excluído por aqui' : 'Excluir'}
+                            className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-md p-1.5 transition-colors disabled:pointer-events-none disabled:opacity-40"
+                        >
+                            <Trash2 className="size-4" />
+                        </button>
+                    </div>
+                );
+            },
         },
     ];
 
