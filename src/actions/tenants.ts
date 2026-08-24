@@ -55,7 +55,28 @@ export async function createClient(data: {
         'tenants',
         'Falha ao provisionar cliente',
         { action: 'createClient' },
-        () => new ProvisionClientUseCase(auth, db, env.FIREBASE_WEB_API_KEY ?? null).execute(data),
+        async () => {
+            const result = await new ProvisionClientUseCase(
+                auth,
+                db,
+                env.FIREBASE_WEB_API_KEY ?? null,
+            ).execute(data);
+            if (data.plan === 'ouvidoria' && db) {
+                await db
+                    .collection('funcionarios')
+                    .doc(result.firebaseUid)
+                    .set({
+                        tenantId: result.firebaseUid,
+                        firebaseUid: result.firebaseUid,
+                        nome: data.name,
+                        email: data.email,
+                        papel: 'gestor',
+                        setorId: null,
+                        createdAt: new Date().toISOString().slice(0, 10),
+                    });
+            }
+            return result;
+        },
     );
 }
 
