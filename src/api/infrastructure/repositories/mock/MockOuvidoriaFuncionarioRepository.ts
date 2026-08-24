@@ -18,8 +18,11 @@ let store: OuvidoriaFuncionario[] = [...seed];
 let nextId = store.length + 1;
 
 export class MockOuvidoriaFuncionarioRepository implements OuvidoriaFuncionarioRepository {
-    async findAll(tenantId: string): Promise<OuvidoriaFuncionario[]> {
-        return store.filter(f => f.tenantId === tenantId);
+    // Ignores tenantId on purpose: this is a single-developer in-memory dev mock with no
+    // multi-tenant concern, and the seed data's tenantId would otherwise need to be kept in
+    // lockstep with whatever OUVIDORIA_TENANT_ID happens to be configured locally.
+    async findAll(): Promise<OuvidoriaFuncionario[]> {
+        return [...store];
     }
 
     async findById(id: string): Promise<OuvidoriaFuncionario | null> {
