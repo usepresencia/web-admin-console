@@ -29,7 +29,7 @@ export async function getOuvidoriaFuncionarios() {
 
 export async function createOuvidoriaFuncionario(data: CreateOuvidoriaFuncionarioDTO) {
     await assertSession('INTERNAL_ADMIN');
-    const { auth } = firebaseDeps();
+    const { auth, db } = firebaseDeps();
     return withActionError(
         'ouvidoriaFuncionarios',
         'Falha ao provisionar funcionário da ouvidoria',
@@ -38,6 +38,7 @@ export async function createOuvidoriaFuncionario(data: CreateOuvidoriaFuncionari
             const funcionario = await new ProvisionOuvidoriaFuncionarioUseCase(
                 RepositoryFactory.ouvidoriaFuncionarios(),
                 auth,
+                db,
                 requireOuvidoriaTenantId(),
             ).execute(data);
             const activationEmailSent = await tryResendActivation(

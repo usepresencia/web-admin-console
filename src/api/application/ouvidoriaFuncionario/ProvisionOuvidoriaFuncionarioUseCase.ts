@@ -1,14 +1,22 @@
+import type { OuvidoriaFuncionarioPapel } from '@/api/domain/ouvidoriaFuncionario/OuvidoriaFuncionario';
 import type { OuvidoriaFuncionarioRepository } from '@/api/domain/ouvidoriaFuncionario/OuvidoriaFuncionarioRepository';
 import type { Auth } from 'firebase-admin/auth';
+import type { Firestore } from 'firebase-admin/firestore';
 import type {
     CreateOuvidoriaFuncionarioDTO,
     OuvidoriaFuncionarioDTO,
 } from './OuvidoriaFuncionarioDTO';
 
+const PAPEL_TO_MEMBERSHIP_ROLE: Record<OuvidoriaFuncionarioPapel, 'ADMIN' | 'RECEPTION'> = {
+    gestor: 'ADMIN',
+    funcionario: 'RECEPTION',
+};
+
 export class ProvisionOuvidoriaFuncionarioUseCase {
     constructor(
         private readonly repo: OuvidoriaFuncionarioRepository,
         private readonly auth: Auth | null,
+        private readonly db: Firestore | null,
         private readonly tenantId: string,
     ) {}
 
@@ -20,7 +28,7 @@ export class ProvisionOuvidoriaFuncionarioUseCase {
 
         let firebaseUid = `dev-${crypto.randomUUID()}`;
 
-        if (this.auth) {
+        if (this.auth && this.db) {
             const userRecord = await this.auth.createUser({
                 email: data.email,
                 displayName: data.nome,
@@ -28,7 +36,11 @@ export class ProvisionOuvidoriaFuncionarioUseCase {
             firebaseUid = userRecord.uid;
 
             try {
-                await this.auth.setCustomUserClaims(firebaseUid, { ouvidoriaAccess: true });
+                await this.db.collection('users').doc(firebaseUid).set({
+                    activationStatus: 'completed',
+                    workspaceId: this.tenantId,
+                    membershipRole: PAPEL_TO_MEMBERSHIP_ROLE[data.papel],
+                });
             } catch (err) {
                 await this.auth.deleteUser(firebaseUid).catch(() => undefined);
                 throw err;
