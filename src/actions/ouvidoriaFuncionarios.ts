@@ -67,7 +67,7 @@ export async function updateOuvidoriaFuncionario(id: string, data: UpdateOuvidor
 
 export async function deleteOuvidoriaFuncionario(id: string) {
     await assertSession('INTERNAL_ADMIN');
-    const { auth } = firebaseDeps();
+    const { auth, db } = firebaseDeps();
     return withActionError(
         'ouvidoriaFuncionarios',
         'Falha ao excluir funcionário da ouvidoria',
@@ -76,6 +76,7 @@ export async function deleteOuvidoriaFuncionario(id: string) {
             new DeleteOuvidoriaFuncionarioUseCase(
                 RepositoryFactory.ouvidoriaFuncionarios(),
                 auth,
+                db,
             ).execute(id),
     );
 }

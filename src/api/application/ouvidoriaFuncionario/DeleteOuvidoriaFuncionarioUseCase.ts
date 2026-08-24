@@ -1,10 +1,12 @@
 import type { OuvidoriaFuncionarioRepository } from '@/api/domain/ouvidoriaFuncionario/OuvidoriaFuncionarioRepository';
 import type { Auth } from 'firebase-admin/auth';
+import type { Firestore } from 'firebase-admin/firestore';
 
 export class DeleteOuvidoriaFuncionarioUseCase {
     constructor(
         private readonly repo: OuvidoriaFuncionarioRepository,
         private readonly auth: Auth | null,
+        private readonly db: Firestore | null,
     ) {}
 
     async execute(id: string): Promise<void> {
@@ -15,6 +17,14 @@ export class DeleteOuvidoriaFuncionarioUseCase {
 
         if (this.auth) {
             await this.auth.deleteUser(funcionario.firebaseUid).catch(() => undefined);
+        }
+
+        if (this.db) {
+            await this.db
+                .collection('users')
+                .doc(funcionario.firebaseUid)
+                .delete()
+                .catch(() => undefined);
         }
     }
 }
