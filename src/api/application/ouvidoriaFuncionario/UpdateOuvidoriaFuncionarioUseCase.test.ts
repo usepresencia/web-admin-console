@@ -71,7 +71,7 @@ describe('UpdateOuvidoriaFuncionarioUseCase', () => {
             firebaseUid: 'uid-1',
             nome: 'Fernanda Prefeitura',
             email: 'fernanda@prefeitura.gov.br',
-            papel: 'gestor',
+            papel: 'funcionario',
             setorId: null,
             createdAt: '2026-08-23',
         };
@@ -81,6 +81,26 @@ describe('UpdateOuvidoriaFuncionarioUseCase', () => {
         await expect(useCase.execute('1', { papel: 'funcionario' })).rejects.toThrow(
             'SETOR_OBRIGATORIO_PARA_FUNCIONARIO',
         );
+        expect(repo.update).not.toHaveBeenCalled();
+    });
+
+    it('lanca erro ao tentar mudar o papel do gestor para funcionario', async () => {
+        const existing: OuvidoriaFuncionario = {
+            id: '1',
+            tenantId: 'prototype-tenant',
+            firebaseUid: 'uid-1',
+            nome: 'Fernanda Prefeitura',
+            email: 'fernanda@prefeitura.gov.br',
+            papel: 'gestor',
+            setorId: null,
+            createdAt: '2026-08-23',
+        };
+        const repo = makeRepo(existing, existing);
+        const useCase = new UpdateOuvidoriaFuncionarioUseCase(repo);
+
+        await expect(
+            useCase.execute('1', { papel: 'funcionario', setorId: 'setor-obras' }),
+        ).rejects.toThrow('GESTOR_PAPEL_IMUTAVEL');
         expect(repo.update).not.toHaveBeenCalled();
     });
 
