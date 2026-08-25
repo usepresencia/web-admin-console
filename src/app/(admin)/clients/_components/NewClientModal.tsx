@@ -19,8 +19,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/lib/_components/ui/select';
-import { showToast } from '@/lib/_utils/toast';
-import { CheckCircle2, Copy, UserPlus } from 'lucide-react';
+import { CheckCircle2, UserPlus } from 'lucide-react';
 import { useState, useTransition } from 'react';
 import { PLANS, formatPhone, toE164 } from '../_utils/clientFormUtils';
 
@@ -37,7 +36,6 @@ export function NewClientModal({ open, onOpenChange, onCreated }: NewClientModal
     const [plan, setPlan] = useState('');
     const [error, setError] = useState<string | null>(null);
     const [createdEmail, setCreatedEmail] = useState<string | null>(null);
-    const [createdFirebaseUid, setCreatedFirebaseUid] = useState<string | null>(null);
     const [isPending, startTransition] = useTransition();
 
     const reset = () => {
@@ -47,7 +45,6 @@ export function NewClientModal({ open, onOpenChange, onCreated }: NewClientModal
         setPlan('');
         setError(null);
         setCreatedEmail(null);
-        setCreatedFirebaseUid(null);
     };
 
     const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -60,7 +57,7 @@ export function NewClientModal({ open, onOpenChange, onCreated }: NewClientModal
         setError(null);
         startTransition(async () => {
             try {
-                const result = await createClient({
+                await createClient({
                     name: name.trim(),
                     email: email.trim(),
                     phone: toE164(phoneDisplay),
@@ -68,7 +65,6 @@ export function NewClientModal({ open, onOpenChange, onCreated }: NewClientModal
                 });
                 onCreated();
                 setCreatedEmail(email.trim());
-                setCreatedFirebaseUid(result.firebaseUid);
             } catch {
                 setError('Erro ao cadastrar cliente. Verifique os dados e tente novamente.');
             }
@@ -79,26 +75,6 @@ export function NewClientModal({ open, onOpenChange, onCreated }: NewClientModal
         if (isPending) return;
         reset();
         onOpenChange(false);
-    };
-
-    const handleCopyUid = () => {
-        if (!createdFirebaseUid) return;
-        navigator.clipboard
-            .writeText(createdFirebaseUid)
-            .then(() => {
-                showToast({
-                    title: 'UID copiado',
-                    message: 'O Firebase UID foi copiado para a área de transferência.',
-                    variant: 'success',
-                });
-            })
-            .catch(() => {
-                showToast({
-                    title: 'Erro ao copiar',
-                    message: 'Não foi possível copiar o UID. Copie manualmente.',
-                    variant: 'error',
-                });
-            });
     };
 
     return (
@@ -116,27 +92,6 @@ export function NewClientModal({ open, onOpenChange, onCreated }: NewClientModal
                                 O cliente já pode acessar o app após configurar a senha.
                             </DialogDescription>
                         </DialogHeader>
-                        {createdFirebaseUid && (
-                            <div className="space-y-2">
-                                <Label>Firebase UID</Label>
-                                <div className="flex items-center gap-2">
-                                    <Input
-                                        readOnly
-                                        value={createdFirebaseUid}
-                                        className="font-mono text-sm"
-                                    />
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        size="icon"
-                                        onClick={handleCopyUid}
-                                        title="Copiar UID"
-                                    >
-                                        <Copy className="size-4" />
-                                    </Button>
-                                </div>
-                            </div>
-                        )}
                         <DialogFooter>
                             <Button onClick={handleClose}>Fechar</Button>
                         </DialogFooter>

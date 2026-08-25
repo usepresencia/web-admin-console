@@ -14,11 +14,6 @@ const schema = z
         WEB_PRESENCIA_URL: z.string().url(),
         API_PRESENCIA_URL: z.string().url().optional(),
 
-        // Ouvidoria municipal tenant id (the gestor's Firebase UID, created via
-        // Clientes > Novo Cliente > plano Ouvidoria). Used by this repo's own
-        // Ouvidoria screen to know which tenant to add members to.
-        OUVIDORIA_TENANT_ID: z.string().min(1).optional(),
-
         // Cloudinary (image upload)
         CLOUDINARY_API_KEY: z.string().min(1),
         CLOUDINARY_API_SECRET: z.string().min(1),
