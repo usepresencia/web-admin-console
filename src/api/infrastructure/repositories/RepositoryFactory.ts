@@ -1,5 +1,6 @@
 import type { CouponRepository } from '@/api/domain/coupon/CouponRepository';
 import type { LogRepository } from '@/api/domain/log/LogRepository';
+import type { OuvidoriaFuncionarioRepository } from '@/api/domain/ouvidoriaFuncionario/OuvidoriaFuncionarioRepository';
 import type { TenantMemberRepository } from '@/api/domain/tenant/TenantMemberRepository';
 import type { TenantRepository } from '@/api/domain/tenant/TenantRepository';
 import type { UserRepository } from '@/api/domain/user/UserRepository';
@@ -7,9 +8,11 @@ import { CouponRepositoryImpl } from './CouponRepositoryImpl';
 import { LogRepositoryImpl } from './LogRepositoryImpl';
 import { MockCouponRepository } from './mock/MockCouponRepository';
 import { MockLogRepository } from './mock/MockLogRepository';
+import { MockOuvidoriaFuncionarioRepository } from './mock/MockOuvidoriaFuncionarioRepository';
 import { MockTenantMemberRepository } from './mock/MockTenantMemberRepository';
 import { MockTenantRepository } from './mock/MockTenantRepository';
 import { MockUserRepository } from './mock/MockUserRepository';
+import { OuvidoriaFuncionarioRepositoryImpl } from './OuvidoriaFuncionarioRepositoryImpl';
 import { TenantMemberRepositoryImpl } from './TenantMemberRepositoryImpl';
 import { TenantRepositoryImpl } from './TenantRepositoryImpl';
 import { UserRepositoryImpl } from './UserRepositoryImpl';
@@ -26,6 +29,10 @@ export const RepositoryFactory = {
     coupons: (): CouponRepository =>
         isDevBypass() ? new MockCouponRepository() : new CouponRepositoryImpl(),
     logs: (): LogRepository => (isDevBypass() ? new MockLogRepository() : new LogRepositoryImpl()),
+    ouvidoriaFuncionarios: (): OuvidoriaFuncionarioRepository =>
+        isDevBypass()
+            ? new MockOuvidoriaFuncionarioRepository()
+            : new OuvidoriaFuncionarioRepositoryImpl(),
 };
 
 export function requestRepositories(bearerToken: string | null) {

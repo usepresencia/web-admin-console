@@ -2,6 +2,7 @@ export const PLANS: { id: string; label: string }[] = [
     { id: 'essential', label: 'Essencial' },
     { id: 'studio', label: 'Studio' },
     { id: 'enterprise', label: 'Enterprise' },
+    { id: 'ouvidoria', label: 'Ouvidoria' },
 ];
 
 export function formatPhone(digits: string): string {

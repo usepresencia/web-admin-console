@@ -14,6 +14,9 @@ const schema = z
         WEB_PRESENCIA_URL: z.string().url(),
         API_PRESENCIA_URL: z.string().url().optional(),
 
+        // Ouvidoria municipal (must match ouvidoria-municipal's own TENANT_ID)
+        OUVIDORIA_TENANT_ID: z.string().min(1).optional(),
+
         // Cloudinary (image upload)
         CLOUDINARY_API_KEY: z.string().min(1),
         CLOUDINARY_API_SECRET: z.string().min(1),
