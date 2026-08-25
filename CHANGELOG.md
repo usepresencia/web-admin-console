@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.23](https://github.com/useagendaflow/web-admin-console/compare/v0.0.22...v0.0.23) (2026-08-25)
+
+### Bug Fixes
+
+- activate ouvidoria workspace and roll back on provisioning failure ([7f44170](https://github.com/useagendaflow/web-admin-console/commit/7f441707065b75d8bb27b05bed3d669f32c58243))
+- make ouvidoria funcionario papel fully immutable after creation ([43d3942](https://github.com/useagendaflow/web-admin-console/commit/43d3942cfe98bcc3e4b6862f440abd06406f7256))
+- validate OUVIDORIA_TENANT_ID exists before provisioning funcionario ([f240011](https://github.com/useagendaflow/web-admin-console/commit/f240011b2885b2bcd78a04d9c9c0c7ec2aa0b288))
+
 ### [0.0.22](https://github.com/useagendaflow/web-admin-console/compare/v0.0.21...v0.0.22) (2026-08-25)
 
 ### Features
