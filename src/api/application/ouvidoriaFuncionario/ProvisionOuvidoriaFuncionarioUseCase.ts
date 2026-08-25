@@ -29,6 +29,11 @@ export class ProvisionOuvidoriaFuncionarioUseCase {
         let firebaseUid = `dev-${crypto.randomUUID()}`;
 
         if (this.auth && this.db) {
+            const workspaceDoc = await this.db.collection('workspaces').doc(this.tenantId).get();
+            if (!workspaceDoc.exists) {
+                throw new Error('OUVIDORIA_TENANT_ID_INVALIDO');
+            }
+
             const userRecord = await this.auth.createUser({
                 email: data.email,
                 displayName: data.nome,

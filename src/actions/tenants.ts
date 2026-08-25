@@ -62,15 +62,25 @@ export async function createClient(data: {
                 env.FIREBASE_WEB_API_KEY ?? null,
             ).execute(data);
             if (data.plan === 'ouvidoria' && db) {
-                await db.collection('funcionarios').doc(result.firebaseUid).set({
-                    tenantId: result.firebaseUid,
-                    firebaseUid: result.firebaseUid,
-                    nome: data.name,
-                    email: data.email,
-                    papel: 'gestor',
-                    setorId: null,
-                    createdAt: new Date().toISOString(),
-                });
+                try {
+                    await db.collection('funcionarios').doc(result.firebaseUid).set({
+                        tenantId: result.firebaseUid,
+                        firebaseUid: result.firebaseUid,
+                        nome: data.name,
+                        email: data.email,
+                        papel: 'gestor',
+                        setorId: null,
+                        createdAt: new Date().toISOString(),
+                    });
+                    await db.collection('workspaces').doc(result.firebaseUid).update({
+                        status: 'active',
+                    });
+                } catch (err) {
+                    if (auth) {
+                        await auth.deleteUser(result.firebaseUid).catch(() => undefined);
+                    }
+                    throw err;
+                }
             }
             return result;
         },
