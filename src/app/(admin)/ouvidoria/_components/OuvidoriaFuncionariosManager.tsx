@@ -32,8 +32,12 @@ type PendingAction =
 
 export function OuvidoriaFuncionariosManager({
     initialFuncionarios,
+    canCreate = true,
+    emptyMessage = 'Nenhum funcionário da ouvidoria cadastrado',
 }: {
     initialFuncionarios: OuvidoriaFuncionarioDTO[];
+    canCreate?: boolean;
+    emptyMessage?: string;
 }) {
     const [funcionarios, setFuncionarios] = useState(initialFuncionarios);
     const [modalOpen, setModalOpen] = useState(false);
@@ -168,11 +172,13 @@ export function OuvidoriaFuncionariosManager({
                 columns={columns}
                 searchable
                 searchPlaceholder="Buscar funcionários..."
-                emptyMessage="Nenhum funcionário da ouvidoria cadastrado"
+                emptyMessage={emptyMessage}
                 headerAction={
-                    <Button size="sm" onClick={() => setModalOpen(true)}>
-                        <UserPlus className="mr-1.5 size-4" /> Novo Funcionário
-                    </Button>
+                    canCreate && (
+                        <Button size="sm" onClick={() => setModalOpen(true)}>
+                            <UserPlus className="mr-1.5 size-4" /> Novo Funcionário
+                        </Button>
+                    )
                 }
             />
 
