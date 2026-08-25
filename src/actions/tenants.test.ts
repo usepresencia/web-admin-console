@@ -20,16 +20,18 @@ vi.mock('@/api/application/client/ProvisionClientUseCase', () => ({
 function makeDb() {
     const funcionariosSet = vi.fn().mockResolvedValue(undefined);
     const workspacesUpdate = vi.fn().mockResolvedValue(undefined);
+    const funcionariosDoc = vi.fn().mockReturnValue({ set: funcionariosSet });
+    const workspacesDoc = vi.fn().mockReturnValue({ update: workspacesUpdate });
     const collection = vi.fn((name: string) => {
         if (name === 'funcionarios') {
-            return { doc: vi.fn().mockReturnValue({ set: funcionariosSet }) };
+            return { doc: funcionariosDoc };
         }
         if (name === 'workspaces') {
-            return { doc: vi.fn().mockReturnValue({ update: workspacesUpdate }) };
+            return { doc: workspacesDoc };
         }
         throw new Error(`unexpected collection: ${name}`);
     });
-    return { collection, funcionariosSet, workspacesUpdate };
+    return { collection, funcionariosSet, workspacesUpdate, funcionariosDoc, workspacesDoc };
 }
 
 describe('createClient', () => {
@@ -52,6 +54,7 @@ describe('createClient', () => {
 
         expect(result).toEqual({ firebaseUid: 'uid-ouvidoria-1' });
         expect(db.collection).toHaveBeenCalledWith('funcionarios');
+        expect(db.funcionariosDoc).toHaveBeenCalledWith('uid-ouvidoria-1');
         expect(db.funcionariosSet).toHaveBeenCalledWith(
             expect.objectContaining({
                 tenantId: 'uid-ouvidoria-1',
@@ -63,6 +66,7 @@ describe('createClient', () => {
             }),
         );
         expect(db.collection).toHaveBeenCalledWith('workspaces');
+        expect(db.workspacesDoc).toHaveBeenCalledWith('uid-ouvidoria-1');
         expect(db.workspacesUpdate).toHaveBeenCalledWith({ status: 'active' });
 
         const funcionariosCallOrder = db.funcionariosSet.mock.invocationCallOrder[0];
