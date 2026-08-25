@@ -2,6 +2,36 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.22](https://github.com/useagendaflow/web-admin-console/compare/v0.0.21...v0.0.22) (2026-08-25)
+
+### Features
+
+- bootstrap the Prefeitura tenant through the Clientes screen ([c28d3b4](https://github.com/useagendaflow/web-admin-console/commit/c28d3b444543d0c8bad27ec62398f585bf3621fc))
+- **ouvidoria:** add DeleteOuvidoriaFuncionarioUseCase ([0990729](https://github.com/useagendaflow/web-admin-console/commit/0990729df7a99b96a6540f6f6383a8d83a5ed99c))
+- **ouvidoria:** add GetOuvidoriaFuncionariosUseCase ([0d66118](https://github.com/useagendaflow/web-admin-console/commit/0d661186760848f776022bd3cb829d686b6057a0))
+- **ouvidoria:** add OUVIDORIA_TENANT_ID and provisioning server actions ([95e1446](https://github.com/useagendaflow/web-admin-console/commit/95e144644ade4e08c3b59ffa0ce24847f109d289))
+- **ouvidoria:** add OuvidoriaFuncionario domain type and repository interface ([7f20ef4](https://github.com/useagendaflow/web-admin-console/commit/7f20ef43f2e0bbfb44a364a613485daa49890e6b))
+- **ouvidoria:** add OuvidoriaFuncionario repository implementations ([3a8a11f](https://github.com/useagendaflow/web-admin-console/commit/3a8a11f41f6673718e6dc26939ed6db1f29d35b6))
+- **ouvidoria:** add ProvisionOuvidoriaFuncionarioUseCase ([53d2b03](https://github.com/useagendaflow/web-admin-console/commit/53d2b03dfae73ca1149bb185d0f7dd755e588344))
+- **ouvidoria:** add sidebar nav link ([c088458](https://github.com/useagendaflow/web-admin-console/commit/c088458cf068dc081e97ffeb361bbb684a28dfe1))
+- **ouvidoria:** add the ouvidoria admin page ([6d700c1](https://github.com/useagendaflow/web-admin-console/commit/6d700c1bf911b220e9876e55a5def993b0c3c986))
+- **ouvidoria:** add UpdateOuvidoriaFuncionarioUseCase ([a98b536](https://github.com/useagendaflow/web-admin-console/commit/a98b536f4b3f4ebaf273ca98e4f647259950816f))
+- **ouvidoria:** move sidebar link into its own Prefeitura section ([96d8247](https://github.com/useagendaflow/web-admin-console/commit/96d82473848ac61b67c4a467775f66a411be9879))
+- **ouvidoria:** persist and display funcionario email ([a5b7294](https://github.com/useagendaflow/web-admin-console/commit/a5b7294c40ecec59c525884a4742432b7938d2c3))
+
+### Bug Fixes
+
+- comment out empty OUVIDORIA_TENANT_ID in .env.example ([314c24c](https://github.com/useagendaflow/web-admin-console/commit/314c24c6b48009b592747aaf1ca451d8bf874fa5))
+- correct eslint-disable comment placement in provisioning test ([04ed452](https://github.com/useagendaflow/web-admin-console/commit/04ed4522760ef3df59cf93dfef6abc2d741ffd26))
+- delete orphaned users doc when removing an ouvidoria funcionario ([dc38ca0](https://github.com/useagendaflow/web-admin-console/commit/dc38ca08d7d3fc1570edc8945ff7c312c8b2e2d7))
+- enforce gestor papel immutability in update use case ([ede41dd](https://github.com/useagendaflow/web-admin-console/commit/ede41dd3d02159f3ae5c03322e98266c10251621))
+- make ouvidoria funcionario mock repository tenant agnostic ([b135130](https://github.com/useagendaflow/web-admin-console/commit/b1351302a5f4a9a6162eaf4e7e8a061afc4b8ac0))
+- prevent changing gestor papel in ouvidoria funcionario edit modal ([275a687](https://github.com/useagendaflow/web-admin-console/commit/275a6879ba8149649773647a459d1d0d38b9b25f))
+- prevent deleting the gestor from the ouvidoria funcionarios list ([4148b91](https://github.com/useagendaflow/web-admin-console/commit/4148b918c377d5feed71332f3b4198180e3652a0))
+- provision ouvidoria funcionarios via real membership instead of a claim ([bb8dada](https://github.com/useagendaflow/web-admin-console/commit/bb8dada2f8c4e81ddad1d7440ec13d045653ca8d))
+- surface gestor firebase uid in new client success dialog ([de59cbb](https://github.com/useagendaflow/web-admin-console/commit/de59cbb29e0490c8c6226cc9f445345b08dfa698))
+- use full iso timestamp for gestor createdAt in createClient ([51f97c0](https://github.com/useagendaflow/web-admin-console/commit/51f97c05e09801f5bfcf6b02d967bf959236492f))
+
 ### [0.0.21](https://github.com/useagendaflow/web-admin-console/compare/v0.0.20...v0.0.21) (2026-08-20)
 
 ### Bug Fixes
