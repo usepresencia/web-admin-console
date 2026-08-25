@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.26](https://github.com/useagendaflow/web-admin-console/compare/v0.0.25...v0.0.26) (2026-08-25)
+
+### Features
+
+- resolve ouvidoria tenant automatically instead of manual env var ([f1147dd](https://github.com/useagendaflow/web-admin-console/commit/f1147dd8561b78f6b980152da3c04f1ce4ff35dc))
+
 ### [0.0.25](https://github.com/useagendaflow/web-admin-console/compare/v0.0.24...v0.0.25) (2026-08-25)
 
 ### Bug Fixes
