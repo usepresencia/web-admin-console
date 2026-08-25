@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.25](https://github.com/useagendaflow/web-admin-console/compare/v0.0.24...v0.0.25) (2026-08-25)
+
+### Bug Fixes
+
+- reuse DataTable empty state instead of ad-hoc card ([d5a890d](https://github.com/useagendaflow/web-admin-console/commit/d5a890d46f9bb023b2b7d6a3ca397b55c795d76e))
+
 ### [0.0.24](https://github.com/useagendaflow/web-admin-console/compare/v0.0.23...v0.0.24) (2026-08-25)
 
 ### Bug Fixes
