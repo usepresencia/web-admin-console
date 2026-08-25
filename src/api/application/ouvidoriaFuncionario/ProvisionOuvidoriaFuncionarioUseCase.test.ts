@@ -15,9 +15,10 @@ function makeRepo(created: OuvidoriaFuncionario): OuvidoriaFuncionarioRepository
 
 function makeDb() {
     const set = vi.fn().mockResolvedValue(undefined);
-    const doc = vi.fn().mockReturnValue({ set });
+    const get = vi.fn().mockResolvedValue({ exists: true });
+    const doc = vi.fn().mockReturnValue({ set, get });
     const collection = vi.fn().mockReturnValue({ doc });
-    return { collection, doc, set };
+    return { collection, doc, set, get };
 }
 
 describe('ProvisionOuvidoriaFuncionarioUseCase', () => {
@@ -140,7 +141,8 @@ describe('ProvisionOuvidoriaFuncionarioUseCase', () => {
             deleteUser: vi.fn().mockResolvedValue(undefined),
         };
         const set = vi.fn().mockRejectedValue(new Error('firestore write failed'));
-        const doc = vi.fn().mockReturnValue({ set });
+        const get = vi.fn().mockResolvedValue({ exists: true });
+        const doc = vi.fn().mockReturnValue({ set, get });
         const collection = vi.fn().mockReturnValue({ doc });
         const db = { collection };
         const useCase = new ProvisionOuvidoriaFuncionarioUseCase(
@@ -159,6 +161,35 @@ describe('ProvisionOuvidoriaFuncionarioUseCase', () => {
             }),
         ).rejects.toThrow('firestore write failed');
         expect(auth.deleteUser).toHaveBeenCalledWith('uid-3');
+        expect(repo.create).not.toHaveBeenCalled();
+    });
+
+    it('lanca erro quando o tenant informado em OUVIDORIA_TENANT_ID nao existe', async () => {
+        const repo = makeRepo({} as OuvidoriaFuncionario);
+        const auth = {
+            createUser: vi.fn(),
+            deleteUser: vi.fn(),
+        };
+        const get = vi.fn().mockResolvedValue({ exists: false });
+        const doc = vi.fn().mockReturnValue({ get });
+        const collection = vi.fn().mockReturnValue({ doc });
+        const db = { collection };
+        const useCase = new ProvisionOuvidoriaFuncionarioUseCase(
+            repo,
+            auth as any, // eslint-disable-line @typescript-eslint/no-explicit-any
+            db as any, // eslint-disable-line @typescript-eslint/no-explicit-any
+            'tenant-inexistente',
+        );
+
+        await expect(
+            useCase.execute({
+                nome: 'Fernanda Prefeitura',
+                email: 'fernanda@prefeitura.gov.br',
+                papel: 'gestor',
+                setorId: null,
+            }),
+        ).rejects.toThrow('OUVIDORIA_TENANT_ID_INVALIDO');
+        expect(auth.createUser).not.toHaveBeenCalled();
         expect(repo.create).not.toHaveBeenCalled();
     });
 });
