@@ -22,5 +22,9 @@ export async function GET() {
     }
     const cookieStore = await cookies();
     cookieStore.delete(COOKIE_NAME);
-    return NextResponse.redirect(env.WEB_PRESENCIA_URL);
+    // Redireciona pro /api/logout do próprio web-presencia (não pra raiz dele):
+    // isso limpa a sessão compartilhada de verdade e garante que o usuário
+    // termina na tela de /login, em vez de cair autenticado no dashboard do
+    // web-presencia se ele também tiver uma sessão ativa lá.
+    return NextResponse.redirect(`${env.WEB_PRESENCIA_URL.replace(/\/$/, '')}/api/logout`);
 }
