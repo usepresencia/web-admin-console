@@ -40,7 +40,7 @@ describe('UpdateOuvidoriaFuncionarioUseCase', () => {
         expect(result.nome).toBe('Carlos Setor Silva');
     });
 
-    it('zera setorId quando papel muda para gestor', async () => {
+    it('lanca erro ao tentar mudar o papel de funcionario para gestor', async () => {
         const existing: OuvidoriaFuncionario = {
             id: '1',
             tenantId: 'prototype-tenant',
@@ -51,17 +51,11 @@ describe('UpdateOuvidoriaFuncionarioUseCase', () => {
             setorId: 'setor-obras',
             createdAt: '2026-08-23',
         };
-        const updated: OuvidoriaFuncionario = { ...existing, papel: 'gestor', setorId: null };
-        const repo = makeRepo(existing, updated);
+        const repo = makeRepo(existing, existing);
         const useCase = new UpdateOuvidoriaFuncionarioUseCase(repo);
 
-        await useCase.execute('1', { papel: 'gestor' });
-
-        expect(repo.update).toHaveBeenCalledWith('1', {
-            nome: undefined,
-            papel: 'gestor',
-            setorId: null,
-        });
+        await expect(useCase.execute('1', { papel: 'gestor' })).rejects.toThrow('PAPEL_IMUTAVEL');
+        expect(repo.update).not.toHaveBeenCalled();
     });
 
     it('lanca erro ao mudar para funcionario sem informar setorId e sem setorId existente', async () => {
@@ -100,7 +94,7 @@ describe('UpdateOuvidoriaFuncionarioUseCase', () => {
 
         await expect(
             useCase.execute('1', { papel: 'funcionario', setorId: 'setor-obras' }),
-        ).rejects.toThrow('GESTOR_PAPEL_IMUTAVEL');
+        ).rejects.toThrow('PAPEL_IMUTAVEL');
         expect(repo.update).not.toHaveBeenCalled();
     });
 

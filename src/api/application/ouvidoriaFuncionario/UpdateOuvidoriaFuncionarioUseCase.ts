@@ -15,8 +15,8 @@ export class UpdateOuvidoriaFuncionarioUseCase {
         if (!existing) throw new Error('OUVIDORIA_FUNCIONARIO_NOT_FOUND');
 
         const papel = data.papel ?? existing.papel;
-        if (existing.papel === 'gestor' && papel !== 'gestor') {
-            throw new Error('GESTOR_PAPEL_IMUTAVEL');
+        if (papel !== existing.papel) {
+            throw new Error('PAPEL_IMUTAVEL');
         }
 
         const setorId = papel === 'funcionario' ? (data.setorId ?? existing.setorId) : null;

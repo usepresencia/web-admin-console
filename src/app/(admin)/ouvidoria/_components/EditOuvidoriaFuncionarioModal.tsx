@@ -50,7 +50,7 @@ export function EditOuvidoriaFuncionarioModal({
         }
     }, [funcionario]);
 
-    const isGestorFuncionario = funcionario?.papel === 'gestor';
+    const papelIsLocked = !!funcionario;
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -129,7 +129,7 @@ export function EditOuvidoriaFuncionarioModal({
                             <Select
                                 value={papel}
                                 onValueChange={v => setPapel(v as OuvidoriaFuncionarioPapel)}
-                                disabled={isGestorFuncionario}
+                                disabled={papelIsLocked}
                             >
                                 <SelectTrigger>
                                     <SelectValue />
@@ -139,9 +139,9 @@ export function EditOuvidoriaFuncionarioModal({
                                     <SelectItem value="funcionario">Funcionário</SelectItem>
                                 </SelectContent>
                             </Select>
-                            {isGestorFuncionario && (
+                            {papelIsLocked && (
                                 <p className="text-muted-foreground text-xs">
-                                    O papel do gestor não pode ser alterado por aqui.
+                                    O papel não pode ser alterado após o cadastro.
                                 </p>
                             )}
                         </div>
