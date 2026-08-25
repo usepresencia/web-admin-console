@@ -1,6 +1,5 @@
 'use client';
 
-import { signOut } from '@/actions/auth';
 import { clientEnv } from '@/config/env.client';
 import { SidebarBody, useSidebar } from '@/lib/_components/ui/sidebar';
 import { cn } from '@/lib/_utils/utils';
@@ -238,9 +237,8 @@ function SidebarContent() {
                             display: animate ? (open ? 'flex' : 'none') : 'flex',
                             opacity: animate ? (open ? 1 : 0) : 1,
                         }}
-                        onClick={async () => {
-                            const url = await signOut();
-                            window.location.href = url;
+                        onClick={() => {
+                            window.location.href = '/api/logout';
                         }}
                         className="text-muted-foreground hover:text-foreground shrink-0"
                         aria-label="Sair"
