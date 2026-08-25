@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.24](https://github.com/useagendaflow/web-admin-console/compare/v0.0.23...v0.0.24) (2026-08-25)
+
+### Bug Fixes
+
+- render empty state instead of crashing when OUVIDORIA_TENANT_ID is unset ([06cd85c](https://github.com/useagendaflow/web-admin-console/commit/06cd85cc21fe70a698deef1f0f912083bd69827a))
+
 ### [0.0.23](https://github.com/useagendaflow/web-admin-console/compare/v0.0.22...v0.0.23) (2026-08-25)
 
 ### Bug Fixes
