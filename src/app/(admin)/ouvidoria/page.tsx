@@ -1,7 +1,6 @@
 export const dynamic = 'force-dynamic';
 
 import { getOuvidoriaFuncionarios } from '@/actions/ouvidoriaFuncionarios';
-import { env } from '@/config/env.server';
 import { AdminLayout } from '@/lib/_components/AdminLayout';
 import { getSession } from '@/lib/auth/session';
 import { redirect } from 'next/navigation';
@@ -16,16 +15,15 @@ export default async function OuvidoriaPage() {
     )
         redirect('/unauthorized');
 
-    const hasTenant = Boolean(env.OUVIDORIA_TENANT_ID);
-    const funcionarios = hasTenant ? await getOuvidoriaFuncionarios() : [];
+    const { tenantId, funcionarios } = await getOuvidoriaFuncionarios();
 
     return (
         <AdminLayout>
             <OuvidoriaFuncionariosManager
                 initialFuncionarios={funcionarios}
-                canCreate={hasTenant}
+                canCreate={Boolean(tenantId)}
                 emptyMessage={
-                    hasTenant
+                    tenantId
                         ? 'Nenhum funcionário da ouvidoria cadastrado'
                         : 'Nenhuma prefeitura cadastrada'
                 }

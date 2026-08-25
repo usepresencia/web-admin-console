@@ -19,8 +19,8 @@ let nextId = store.length + 1;
 
 export class MockOuvidoriaFuncionarioRepository implements OuvidoriaFuncionarioRepository {
     // Ignores tenantId on purpose: this is a single-developer in-memory dev mock with no
-    // multi-tenant concern, and the seed data's tenantId would otherwise need to be kept in
-    // lockstep with whatever OUVIDORIA_TENANT_ID happens to be configured locally.
+    // multi-tenant concern. Its seed tenantId ('prototype-tenant') matches the fixed id
+    // resolveOuvidoriaTenantId() returns in dev-bypass mode (see actions/ouvidoriaFuncionarios.ts).
     async findAll(): Promise<OuvidoriaFuncionario[]> {
         return [...store];
     }

@@ -4,6 +4,7 @@ import { DeleteOuvidoriaFuncionarioUseCase } from '@/api/application/ouvidoriaFu
 import { GetOuvidoriaFuncionariosUseCase } from '@/api/application/ouvidoriaFuncionario/GetOuvidoriaFuncionariosUseCase';
 import type {
     CreateOuvidoriaFuncionarioDTO,
+    OuvidoriaFuncionarioDTO,
     UpdateOuvidoriaFuncionarioDTO,
 } from '@/api/application/ouvidoriaFuncionario/OuvidoriaFuncionarioDTO';
 import { ProvisionOuvidoriaFuncionarioUseCase } from '@/api/application/ouvidoriaFuncionario/ProvisionOuvidoriaFuncionarioUseCase';
@@ -11,20 +12,37 @@ import { UpdateOuvidoriaFuncionarioUseCase } from '@/api/application/ouvidoriaFu
 import { RepositoryFactory } from '@/api/infrastructure/repositories/RepositoryFactory';
 import { env } from '@/config/env.server';
 import { assertSession } from '@/lib/auth/session';
+import type { Firestore } from 'firebase-admin/firestore';
 import { firebaseDeps } from './_lib/firebaseDeps';
 import { tryResendActivation } from './_lib/resendActivation';
 import { withActionError } from './_lib/withActionError';
 
-function requireOuvidoriaTenantId(): string {
-    if (!env.OUVIDORIA_TENANT_ID) throw new Error('INTERNAL_SERVER_ERROR');
-    return env.OUVIDORIA_TENANT_ID;
+// Único cliente com plano Ouvidoria hoje: identificado dinamicamente pelo
+// workspace com planId 'ouvidoria', sem precisar de env var manual. Em
+// dev-bypass (db null), usa o mesmo tenantId do seed de
+// MockOuvidoriaFuncionarioRepository para manter o dev local funcional.
+async function resolveOuvidoriaTenantId(db: Firestore | null): Promise<string | null> {
+    if (!db) return 'prototype-tenant';
+    const snap = await db
+        .collection('workspaces')
+        .where('planId', '==', 'ouvidoria')
+        .limit(1)
+        .get();
+    return snap.empty ? null : snap.docs[0].id;
 }
 
-export async function getOuvidoriaFuncionarios() {
+export async function getOuvidoriaFuncionarios(): Promise<{
+    tenantId: string | null;
+    funcionarios: OuvidoriaFuncionarioDTO[];
+}> {
     await assertSession('INTERNAL_ADMIN');
-    return new GetOuvidoriaFuncionariosUseCase(RepositoryFactory.ouvidoriaFuncionarios()).execute(
-        requireOuvidoriaTenantId(),
-    );
+    const { db } = firebaseDeps();
+    const tenantId = await resolveOuvidoriaTenantId(db);
+    if (!tenantId) return { tenantId: null, funcionarios: [] };
+    const funcionarios = await new GetOuvidoriaFuncionariosUseCase(
+        RepositoryFactory.ouvidoriaFuncionarios(),
+    ).execute(tenantId);
+    return { tenantId, funcionarios };
 }
 
 export async function createOuvidoriaFuncionario(data: CreateOuvidoriaFuncionarioDTO) {
@@ -35,11 +53,13 @@ export async function createOuvidoriaFuncionario(data: CreateOuvidoriaFuncionari
         'Falha ao provisionar funcionário da ouvidoria',
         { action: 'createOuvidoriaFuncionario' },
         async () => {
+            const tenantId = await resolveOuvidoriaTenantId(db);
+            if (!tenantId) throw new Error('OUVIDORIA_TENANT_NAO_PROVISIONADO');
             const funcionario = await new ProvisionOuvidoriaFuncionarioUseCase(
                 RepositoryFactory.ouvidoriaFuncionarios(),
                 auth,
                 db,
-                requireOuvidoriaTenantId(),
+                tenantId,
             ).execute(data);
             const activationEmailSent = await tryResendActivation(
                 'ouvidoriaFuncionarios',

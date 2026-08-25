@@ -164,7 +164,7 @@ describe('ProvisionOuvidoriaFuncionarioUseCase', () => {
         expect(repo.create).not.toHaveBeenCalled();
     });
 
-    it('lanca erro quando o tenant informado em OUVIDORIA_TENANT_ID nao existe', async () => {
+    it('lanca erro quando o tenantId resolvido nao aponta para um workspace existente', async () => {
         const repo = makeRepo({} as OuvidoriaFuncionario);
         const auth = {
             createUser: vi.fn(),
