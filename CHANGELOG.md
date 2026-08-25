@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.27](https://github.com/useagendaflow/web-admin-console/compare/v0.0.26...v0.0.27) (2026-08-25)
+
+### Bug Fixes
+
+- replace signOut Server Action with a plain logout route ([fa3efcc](https://github.com/useagendaflow/web-admin-console/commit/fa3efccce1327f2e86e05fb9e2e5fd62e688cf13))
+- route logout through web-presencia's /api/logout, not its root ([d73b522](https://github.com/useagendaflow/web-admin-console/commit/d73b522454fe8e65949d3df8df679e146ef9dbdd))
+
 ### [0.0.26](https://github.com/useagendaflow/web-admin-console/compare/v0.0.25...v0.0.26) (2026-08-25)
 
 ### Features
