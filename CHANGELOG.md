@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.28](https://github.com/useagendaflow/web-admin-console/compare/v0.0.27...v0.0.28) (2026-08-26)
+
+### Bug Fixes
+
+- move SSO handoff token from URL query to fragment ([1d2571c](https://github.com/useagendaflow/web-admin-console/commit/1d2571c77ced9cd9471829008969939e2ef2dd50))
+
 ### [0.0.27](https://github.com/useagendaflow/web-admin-console/compare/v0.0.26...v0.0.27) (2026-08-25)
 
 ### Bug Fixes
