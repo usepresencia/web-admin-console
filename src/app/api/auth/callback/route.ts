@@ -4,34 +4,31 @@ import { FirebaseAuthAdapter } from '@/api/infrastructure/firebase/AuthAdapter';
 import { COOKIE_NAME } from '@/lib/auth/session';
 import { NextRequest, NextResponse } from 'next/server';
 
-// SITE_URL must be set in production to the public domain (e.g. https://admin.presencia.com.br).
-// Without it, redirects fall back to req.nextUrl.origin which resolves to the internal VPS address
-// when nginx doesn't forward x-forwarded-host.
-function siteUrl(req: NextRequest): string {
-    return process.env.SITE_URL?.replace(/\/$/, '') ?? req.nextUrl.origin;
-}
-
-// Called by web-presencia via redirect: /api/auth/callback?token=<firebase-id-token>
-export async function GET(req: NextRequest) {
-    const token = req.nextUrl.searchParams.get('token');
-    const base = siteUrl(req);
+// POST em vez de GET com ?token= na query string: web-presencia manda o token
+// no fragmento da URL (#token=...), que o navegador nunca envia ao servidor.
+// A página /sso-callback lê o fragmento no cliente e chama esta rota via
+// fetch. Isso evita que o ID token do Firebase apareça em logs de acesso ou
+// no histórico do navegador ao atravessar domínios.
+export async function POST(req: NextRequest) {
+    const body = await req.json().catch(() => null);
+    const token = typeof body?.token === 'string' ? body.token : null;
 
     if (!token) {
-        return NextResponse.redirect(`${base}/unauthorized`);
+        return NextResponse.json({ error: 'MISSING_TOKEN' }, { status: 400 });
     }
 
     const session = await new FirebaseAuthAdapter().verifyToken(token);
     if (!session) {
-        return NextResponse.redirect(`${base}/unauthorized`);
+        return NextResponse.json({ error: 'INVALID_TOKEN' }, { status: 403 });
     }
 
-    const res = NextResponse.redirect(`${base}/`);
+    const res = NextResponse.json({ ok: true });
     res.cookies.set(COOKIE_NAME, token, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'lax',
         path: '/',
-        maxAge: 60 * 60, // 1h — alinha com o TTL do Firebase ID token
+        maxAge: 60 * 60, // 1h, alinha com o TTL do Firebase ID token
     });
 
     return res;
