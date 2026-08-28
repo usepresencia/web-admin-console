@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 const COOKIE_NAME = 'admin_session';
-const PUBLIC_PATHS = ['/api/auth', '/unauthorized'];
+// /api/logout precisa ser público: é justamente o destino do botão "Voltar" na tela
+// /unauthorized, alcançada muitas vezes sem nenhum admin_session válido (ex: o
+// /api/auth/callback falhou na verificação e nunca chegou a setar o cookie). Sem essa
+// exceção, o middleware barra o próprio /api/logout e devolve pra /unauthorized de novo.
+const PUBLIC_PATHS = ['/api/auth', '/api/logout', '/unauthorized'];
 
 function isPublic(pathname: string): boolean {
     return PUBLIC_PATHS.some(p => pathname.startsWith(p));
