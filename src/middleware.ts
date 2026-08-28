@@ -5,7 +5,13 @@ const COOKIE_NAME = 'admin_session';
 // /unauthorized, alcançada muitas vezes sem nenhum admin_session válido (ex: o
 // /api/auth/callback falhou na verificação e nunca chegou a setar o cookie). Sem essa
 // exceção, o middleware barra o próprio /api/logout e devolve pra /unauthorized de novo.
-const PUBLIC_PATHS = ['/api/auth', '/api/logout', '/unauthorized'];
+//
+// /sso-callback também precisa ser público: é a página que RECEBE o handoff do
+// web-presencia/ouvidoria-municipal e cria o admin_session a partir do token no
+// fragmento da URL. Ela é sempre acessada SEM admin_session (esse é o ponto dela).
+// Sem essa exceção, o middleware bloqueia a navegação antes do JS da página rodar,
+// e ninguém nunca consegue completar o SSO — cai direto em /unauthorized.
+const PUBLIC_PATHS = ['/api/auth', '/api/logout', '/unauthorized', '/sso-callback'];
 
 function isPublic(pathname: string): boolean {
     return PUBLIC_PATHS.some(p => pathname.startsWith(p));
