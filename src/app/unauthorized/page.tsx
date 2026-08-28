@@ -1,5 +1,3 @@
-import { env } from '@/config/env.server';
-
 export default function UnauthorizedPage() {
     return (
         <div className="bg-muted flex min-h-screen flex-col items-center justify-center gap-4 px-4 text-center">
@@ -8,7 +6,10 @@ export default function UnauthorizedPage() {
                 Você não tem permissão para acessar este painel.
             </p>
             <p className="text-muted-foreground text-sm">Acesse o painel pelo menu do Presencia.</p>
-            <a href={env.WEB_PRESENCIA_URL} className="text-primary text-sm underline">
+            {/* /api/logout (não a URL do Presencia direto): limpa o admin_session daqui
+            e encadeia pro /api/logout do web-presencia, senão o usuário volta com uma
+            sessão inválida ainda presa e pode cair de novo nessa mesma tela. */}
+            <a href="/api/logout" className="text-primary text-sm underline">
                 Voltar para o Presencia
             </a>
         </div>
