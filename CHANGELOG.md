@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.31](https://github.com/useagendaflow/web-admin-console/compare/v0.0.30...v0.0.31) (2026-08-28)
+
+### Bug Fixes
+
+- allow unauthenticated access to /sso-callback in middleware ([f6ff305](https://github.com/useagendaflow/web-admin-console/commit/f6ff3057b97f7ac949a91688b7c2971aea1a49bf))
+
 ### [0.0.30](https://github.com/useagendaflow/web-admin-console/compare/v0.0.29...v0.0.30) (2026-08-28)
 
 ### Bug Fixes
