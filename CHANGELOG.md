@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.29](https://github.com/useagendaflow/web-admin-console/compare/v0.0.28...v0.0.29) (2026-08-28)
+
+### Bug Fixes
+
+- clear session cookies when navigating back from unauthorized page ([34c80ec](https://github.com/useagendaflow/web-admin-console/commit/34c80ecc4081682b1b1617f5650e27ebaca1a2ee))
+
 ### [0.0.28](https://github.com/useagendaflow/web-admin-console/compare/v0.0.27...v0.0.28) (2026-08-26)
 
 ### Bug Fixes
