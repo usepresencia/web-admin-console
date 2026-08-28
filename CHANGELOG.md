@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.30](https://github.com/useagendaflow/web-admin-console/compare/v0.0.29...v0.0.30) (2026-08-28)
+
+### Bug Fixes
+
+- allow unauthenticated access to /api/logout in middleware ([8c92072](https://github.com/useagendaflow/web-admin-console/commit/8c92072a762e218413337b4711024dcea9ac8fcc))
+
 ### [0.0.29](https://github.com/useagendaflow/web-admin-console/compare/v0.0.28...v0.0.29) (2026-08-28)
 
 ### Bug Fixes
