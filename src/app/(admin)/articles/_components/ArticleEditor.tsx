@@ -3,6 +3,7 @@
 import { Button } from '@/lib/_components/ui/button';
 import { Input } from '@/lib/_components/ui/input';
 import { Label } from '@/lib/_components/ui/label';
+import { LoadingOverlay } from '@/lib/_components/ui/loading-overlay';
 import {
     Select,
     SelectContent,
@@ -29,8 +30,17 @@ export function ArticleEditor({
 }: {
     initial?: Partial<ArticleDraft> & { currentSlug?: string; status?: ArticleStatus };
 }) {
-    const { draft, setTitle, setSlug, update, readingTimeMinutes, error, isPending, save } =
-        useArticleEditor(initial);
+    const {
+        draft,
+        setTitle,
+        setSlug,
+        update,
+        readingTimeMinutes,
+        error,
+        isPending,
+        savingStatus,
+        save,
+    } = useArticleEditor(initial);
     const [view, setView] = useState<ViewMode>('edit');
     const { ref: gridRef, height: availableHeight } = useAvailableHeight();
     // Renomear o slug de um artigo ja publicado troca o ID do documento e perde
@@ -211,6 +221,11 @@ export function ArticleEditor({
                     Salvar rascunho
                 </Button>
             </div>
+
+            <LoadingOverlay
+                isLoading={isPending}
+                message={savingStatus === 'published' ? 'Publicando artigo…' : 'Salvando rascunho…'}
+            />
         </div>
     );
 }

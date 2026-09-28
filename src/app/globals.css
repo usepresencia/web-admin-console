@@ -99,6 +99,22 @@
         opacity: 0.6;
     }
 }
+/* LoadingOverlay: gira alternando entre circulo (0%/100%) e quadrado arredondado (50%).
+   Mesma curva do admin-photo (lp-fotografia). */
+@keyframes squircle-morph {
+    0% {
+        border-radius: 50%;
+        transform: rotate(0deg);
+    }
+    50% {
+        border-radius: 19%;
+        transform: rotate(180deg);
+    }
+    100% {
+        border-radius: 50%;
+        transform: rotate(360deg);
+    }
+}
 
 @layer base {
     :root {
@@ -160,6 +176,9 @@
 }
 
 @layer utilities {
+    .squircle-spin {
+        animation: squircle-morph 1.6s linear infinite;
+    }
     .glass-card {
         @apply bg-card border-border/60 rounded-xl border;
         box-shadow: var(--shadow-card);
