@@ -1,8 +1,12 @@
-import type { FormContentInput, QuestionType } from '@/api/domain/form/formContent';
+import type {
+    ChoiceOptionInput,
+    FormContentInput,
+    QuestionType,
+} from '@/api/domain/form/formContent';
 import { generateOptionId, generateQuestionId } from '@/api/domain/form/formRules';
 
 export type QuestionDraft = FormContentInput['questions'][number];
-export type OptionDraft = { id: string; label: string; description?: string };
+export type OptionDraft = ChoiceOptionInput;
 
 export const QUESTION_TYPE_LABELS: Record<QuestionType, string> = {
     input: 'Texto',

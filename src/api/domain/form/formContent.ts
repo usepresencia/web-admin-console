@@ -166,3 +166,4 @@ export type FormContent = z.output<typeof formContentSchema>;
 export type Question = FormContent['questions'][number];
 export type QuestionType = Question['type'];
 export type ChoiceOption = z.output<typeof optionSchema>;
+export type ChoiceOptionInput = z.input<typeof optionSchema>;

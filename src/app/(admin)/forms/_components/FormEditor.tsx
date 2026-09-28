@@ -1,0 +1,140 @@
+'use client';
+
+import type { FormRecord } from '@/api/domain/form/Form';
+import type { FormContentInput } from '@/api/domain/form/formContent';
+import { Input } from '@/lib/_components/ui/input';
+import { ArrowLeft } from 'lucide-react';
+import Link from 'next/link';
+import { useState, type ReactNode } from 'react';
+import { useFormEditor } from '../_hooks/useFormEditor';
+import { FormPreviewPanel } from './FormPreviewPanel';
+import { FormSidePanel } from './FormSidePanel';
+import { QuestionList } from './QuestionList';
+
+type ViewMode = 'edit' | 'preview';
+
+const textareaClass = 'border-input bg-background w-full rounded-md border p-2 text-sm';
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+    return (
+        <section className="bg-card space-y-4 rounded-2xl p-6">
+            <h2 className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
+                {title}
+            </h2>
+            {children}
+        </section>
+    );
+}
+
+export function FormEditor({
+    record,
+    publicBaseUrl,
+}: {
+    record?: FormRecord;
+    publicBaseUrl: string;
+}) {
+    const editor = useFormEditor(record);
+    const { content, setContent } = editor;
+    const [view, setView] = useState<ViewMode>('edit');
+
+    const setIntro = (patch: Partial<FormContentInput['intro']>) =>
+        setContent(c => ({ ...c, intro: { ...c.intro, ...patch } }));
+    const setEnding = (patch: Partial<FormContentInput['ending']>) =>
+        setContent(c => ({ ...c, ending: { ...c.ending, ...patch } }));
+
+    const tabClass = (mode: ViewMode) =>
+        `-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
+            view === mode
+                ? 'border-accent text-accent'
+                : 'text-muted-foreground hover:text-foreground border-transparent'
+        }`;
+
+    return (
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-6">
+            <div className="min-w-0 space-y-4">
+                <Link
+                    href="/forms"
+                    className="text-muted-foreground inline-flex items-center gap-1.5 text-xs"
+                >
+                    <ArrowLeft className="size-3.5" /> Formulários
+                </Link>
+                <div className="border-border flex gap-1 border-b">
+                    <button
+                        type="button"
+                        onClick={() => setView('edit')}
+                        className={tabClass('edit')}
+                    >
+                        Editar
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setView('preview')}
+                        className={tabClass('preview')}
+                    >
+                        Prévia
+                    </button>
+                </div>
+
+                {view === 'edit' ? (
+                    <div className="space-y-4">
+                        <Section title="Abertura">
+                            <Input
+                                value={content.intro.title}
+                                onChange={e => setIntro({ title: e.target.value })}
+                                placeholder="Título do formulário"
+                                className="h-auto border-none px-0 text-2xl font-bold shadow-none focus-visible:ring-0"
+                            />
+                            <textarea
+                                className={textareaClass}
+                                rows={2}
+                                value={content.intro.tagline}
+                                onChange={e => setIntro({ tagline: e.target.value })}
+                                placeholder="Frase da coluna esquerda"
+                            />
+                        </Section>
+                        <Section title="Perguntas">
+                            <QuestionList
+                                questions={content.questions}
+                                onChange={questions => setContent(c => ({ ...c, questions }))}
+                            />
+                        </Section>
+                        <Section title="Tela final">
+                            <Input
+                                value={content.ending.title}
+                                onChange={e => setEnding({ title: e.target.value })}
+                                placeholder="Título da tela final"
+                            />
+                            <textarea
+                                className={textareaClass}
+                                rows={2}
+                                value={content.ending.description ?? ''}
+                                onChange={e => setEnding({ description: e.target.value })}
+                                placeholder="Descrição (opcional)"
+                            />
+                            <Input
+                                value={content.ending.redirectUrl ?? ''}
+                                onChange={e => setEnding({ redirectUrl: e.target.value })}
+                                placeholder="Link de redirecionamento (opcional, https://)"
+                            />
+                        </Section>
+                    </div>
+                ) : (
+                    <FormPreviewPanel content={content} />
+                )}
+            </div>
+
+            <FormSidePanel
+                record={record}
+                publicBaseUrl={publicBaseUrl}
+                closesAtDate={editor.closesAtDate}
+                onClosesAtDateChange={editor.setClosesAtDate}
+                issues={editor.issues}
+                saved={editor.saved}
+                isPending={editor.isPending}
+                onSave={editor.save}
+                onClose={editor.close}
+                onImport={setContent}
+            />
+        </div>
+    );
+}
