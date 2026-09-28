@@ -64,6 +64,12 @@ export function VideoBlockField({
                 className="text-muted-foreground w-full border-none bg-transparent text-sm outline-none"
             />
             <input
+                value={block.source}
+                onChange={e => onChange({ ...block, source: e.target.value })}
+                placeholder="Fonte do vídeo (obrigatório)"
+                className="text-muted-foreground w-full border-none bg-transparent text-sm outline-none"
+            />
+            <input
                 value={block.caption ?? ''}
                 onChange={e => onChange({ ...block, caption: e.target.value })}
                 placeholder="Legenda (opcional)"

@@ -42,7 +42,7 @@ export type ContentBlock =
     | { type: 'quote'; text: string; author?: string }
     | { type: 'definition'; icon: string; title: string; text: string }
     | { type: 'image'; url: string; alt: string; caption?: string }
-    | { type: 'video'; youtubeId: string; title: string; caption?: string };
+    | { type: 'video'; youtubeId: string; title: string; source: string; caption?: string };
 ```
 
 Only these six block types exist. There is no "list" block, no "bold
@@ -67,7 +67,10 @@ text" block, no generic "section" block. Fit the content into these:
   real YouTube link: `youtubeId` is the 11-character id from that link
   (e.g. `aqz-KE-bpKQ` from `https://www.youtube.com/watch?v=aqz-KE-bpKQ`).
   Never invent an id, the import rejects anything that is not a valid id.
-  `title` describes the video (used for accessibility), `caption` is
+  `title` describes the video (used for accessibility). `source` is
+  required and must not be empty: it is the credit shown under the video
+  ("Fonte: ..."), e.g. the channel or organization that published it. Ask
+  the user for it if they did not give one, never invent it. `caption` is
   optional.
 
 A typical article body is 6-12 blocks: an opening paragraph or two, 2-4

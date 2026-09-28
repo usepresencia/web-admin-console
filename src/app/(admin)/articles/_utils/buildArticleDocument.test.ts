@@ -34,9 +34,9 @@ describe('buildArticleDocument', () => {
                 coverImageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/x.jpg',
                 coverImageAlt: 'Alt',
                 content: [
-                    { type: 'video', youtubeId: '', title: 'Ainda sem link' },
+                    { type: 'video', youtubeId: '', title: 'Ainda sem link', source: 'x' },
                     { type: 'paragraph', text: 'Texto.' },
-                    { type: 'video', youtubeId: 'aqz-KE-bpKQ', title: 'Demo' },
+                    { type: 'video', youtubeId: 'aqz-KE-bpKQ', title: 'Demo', source: 'x' },
                 ],
                 status: 'draft',
             },
@@ -45,7 +45,7 @@ describe('buildArticleDocument', () => {
 
         expect(doc.content).toEqual([
             { type: 'paragraph', text: 'Texto.' },
-            { type: 'video', youtubeId: 'aqz-KE-bpKQ', title: 'Demo' },
+            { type: 'video', youtubeId: 'aqz-KE-bpKQ', title: 'Demo', source: 'x' },
         ]);
     });
 });

@@ -9,10 +9,12 @@ import { youtubeEmbedUrl, youtubeThumbnailUrl } from '../../../_utils/youtube';
 export function VideoBlock({
     youtubeId,
     title,
+    source,
     caption,
 }: {
     youtubeId: string;
     title: string;
+    source: string;
     caption?: string;
 }) {
     const [playing, setPlaying] = useState(false);
@@ -49,8 +51,13 @@ export function VideoBlock({
                     </button>
                 )}
             </div>
-            {caption ? (
-                <figcaption className="text-muted-foreground mt-2 text-sm">{caption}</figcaption>
+            {caption || source ? (
+                <figcaption className="text-muted-foreground mt-2 flex items-start justify-between gap-4 text-sm">
+                    {caption ? <span>{caption}</span> : null}
+                    {source ? (
+                        <span className="ml-auto text-right font-thin">Fonte: {source}</span>
+                    ) : null}
+                </figcaption>
             ) : null}
         </figure>
     );

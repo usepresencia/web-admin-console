@@ -13,7 +13,12 @@ const VALID_JSON = JSON.stringify({
         { type: 'quote', text: 'As faltas caíram pela metade.', author: 'Cliente Presencia' },
         { type: 'definition', icon: '📌', title: 'Regra prática', text: 'Confirme com 24h.' },
         { type: 'image', url: '', alt: 'Agenda aberta no celular' },
-        { type: 'video', youtubeId: 'aqz-KE-bpKQ', title: 'Demonstração' },
+        {
+            type: 'video',
+            youtubeId: 'aqz-KE-bpKQ',
+            title: 'Demonstração',
+            source: 'Blender Foundation',
+        },
     ],
 });
 
@@ -29,7 +34,14 @@ describe('parseArticleImportJson', () => {
 
     it('rejeita bloco video com youtubeId invalido', () => {
         const invalid = JSON.parse(VALID_JSON);
-        invalid.content = [{ type: 'video', youtubeId: 'nao-e-id', title: 'x' }];
+        invalid.content = [{ type: 'video', youtubeId: 'nao-e-id', title: 'x', source: 'y' }];
+        const result = parseArticleImportJson(JSON.stringify(invalid));
+        expect(result).toEqual({ error: 'Bloco 1 do conteúdo é inválido.' });
+    });
+
+    it('rejeita bloco video sem fonte', () => {
+        const invalid = JSON.parse(VALID_JSON);
+        invalid.content = [{ type: 'video', youtubeId: 'aqz-KE-bpKQ', title: 'x', source: '' }];
         const result = parseArticleImportJson(JSON.stringify(invalid));
         expect(result).toEqual({ error: 'Bloco 1 do conteúdo é inválido.' });
     });

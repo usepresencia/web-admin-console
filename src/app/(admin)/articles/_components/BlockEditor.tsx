@@ -28,7 +28,7 @@ function emptyBlock(type: ContentBlock['type']): ContentBlock {
         case 'image':
             return { type: 'image', url: '', alt: '', caption: '' };
         case 'video':
-            return { type: 'video', youtubeId: '', title: '', caption: '' };
+            return { type: 'video', youtubeId: '', title: '', source: '', caption: '' };
     }
 }
 

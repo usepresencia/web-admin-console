@@ -24,7 +24,13 @@ describe('calculateReadingTimeMinutes', () => {
     it('conta apenas a legenda do bloco video', () => {
         const caption = Array.from({ length: 201 }, () => 'palavra').join(' ');
         const blocks: ContentBlock[] = [
-            { type: 'video', youtubeId: 'aqz-KE-bpKQ', title: 'titulo nao conta', caption },
+            {
+                type: 'video',
+                youtubeId: 'aqz-KE-bpKQ',
+                title: 'titulo nao conta',
+                source: 'fonte nao conta',
+                caption,
+            },
         ];
         expect(calculateReadingTimeMinutes(blocks)).toBe(2);
     });

@@ -112,13 +112,16 @@ function parseContentBlock(block: unknown): ContentBlock | null {
             if (
                 typeof b.youtubeId !== 'string' ||
                 !isValidYoutubeId(b.youtubeId) ||
-                typeof b.title !== 'string'
+                typeof b.title !== 'string' ||
+                typeof b.source !== 'string' ||
+                !b.source.trim()
             )
                 return null;
             return {
                 type: 'video',
                 youtubeId: b.youtubeId,
                 title: b.title,
+                source: b.source,
                 ...(typeof b.caption === 'string' ? { caption: b.caption } : {}),
             };
 

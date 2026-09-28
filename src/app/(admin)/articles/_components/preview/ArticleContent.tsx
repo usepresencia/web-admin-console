@@ -42,6 +42,7 @@ export function ArticleContent({ blocks }: { blocks: ContentBlock[] }) {
                                 key={key}
                                 youtubeId={block.youtubeId}
                                 title={block.title}
+                                source={block.source}
                                 caption={block.caption}
                             />
                         );
