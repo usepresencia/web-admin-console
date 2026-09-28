@@ -1,6 +1,8 @@
 'use client';
 
 import { checkSlugAvailable, saveArticle, type ArticleFormInput } from '@/actions/articles';
+import { useAuth } from '@/lib/auth/AuthContext';
+import { isSessionExpired, SESSION_EXPIRED_MESSAGE } from '@/lib/auth/sessionExpiry';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState, useTransition } from 'react';
 import { calculateReadingTimeMinutes } from '../_utils/calculateReadingTime';
@@ -31,6 +33,7 @@ const EMPTY_DRAFT: ArticleDraft = {
 
 export function useArticleEditor(initial?: Partial<ArticleDraft> & { currentSlug?: string }) {
     const router = useRouter();
+    const { expiresAt } = useAuth();
     const [draft, setDraft] = useState<ArticleDraft>({ ...EMPTY_DRAFT, ...initial });
     const [error, setError] = useState<string | null>(null);
     const [isPending, startTransition] = useTransition();
@@ -63,7 +66,12 @@ export function useArticleEditor(initial?: Partial<ArticleDraft> & { currentSlug
         if (!draft.category) return setError('Selecione uma categoria.');
         if (!draft.coverImageUrl) return setError('Imagem de capa é obrigatória.');
 
-        const available = await checkSlugAvailable(draft.slug, initial?.currentSlug);
+        let available: boolean;
+        try {
+            available = await checkSlugAvailable(draft.slug, initial?.currentSlug);
+        } catch (err) {
+            return setError(saveErrorMessage(err, expiresAt));
+        }
         if (!available) return setError('Esse slug já está em uso por outro artigo.');
 
         const input: ArticleFormInput = {
@@ -82,14 +90,21 @@ export function useArticleEditor(initial?: Partial<ArticleDraft> & { currentSlug
                 await saveArticle(input, initial?.currentSlug);
                 router.push('/articles');
             } catch (err) {
-                setError(
-                    err instanceof Error ? articleErrorMessage(err.message) : 'Falha ao salvar.',
-                );
+                setError(saveErrorMessage(err, expiresAt));
             }
         });
     }
 
     return { draft, setTitle, setSlug, update, readingTimeMinutes, error, isPending, save };
+}
+
+// Em producao o Next esconde a mensagem do erro da server action, e com o cookie vencido o
+// middleware redireciona antes da action rodar: o erro nao diz que a sessao expirou. O
+// expiresAt do token diz. So e consultado depois de uma falha, pra nao barrar um save valido
+// quando a sessao foi renovada em outra aba.
+function saveErrorMessage(err: unknown, expiresAt: number): string {
+    if (isSessionExpired(expiresAt)) return SESSION_EXPIRED_MESSAGE;
+    return err instanceof Error ? articleErrorMessage(err.message) : 'Falha ao salvar.';
 }
 
 function articleErrorMessage(code: string): string {
