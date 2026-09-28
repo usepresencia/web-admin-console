@@ -1,16 +1,42 @@
 'use server';
 
+import { destroyNewsImage, parseNewsImageUrl } from '@/api/infrastructure/cloudinary/newsImage';
+import type { SessionPayload } from '@/api/infrastructure/firebase/AuthAdapter';
 import { getAdminAuth, getAdminDb } from '@/api/infrastructure/firebase/firebaseAdmin';
 import {
     buildArticleDocument,
     type ArticleFormInput,
 } from '@/app/(admin)/articles/_utils/buildArticleDocument';
+import { collectArticleImageUrls } from '@/app/(admin)/articles/_utils/collectArticleImageUrls';
 import { ARTICLES_COLLECTION } from '@/app/(admin)/articles/_utils/collections';
 import type { ArticleListItem } from '@/app/(admin)/articles/_utils/types';
+import { env } from '@/config/env.server';
 import { assertSession } from '@/lib/auth/session';
+import { logError } from '@/lib/logger';
 import { FieldValue } from 'firebase-admin/firestore';
 
 export type { ArticleFormInput };
+
+// COPYWRITE só gerencia os próprios artigos - getArticles já filtra a listagem por
+// authorUid, mas editor e ações da lista recebem o slug direto e precisam da mesma checagem.
+function assertCanManageArticle(
+    session: SessionPayload,
+    data: FirebaseFirestore.DocumentData | undefined,
+): void {
+    if (session.platformRole === 'COPYWRITE' && data?.authorUid !== session.uid) {
+        throw new Error('NOT_AUTHOR');
+    }
+}
+
+async function getManageableArticle(slug: string) {
+    const session = await assertSession(['INTERNAL_ADMIN', 'COPYWRITE']);
+    const ref = getAdminDb().collection(ARTICLES_COLLECTION).doc(slug);
+    const doc = await ref.get();
+    if (!doc.exists) throw new Error('NOT_FOUND');
+    const data = doc.data();
+    assertCanManageArticle(session, data);
+    return { ref, data };
+}
 
 export async function checkSlugAvailable(slug: string, currentSlug?: string): Promise<boolean> {
     await assertSession(['INTERNAL_ADMIN', 'COPYWRITE']);
@@ -33,11 +59,7 @@ export async function saveArticle(
         : null;
 
     if (existingDoc?.exists) {
-        // COPYWRITE só edita os próprios artigos - getArticles já filtra a listagem por
-        // authorUid, mas o editor é acessado por slug direto e precisa da mesma checagem.
-        if (session.platformRole === 'COPYWRITE' && existingDoc.data()?.authorUid !== session.uid) {
-            throw new Error('NOT_AUTHOR');
-        }
+        assertCanManageArticle(session, existingDoc.data());
         // Renomear o slug de um artigo já publicado troca o ID do documento: o novo doc
         // nao existe ainda, entao merge:true nao tem nada pra preservar. publishedAt seria
         // perdido, e as subcollections comments/saves ficariam orfas presas no slug antigo
@@ -200,4 +222,38 @@ export async function updateCurrentUserAuthorProfile(
     } catch {
         // Best-effort - segue sem bloquear o usuario.
     }
+}
+
+// Despublica sem apagar: volta pra rascunho. Comentarios, salvos e publishedAt ficam no
+// documento; o news-presencia so lista status 'published', entao o artigo some do blog.
+export async function archiveArticle(slug: string): Promise<void> {
+    const { ref } = await getManageableArticle(slug);
+    await ref.update({ status: 'draft', updatedAt: FieldValue.serverTimestamp() });
+}
+
+// Apaga o artigo com as subcollections (comments, saves) e as imagens dele no Cloudinary.
+// As imagens saem depois do documento e em best-effort: uma falha no Cloudinary so deixa
+// uma imagem orfa (registrada em logs), nunca um artigo meio apagado.
+export async function deleteArticle(slug: string): Promise<void> {
+    const { ref, data } = await getManageableArticle(slug);
+    const imageUrls = collectArticleImageUrls(data?.coverImageUrl, data?.content);
+
+    await getAdminDb().recursiveDelete(ref);
+
+    await Promise.all(
+        imageUrls.map(async url => {
+            const parsed = parseNewsImageUrl(url, env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME);
+            if ('error' in parsed) return;
+            try {
+                const result = await destroyNewsImage(parsed.publicId);
+                if ('message' in result) throw new Error(result.message);
+            } catch (err) {
+                await logError('articles', 'Falha ao apagar imagem do artigo no Cloudinary', {
+                    slug,
+                    url,
+                    error: err instanceof Error ? err.message : String(err),
+                });
+            }
+        }),
+    );
 }
