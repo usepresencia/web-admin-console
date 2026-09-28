@@ -3,7 +3,11 @@
 import { Play } from 'lucide-react';
 import { useState } from 'react';
 import { formatVideoDate } from '../../../_utils/formatVideoDate';
-import { youtubeEmbedUrl, youtubeThumbnailUrl } from '../../../_utils/youtube';
+import {
+    YOUTUBE_IFRAME_ALLOW,
+    youtubeEmbedUrl,
+    youtubeThumbnailUrl,
+} from '../../../_utils/youtube';
 
 // Espelha o VideoBlock do news-presencia: mesmas dimensoes da capa (aspect-video,
 // rounded-xl) e thumbnail antes do player, que so carrega no clique.
@@ -30,7 +34,7 @@ export function VideoBlock({
                     <iframe
                         src={youtubeEmbedUrl(youtubeId, { autoplay: true })}
                         title={title}
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allow={YOUTUBE_IFRAME_ALLOW}
                         referrerPolicy="strict-origin-when-cross-origin"
                         allowFullScreen
                         className="absolute inset-0 h-full w-full"

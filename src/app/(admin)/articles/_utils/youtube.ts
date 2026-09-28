@@ -16,6 +16,9 @@ export function isValidYoutubeId(id: string): boolean {
     return YOUTUBE_ID_REGEX.test(id);
 }
 
+export const YOUTUBE_IFRAME_ALLOW =
+    'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+
 // autoplay so no preview do artigo, onde o iframe so monta apos o clique na thumbnail.
 export function youtubeEmbedUrl(id: string, options?: { autoplay?: boolean }): string {
     const base = `https://www.youtube-nocookie.com/embed/${id}`;

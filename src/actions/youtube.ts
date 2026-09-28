@@ -22,7 +22,10 @@ export async function fetchYoutubeVideoMetadata(
     url.searchParams.set('key', env.YOUTUBE_API_KEY);
 
     try {
-        const res = await fetch(url, { signal: AbortSignal.timeout(5000), cache: 'no-store' });
+        const res = await fetch(url, {
+            signal: AbortSignal.timeout(5000),
+            next: { revalidate: 0 },
+        });
         if (!res.ok) {
             console.warn(`[youtube] videos.list falhou: ${res.status}`);
             return null;

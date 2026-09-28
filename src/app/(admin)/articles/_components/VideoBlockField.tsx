@@ -3,7 +3,7 @@
 import { fetchYoutubeVideoMetadata } from '@/actions/youtube';
 import { useEffect, useRef, useState } from 'react';
 import type { ContentBlock } from '../_utils/types';
-import { extractYoutubeId, youtubeEmbedUrl } from '../_utils/youtube';
+import { extractYoutubeId, YOUTUBE_IFRAME_ALLOW, youtubeEmbedUrl } from '../_utils/youtube';
 
 type VideoBlock = Extract<ContentBlock, { type: 'video' }>;
 
@@ -21,14 +21,6 @@ export function VideoBlockField({
     // O bloco guarda so o youtubeId; o link colado fica em estado local enquanto e editado.
     const [url, setUrl] = useState(watchUrl(block.youtubeId));
     const [syncedId, setSyncedId] = useState(block.youtubeId);
-
-    // O BlockEditor usa o indice como key: ao mover blocos, este componente recebe outro
-    // bloco com o mesmo estado local. Ressincroniza o link quando o id chega diferente.
-    if (block.youtubeId !== syncedId) {
-        setSyncedId(block.youtubeId);
-        if ((extractYoutubeId(url) ?? '') !== block.youtubeId) setUrl(watchUrl(block.youtubeId));
-    }
-
     const [fetchingId, setFetchingId] = useState<string | null>(null);
 
     // A busca e assincrona: quando responde, a pessoa pode ter editado outros campos ou
@@ -37,6 +29,13 @@ export function VideoBlockField({
     useEffect(() => {
         latestBlock.current = block;
     }, [block]);
+
+    // O BlockEditor usa o indice como key: ao mover blocos, este componente recebe outro
+    // bloco com o mesmo estado local. Ressincroniza o link quando o id chega diferente.
+    if (block.youtubeId !== syncedId) {
+        setSyncedId(block.youtubeId);
+        if ((extractYoutubeId(url) ?? '') !== block.youtubeId) setUrl(watchUrl(block.youtubeId));
+    }
 
     const showInvalid = url.trim() !== '' && !block.youtubeId;
 
@@ -77,7 +76,7 @@ export function VideoBlockField({
                     <iframe
                         src={youtubeEmbedUrl(block.youtubeId)}
                         title={block.title || 'Pré-visualização do vídeo'}
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allow={YOUTUBE_IFRAME_ALLOW}
                         referrerPolicy="strict-origin-when-cross-origin"
                         allowFullScreen
                         className="absolute inset-0 h-full w-full"
