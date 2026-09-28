@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.33](https://github.com/usepresencia/web-admin-console/compare/v0.0.32...v0.0.33) (2026-09-28)
+
+### Features
+
+- **articles:** show loading overlay while saving or publishing an article ([9357691](https://github.com/usepresencia/web-admin-console/commit/9357691ecff71ab4bb14bc7680600e24559b36f7))
+
 ### [0.0.32](https://github.com/usepresencia/web-admin-console/compare/v0.0.31...v0.0.32) (2026-09-28)
 
 ### Features
