@@ -1,0 +1,123 @@
+import { FormIdTakenError, FormNotFoundError } from '@/api/domain/form/errors';
+import type { FormRecord, ResponseRecord } from '@/api/domain/form/Form';
+import type {
+    FormChanges,
+    FormRepository,
+    NewForm,
+    ResponsePage,
+} from '@/api/domain/form/FormRepository';
+import { FieldValue, Timestamp, type Firestore } from 'firebase-admin/firestore';
+import {
+    docToFormRecord,
+    docToResponseRecord,
+    FORMS_COLLECTION,
+    isAlreadyExists,
+    RESPONSES_COLLECTION,
+    toContentFields,
+} from './firestoreFormMapping';
+
+const toTimestamp = (iso: string | null) => (iso ? Timestamp.fromDate(new Date(iso)) : null);
+
+export class FirestoreFormRepository implements FormRepository {
+    constructor(private readonly db: Firestore) {}
+
+    private forms() {
+        return this.db.collection(FORMS_COLLECTION);
+    }
+
+    private async countResponses(id: string): Promise<number> {
+        const snap = await this.forms().doc(id).collection(RESPONSES_COLLECTION).count().get();
+        return snap.data().count;
+    }
+
+    async list({ authorUid }: { authorUid?: string }): Promise<FormRecord[]> {
+        const base = this.forms().orderBy('updatedAt', 'desc');
+        const query = authorUid ? base.where('authorUid', '==', authorUid) : base;
+        const snap = await query.get();
+        return Promise.all(
+            snap.docs.map(async doc =>
+                docToFormRecord(doc.id, doc.data(), await this.countResponses(doc.id)),
+            ),
+        );
+    }
+
+    async findById(id: string): Promise<FormRecord | null> {
+        const doc = await this.forms().doc(id).get();
+        if (!doc.exists) return null;
+        return docToFormRecord(id, doc.data()!, await this.countResponses(id));
+    }
+
+    async create(form: NewForm): Promise<void> {
+        const { id, content, closesAt, ...rest } = form;
+        try {
+            await this.forms()
+                .doc(id)
+                .create({
+                    ...toContentFields(content),
+                    ...rest,
+                    closesAt: toTimestamp(closesAt),
+                    createdAt: FieldValue.serverTimestamp(),
+                    updatedAt: FieldValue.serverTimestamp(),
+                    ...(form.status === 'published'
+                        ? { publishedAt: FieldValue.serverTimestamp() }
+                        : {}),
+                });
+        } catch (error) {
+            if (isAlreadyExists(error)) throw new FormIdTakenError();
+            throw error;
+        }
+    }
+
+    async update(id: string, change: (current: FormRecord) => FormChanges): Promise<FormRecord> {
+        const ref = this.forms().doc(id);
+        await this.db.runTransaction(async tx => {
+            const doc = await tx.get(ref);
+            if (!doc.exists) throw new FormNotFoundError();
+            // responseCount não participa de nenhuma regra de gravação; 0 evita uma leitura extra.
+            const current = docToFormRecord(id, doc.data()!, 0);
+            const changes = change(current);
+            tx.update(ref, {
+                ...(changes.content ? toContentFields(changes.content) : {}),
+                ...(changes.status ? { status: changes.status } : {}),
+                ...(changes.version !== undefined ? { version: changes.version } : {}),
+                ...(changes.closesAt !== undefined
+                    ? { closesAt: toTimestamp(changes.closesAt) }
+                    : {}),
+                updatedAt: FieldValue.serverTimestamp(),
+                ...(changes.status === 'published' && !current.publishedAt
+                    ? { publishedAt: FieldValue.serverTimestamp() }
+                    : {}),
+            });
+        });
+        const updated = await this.findById(id);
+        if (!updated) throw new FormNotFoundError();
+        return updated;
+    }
+
+    async listResponses(
+        formId: string,
+        { limit, after }: { limit: number; after?: string },
+    ): Promise<ResponsePage> {
+        const responses = this.forms().doc(formId).collection(RESPONSES_COLLECTION);
+        let query = responses.orderBy('submittedAt', 'desc').limit(limit + 1);
+        if (after) {
+            const cursor = await responses.doc(after).get();
+            if (cursor.exists) query = query.startAfter(cursor);
+        }
+        const snap = await query.get();
+        const docs = snap.docs.slice(0, limit);
+        return {
+            items: docs.map(doc => docToResponseRecord(doc.id, doc.data())),
+            nextCursor: snap.docs.length > limit ? docs[docs.length - 1].id : null,
+        };
+    }
+
+    async findResponse(formId: string, nonce: string): Promise<ResponseRecord | null> {
+        const doc = await this.forms()
+            .doc(formId)
+            .collection(RESPONSES_COLLECTION)
+            .doc(nonce)
+            .get();
+        return doc.exists ? docToResponseRecord(doc.id, doc.data()!) : null;
+    }
+}

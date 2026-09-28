@@ -6,7 +6,7 @@ import type { TenantMemberRepository } from '@/api/domain/tenant/TenantMemberRep
 import type { TenantRepository } from '@/api/domain/tenant/TenantRepository';
 import type { UserRepository } from '@/api/domain/user/UserRepository';
 import { CouponRepositoryImpl } from './CouponRepositoryImpl';
-import { FormRepositoryImpl } from './FormRepositoryImpl';
+import { FirestoreFormRepository } from './FirestoreFormRepository';
 import { LogRepositoryImpl } from './LogRepositoryImpl';
 import { MockCouponRepository } from './mock/MockCouponRepository';
 import { MockFormRepository } from './mock/MockFormRepository';
@@ -20,6 +20,7 @@ import { TenantMemberRepositoryImpl } from './TenantMemberRepositoryImpl';
 import { TenantRepositoryImpl } from './TenantRepositoryImpl';
 import { UserRepositoryImpl } from './UserRepositoryImpl';
 
+import { getAdminDb } from '@/api/infrastructure/firebase/firebaseAdmin';
 import { env } from '@/config/env.server';
 
 function isDevBypass(): boolean {
@@ -36,6 +37,11 @@ export const RepositoryFactory = {
         isDevBypass()
             ? new MockOuvidoriaFuncionarioRepository()
             : new OuvidoriaFuncionarioRepositoryImpl(),
+    // Com emulador ligado, o dev grava de verdade no Firestore local, como os artigos.
+    forms: (): FormRepository =>
+        isDevBypass() && !process.env.FIRESTORE_EMULATOR_HOST
+            ? new MockFormRepository()
+            : new FirestoreFormRepository(getAdminDb()),
 };
 
 export function requestRepositories(bearerToken: string | null) {
@@ -53,13 +59,6 @@ export function requestRepositories(bearerToken: string | null) {
                 throw new Error('INTERNAL_SERVER_ERROR');
             }
             return new TenantMemberRepositoryImpl(bearerToken);
-        },
-        forms: (): FormRepository => {
-            if (isDevBypass()) return new MockFormRepository();
-            if (!bearerToken || !env.API_PRESENCIA_URL) {
-                throw new Error('INTERNAL_SERVER_ERROR');
-            }
-            return new FormRepositoryImpl(bearerToken);
         },
     };
 }
