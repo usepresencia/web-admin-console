@@ -2,6 +2,7 @@
 
 import { Play } from 'lucide-react';
 import { useState } from 'react';
+import { formatVideoDate } from '../../../_utils/formatVideoDate';
 import { youtubeEmbedUrl, youtubeThumbnailUrl } from '../../../_utils/youtube';
 
 // Espelha o VideoBlock do news-presencia: mesmas dimensoes da capa (aspect-video,
@@ -10,14 +11,17 @@ export function VideoBlock({
     youtubeId,
     title,
     source,
+    publishedAt,
     caption,
 }: {
     youtubeId: string;
     title: string;
     source: string;
+    publishedAt?: string;
     caption?: string;
 }) {
     const [playing, setPlaying] = useState(false);
+    const date = formatVideoDate(publishedAt);
 
     return (
         <figure>
@@ -55,7 +59,10 @@ export function VideoBlock({
                 <figcaption className="text-muted-foreground mt-2 flex items-start justify-between gap-4 text-sm">
                     {caption ? <span>{caption}</span> : null}
                     {source ? (
-                        <span className="ml-auto text-right font-thin">Fonte: {source}</span>
+                        <span className="ml-auto text-right font-thin">
+                            Fonte: {source}
+                            {date ? `, ${date}` : null}
+                        </span>
                     ) : null}
                 </figcaption>
             ) : null}

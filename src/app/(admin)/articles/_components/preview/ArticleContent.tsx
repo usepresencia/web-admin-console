@@ -43,6 +43,7 @@ export function ArticleContent({ blocks }: { blocks: ContentBlock[] }) {
                                 youtubeId={block.youtubeId}
                                 title={block.title}
                                 source={block.source}
+                                publishedAt={block.publishedAt}
                                 caption={block.caption}
                             />
                         );

@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { fetchYoutubeVideoMetadata } from '@/actions/youtube';
+import { useEffect, useRef, useState } from 'react';
 import type { ContentBlock } from '../_utils/types';
 import { extractYoutubeId, youtubeEmbedUrl } from '../_utils/youtube';
 
@@ -28,11 +29,32 @@ export function VideoBlockField({
         if ((extractYoutubeId(url) ?? '') !== block.youtubeId) setUrl(watchUrl(block.youtubeId));
     }
 
+    const [fetchingId, setFetchingId] = useState<string | null>(null);
+
+    // A busca e assincrona: quando responde, a pessoa pode ter editado outros campos ou
+    // trocado o link. Aplica sobre o bloco mais recente e so se ainda for o mesmo video.
+    const latestBlock = useRef(block);
+    useEffect(() => {
+        latestBlock.current = block;
+    }, [block]);
+
     const showInvalid = url.trim() !== '' && !block.youtubeId;
+
+    async function autofill(youtubeId: string) {
+        setFetchingId(youtubeId);
+        const metadata = await fetchYoutubeVideoMetadata(youtubeId).catch(() => null);
+        setFetchingId(current => (current === youtubeId ? null : current));
+        if (!metadata || latestBlock.current.youtubeId !== youtubeId) return;
+        onChange({ ...latestBlock.current, ...metadata });
+    }
 
     function handleUrlChange(next: string) {
         setUrl(next);
-        onChange({ ...block, youtubeId: extractYoutubeId(next) ?? '' });
+        const youtubeId = extractYoutubeId(next) ?? '';
+        const nextBlock = { ...block, youtubeId };
+        latestBlock.current = nextBlock;
+        onChange(nextBlock);
+        if (youtubeId && youtubeId !== block.youtubeId) void autofill(youtubeId);
     }
 
     return (
@@ -45,6 +67,11 @@ export function VideoBlockField({
                 className="border-border w-full rounded-md border bg-transparent px-3 py-2 text-sm outline-none"
             />
             {showInvalid && <p className="text-destructive text-xs">Link do YouTube inválido.</p>}
+            {fetchingId && (
+                <p className="text-muted-foreground text-xs">
+                    Buscando dados do vídeo no YouTube...
+                </p>
+            )}
             {block.youtubeId && (
                 <div className="border-border relative aspect-video w-full overflow-hidden rounded-lg border">
                     <iframe
@@ -67,6 +94,13 @@ export function VideoBlockField({
                 value={block.source}
                 onChange={e => onChange({ ...block, source: e.target.value })}
                 placeholder="Fonte do vídeo (obrigatório)"
+                className="text-muted-foreground w-full border-none bg-transparent text-sm outline-none"
+            />
+            <input
+                type="date"
+                value={block.publishedAt ?? ''}
+                onChange={e => onChange({ ...block, publishedAt: e.target.value })}
+                aria-label="Data de publicação do vídeo (opcional)"
                 className="text-muted-foreground w-full border-none bg-transparent text-sm outline-none"
             />
             <input

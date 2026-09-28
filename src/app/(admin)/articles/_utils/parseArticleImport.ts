@@ -13,6 +13,8 @@ export interface ArticleImportData {
 
 export type ArticleImportResult = { data: ArticleImportData } | { error: string };
 
+const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+
 const REQUIRED_STRING_FIELDS = ['title', 'slug', 'category', 'excerpt', 'coverImageAlt'] as const;
 
 export function parseArticleImportJson(raw: string): ArticleImportResult {
@@ -114,7 +116,9 @@ function parseContentBlock(block: unknown): ContentBlock | null {
                 !isValidYoutubeId(b.youtubeId) ||
                 typeof b.title !== 'string' ||
                 typeof b.source !== 'string' ||
-                !b.source.trim()
+                !b.source.trim() ||
+                (b.publishedAt !== undefined &&
+                    (typeof b.publishedAt !== 'string' || !ISO_DATE_REGEX.test(b.publishedAt)))
             )
                 return null;
             return {
@@ -122,6 +126,7 @@ function parseContentBlock(block: unknown): ContentBlock | null {
                 youtubeId: b.youtubeId,
                 title: b.title,
                 source: b.source,
+                ...(typeof b.publishedAt === 'string' ? { publishedAt: b.publishedAt } : {}),
                 ...(typeof b.caption === 'string' ? { caption: b.caption } : {}),
             };
 

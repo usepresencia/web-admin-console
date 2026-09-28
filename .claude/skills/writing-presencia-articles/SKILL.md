@@ -42,7 +42,14 @@ export type ContentBlock =
     | { type: 'quote'; text: string; author?: string }
     | { type: 'definition'; icon: string; title: string; text: string }
     | { type: 'image'; url: string; alt: string; caption?: string }
-    | { type: 'video'; youtubeId: string; title: string; source: string; caption?: string };
+    | {
+          type: 'video';
+          youtubeId: string;
+          title: string;
+          source: string;
+          publishedAt?: string;
+          caption?: string;
+      };
 ```
 
 Only these six block types exist. There is no "list" block, no "bold
@@ -70,8 +77,10 @@ text" block, no generic "section" block. Fit the content into these:
   `title` describes the video (used for accessibility). `source` is
   required and must not be empty: it is the credit shown under the video
   ("Fonte: ..."), e.g. the channel or organization that published it. Ask
-  the user for it if they did not give one, never invent it. `caption` is
-  optional.
+  the user for it if they did not give one, never invent it. `publishedAt`
+  is the video's publish date as `'YYYY-MM-DD'`, optional, omit it when
+  unknown. `caption` is optional. In the editor, pasting the link fills
+  `title`, `source` and `publishedAt` automatically from the YouTube API.
 
 A typical article body is 6-12 blocks: an opening paragraph or two, 2-4
 `heading`(H2) sections each with a few paragraphs, and one `definition` or

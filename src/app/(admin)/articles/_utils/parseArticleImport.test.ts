@@ -39,6 +39,20 @@ describe('parseArticleImportJson', () => {
         expect(result).toEqual({ error: 'Bloco 1 do conteúdo é inválido.' });
     });
 
+    it('aceita data opcional no bloco video e rejeita formato invalido', () => {
+        const base = JSON.parse(VALID_JSON);
+        const video = { type: 'video', youtubeId: 'aqz-KE-bpKQ', title: 'x', source: 'y' };
+
+        base.content = [{ ...video, publishedAt: '2014-11-10' }];
+        const ok = parseArticleImportJson(JSON.stringify(base));
+        expect('data' in ok && ok.data.content[0]).toEqual({ ...video, publishedAt: '2014-11-10' });
+
+        base.content = [{ ...video, publishedAt: '10/11/2014' }];
+        expect(parseArticleImportJson(JSON.stringify(base))).toEqual({
+            error: 'Bloco 1 do conteúdo é inválido.',
+        });
+    });
+
     it('rejeita bloco video sem fonte', () => {
         const invalid = JSON.parse(VALID_JSON);
         invalid.content = [{ type: 'video', youtubeId: 'aqz-KE-bpKQ', title: 'x', source: '' }];
