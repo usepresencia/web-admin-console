@@ -13,6 +13,7 @@ const DEV_SESSION: SessionPayload = {
     email: 'dev@presencia.local',
     name: 'Dev Admin',
     platformRole: 'INTERNAL_ADMIN',
+    expiresAt: Number.MAX_SAFE_INTEGER,
 };
 
 function isDevBypass(): boolean {

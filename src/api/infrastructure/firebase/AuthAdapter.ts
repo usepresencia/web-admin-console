@@ -18,6 +18,9 @@ export interface SessionPayload {
     email?: string;
     name?: string;
     platformRole: PlatformRole;
+    // exp do ID token em epoch ms. O admin_session nao se renova: depois disso, todo
+    // server action falha (UNAUTHORIZED ou redirect do middleware).
+    expiresAt: number;
 }
 
 export class FirebaseAuthAdapter {
@@ -26,7 +29,13 @@ export class FirebaseAuthAdapter {
             const decoded = await getAdminAuth().verifyIdToken(token, true);
             const platformRole = decoded['platformRole'] as string | undefined;
             if (!isValidPlatformRole(platformRole)) return null;
-            return { uid: decoded.uid, email: decoded.email, name: decoded.name, platformRole };
+            return {
+                uid: decoded.uid,
+                email: decoded.email,
+                name: decoded.name,
+                platformRole,
+                expiresAt: decoded.exp * 1000,
+            };
         } catch {
             return null;
         }
