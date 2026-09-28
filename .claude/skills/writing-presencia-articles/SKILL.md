@@ -41,10 +41,11 @@ export type ContentBlock =
     | { type: 'heading'; text: string; level: 2 | 3 }
     | { type: 'quote'; text: string; author?: string }
     | { type: 'definition'; icon: string; title: string; text: string }
-    | { type: 'image'; url: string; alt: string; caption?: string };
+    | { type: 'image'; url: string; alt: string; caption?: string }
+    | { type: 'video'; youtubeId: string; title: string; caption?: string };
 ```
 
-Only these five block types exist. There is no "list" block, no "bold
+Only these six block types exist. There is no "list" block, no "bold
 text" block, no generic "section" block. Fit the content into these:
 
 - **paragraph**: normal body text. Do not use markdown bullets or numbered
@@ -62,6 +63,12 @@ text" block, no generic "section" block. Fit the content into these:
 - **image**: `url` is left as an empty string `''`, since this skill never
   has a real uploaded image URL. `alt` is still required and descriptive.
   `caption` is optional.
+- **video**: an inline YouTube embed. Only use it when the user gives a
+  real YouTube link: `youtubeId` is the 11-character id from that link
+  (e.g. `aqz-KE-bpKQ` from `https://www.youtube.com/watch?v=aqz-KE-bpKQ`).
+  Never invent an id, the import rejects anything that is not a valid id.
+  `title` describes the video (used for accessibility), `caption` is
+  optional.
 
 A typical article body is 6-12 blocks: an opening paragraph or two, 2-4
 `heading`(H2) sections each with a few paragraphs, and one `definition` or

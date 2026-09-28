@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type { ContentBlock } from '../_utils/types';
 import { ImageUploadField } from './ImageUploadField';
+import { VideoBlockField } from './VideoBlockField';
 
 const BLOCK_LABELS: Record<ContentBlock['type'], string> = {
     paragraph: 'Parágrafo',
@@ -11,6 +12,7 @@ const BLOCK_LABELS: Record<ContentBlock['type'], string> = {
     quote: 'Citação',
     definition: 'Definição',
     image: 'Imagem',
+    video: 'Vídeo',
 };
 
 function emptyBlock(type: ContentBlock['type']): ContentBlock {
@@ -25,6 +27,8 @@ function emptyBlock(type: ContentBlock['type']): ContentBlock {
             return { type: 'definition', icon: '', title: '', text: '' };
         case 'image':
             return { type: 'image', url: '', alt: '', caption: '' };
+        case 'video':
+            return { type: 'video', youtubeId: '', title: '', caption: '' };
     }
 }
 
@@ -274,6 +278,13 @@ export function BlockEditor({
                                 className="text-muted-foreground w-full border-none bg-transparent text-sm outline-none"
                             />
                         </figure>
+                    )}
+
+                    {block.type === 'video' && (
+                        <VideoBlockField
+                            block={block}
+                            onChange={next => updateBlock(index, next)}
+                        />
                     )}
                 </div>
             ))}

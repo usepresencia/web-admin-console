@@ -4,6 +4,7 @@ import { HeadingBlock } from './blocks/HeadingBlock';
 import { ImageBlock } from './blocks/ImageBlock';
 import { ParagraphBlock } from './blocks/ParagraphBlock';
 import { QuoteBlock } from './blocks/QuoteBlock';
+import { VideoBlock } from './blocks/VideoBlock';
 
 export function ArticleContent({ blocks }: { blocks: ContentBlock[] }) {
     return (
@@ -32,6 +33,15 @@ export function ArticleContent({ blocks }: { blocks: ContentBlock[] }) {
                                 key={key}
                                 url={block.url}
                                 alt={block.alt}
+                                caption={block.caption}
+                            />
+                        );
+                    case 'video':
+                        return (
+                            <VideoBlock
+                                key={key}
+                                youtubeId={block.youtubeId}
+                                title={block.title}
                                 caption={block.caption}
                             />
                         );

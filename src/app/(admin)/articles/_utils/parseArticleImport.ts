@@ -1,5 +1,6 @@
 import { slugify } from './slugify';
 import { ARTICLE_CATEGORIES, type ArticleCategory, type ContentBlock } from './types';
+import { isValidYoutubeId } from './youtube';
 
 export interface ArticleImportData {
     title: string;
@@ -104,6 +105,20 @@ function parseContentBlock(block: unknown): ContentBlock | null {
                 type: 'image',
                 url: b.url,
                 alt: b.alt,
+                ...(typeof b.caption === 'string' ? { caption: b.caption } : {}),
+            };
+
+        case 'video':
+            if (
+                typeof b.youtubeId !== 'string' ||
+                !isValidYoutubeId(b.youtubeId) ||
+                typeof b.title !== 'string'
+            )
+                return null;
+            return {
+                type: 'video',
+                youtubeId: b.youtubeId,
+                title: b.title,
                 ...(typeof b.caption === 'string' ? { caption: b.caption } : {}),
             };
 
