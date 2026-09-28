@@ -4,7 +4,7 @@ import { checkSlugAvailable, saveArticle, type ArticleFormInput } from '@/action
 import { useAuth } from '@/lib/auth/AuthContext';
 import { isSessionExpired, SESSION_EXPIRED_MESSAGE } from '@/lib/auth/sessionExpiry';
 import { useRouter } from 'next/navigation';
-import { useMemo, useState, useTransition } from 'react';
+import { useMemo, useState } from 'react';
 import { calculateReadingTimeMinutes } from '../_utils/calculateReadingTime';
 import { slugify } from '../_utils/slugify';
 import type { ArticleListItem, ContentBlock } from '../_utils/types';
@@ -37,7 +37,10 @@ export function useArticleEditor(initial?: Partial<ArticleDraft> & { currentSlug
     const { expiresAt } = useAuth();
     const [draft, setDraft] = useState<ArticleDraft>({ ...EMPTY_DRAFT, ...initial });
     const [error, setError] = useState<string | null>(null);
-    const [isPending, startTransition] = useTransition();
+    // Cobre o save inteiro (checkSlugAvailable + saveArticle), nao so a transicao: sem isso o
+    // clique ficava sem feedback enquanto o slug era checado. No sucesso fica ligado ate a
+    // navegacao pra /articles desmontar o editor.
+    const [savingStatus, setSavingStatus] = useState<'draft' | 'published' | null>(null);
 
     const readingTimeMinutes = useMemo(
         () => calculateReadingTimeMinutes(draft.content),
@@ -69,13 +72,20 @@ export function useArticleEditor(initial?: Partial<ArticleDraft> & { currentSlug
         const videoError = validateVideoBlocks(draft.content);
         if (videoError) return setError(videoError);
 
+        function fail(message: string) {
+            setSavingStatus(null);
+            setError(message);
+        }
+
+        setSavingStatus(status);
+
         let available: boolean;
         try {
             available = await checkSlugAvailable(draft.slug, initial?.currentSlug);
         } catch (err) {
-            return setError(saveErrorMessage(err, expiresAt));
+            return fail(saveErrorMessage(err, expiresAt));
         }
-        if (!available) return setError('Esse slug já está em uso por outro artigo.');
+        if (!available) return fail('Esse slug já está em uso por outro artigo.');
 
         const input: ArticleFormInput = {
             title: draft.title,
@@ -88,17 +98,25 @@ export function useArticleEditor(initial?: Partial<ArticleDraft> & { currentSlug
             status,
         };
 
-        startTransition(async () => {
-            try {
-                await saveArticle(input, initial?.currentSlug);
-                router.push('/articles');
-            } catch (err) {
-                setError(saveErrorMessage(err, expiresAt));
-            }
-        });
+        try {
+            await saveArticle(input, initial?.currentSlug);
+            router.push('/articles');
+        } catch (err) {
+            fail(saveErrorMessage(err, expiresAt));
+        }
     }
 
-    return { draft, setTitle, setSlug, update, readingTimeMinutes, error, isPending, save };
+    return {
+        draft,
+        setTitle,
+        setSlug,
+        update,
+        readingTimeMinutes,
+        error,
+        isPending: savingStatus !== null,
+        savingStatus,
+        save,
+    };
 }
 
 // Em producao o Next esconde a mensagem do erro da server action, e com o cookie vencido o
