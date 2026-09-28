@@ -159,6 +159,44 @@ describe('saveArticle', () => {
         expect([...store.keys()].some(key => key.startsWith('articles/antigo'))).toBe(false);
     });
 
+    it('admin editando artigo de outra pessoa mantem o autor original (uid, nome e cargo)', async () => {
+        const { saveArticle } = await import('./articles');
+        session.uid = 'admin-1';
+        session.platformRole = 'INTERNAL_ADMIN';
+        store.set('articles/meu-artigo', {
+            status: 'draft',
+            authorUid: 'autor-1',
+            authorName: 'Carla',
+            authorRole: 'Colunista',
+        });
+
+        await saveArticle(input(), 'meu-artigo');
+
+        expect(store.get('articles/meu-artigo')).toMatchObject({
+            authorUid: 'autor-1',
+            authorName: 'Carla',
+            authorRole: 'Colunista',
+        });
+    });
+
+    it('o proprio autor salvando atualiza nome e cargo pelo perfil atual', async () => {
+        const { saveArticle } = await import('./articles');
+        store.set('articles/meu-artigo', {
+            status: 'draft',
+            authorUid: 'autor-1',
+            authorName: 'Nome antigo',
+            authorRole: 'Cargo antigo',
+        });
+
+        await saveArticle(input(), 'meu-artigo');
+
+        expect(store.get('articles/meu-artigo')).toMatchObject({
+            authorUid: 'autor-1',
+            authorName: 'Ana',
+            authorRole: 'Redatora',
+        });
+    });
+
     it('continua travando a troca de slug de artigo publicado', async () => {
         const { saveArticle } = await import('./articles');
         store.set('articles/antigo', { status: 'published', authorUid: 'autor-1' });
