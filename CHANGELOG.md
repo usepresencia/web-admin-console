@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.34](https://github.com/usepresencia/web-admin-console/compare/v0.0.33...v0.0.34) (2026-09-28)
+
+### Features
+
+- **articles:** add row actions menu to edit, archive and delete articles ([0cf5928](https://github.com/usepresencia/web-admin-console/commit/0cf592850a2521855eaa3a72d821d927e886421c))
+
+### Bug Fixes
+
+- **articles:** keep publishedAt on republish, migrate data on draft slug rename and remove orphan images ([51f8dea](https://github.com/usepresencia/web-admin-console/commit/51f8dea32637f9aba8e9e10e2709ce71e786c8fe))
+- **articles:** keep the original author when an admin edits someone else's article ([21e2033](https://github.com/usepresencia/web-admin-console/commit/21e2033fa191f50f83b4b27b31cee029069ad2f6))
+
 ### [0.0.33](https://github.com/usepresencia/web-admin-console/compare/v0.0.32...v0.0.33) (2026-09-28)
 
 ### Features
