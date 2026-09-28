@@ -101,7 +101,7 @@ const NAV_SECTIONS: NavSection[] = [
                 title: 'Formulários',
                 href: '/forms',
                 icon: ClipboardList,
-                roles: ['INTERNAL_ADMIN'],
+                roles: ['INTERNAL_ADMIN', 'COPYWRITE'],
             },
         ],
     },

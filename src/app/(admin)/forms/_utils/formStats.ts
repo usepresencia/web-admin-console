@@ -5,6 +5,6 @@ export function formStats(forms: FormViewModel[]) {
         total: forms.length,
         published: forms.filter(f => f.status === 'published').length,
         drafts: forms.filter(f => f.status === 'draft').length,
-        responses: forms.reduce((sum, f) => sum + f.responseCount, 0),
+        closed: forms.filter(f => f.status === 'closed').length,
     };
 }

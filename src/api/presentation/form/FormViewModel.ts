@@ -1,22 +1,46 @@
-import type { FormStatus, FormSummary } from '@/api/domain/form/Form';
+import type { FormRecord, FormStatus } from '@/api/domain/form/Form';
+import { effectiveStatus, toSaoPauloDate } from '@/api/domain/form/formRules';
 
-export interface FormViewModel extends FormSummary {
+export interface FormViewModel {
+    id: string;
+    title: string;
+    /** Status efetivo: publicado com prazo vencido já aparece como encerrado. */
+    status: FormStatus;
     statusLabel: string;
-    /** Link da página pública; rascunho não tem, porque ela responde not-found. */
+    closesAtLabel: string | null;
+    responseCount: number;
+    updatedAt: string;
+    /** Só existe enquanto a página pública recebe respostas. */
     publicUrl: string | null;
 }
 
 export const FORM_STATUS_LABELS: Record<FormStatus, string> = {
     published: 'Publicado',
     draft: 'Rascunho',
-    closed: 'Fechado',
+    closed: 'Encerrado',
 };
 
-export function toFormViewModel(form: FormSummary, publicBaseUrl: string): FormViewModel {
+function dayMonth(iso: string): string {
+    const [, month, day] = toSaoPauloDate(iso).split('-');
+    return `${day}/${month}`;
+}
+
+export function toFormViewModel(
+    form: FormRecord,
+    publicBaseUrl: string,
+    now: number,
+): FormViewModel {
+    const status = effectiveStatus(form, now);
     const base = publicBaseUrl.replace(/\/$/, '');
     return {
-        ...form,
-        statusLabel: FORM_STATUS_LABELS[form.status],
-        publicUrl: form.status === 'draft' ? null : `${base}/${encodeURIComponent(form.id)}`,
+        id: form.id,
+        title: form.content.intro.title,
+        status,
+        statusLabel: FORM_STATUS_LABELS[status],
+        closesAtLabel:
+            status === 'published' && form.closesAt ? `até ${dayMonth(form.closesAt)}` : null,
+        responseCount: form.responseCount,
+        updatedAt: form.updatedAt,
+        publicUrl: status === 'published' ? `${base}/${form.id}` : null,
     };
 }

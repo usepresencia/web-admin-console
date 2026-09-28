@@ -3,16 +3,13 @@ export const dynamic = 'force-dynamic';
 import { getForms } from '@/actions/forms';
 import { AdminLayout } from '@/lib/_components/AdminLayout';
 import { StatCard } from '@/lib/_components/StatCard';
-import { getSession } from '@/lib/auth/session';
-import { ClipboardList, Inbox, PenLine, Send } from 'lucide-react';
-import { redirect } from 'next/navigation';
+import { Archive, ClipboardList, PenLine, Send } from 'lucide-react';
 import { FormsTable } from './_components/FormsTable';
 import { formStats } from './_utils/formStats';
+import { requireFormsAccess } from './_utils/requireFormsAccess';
 
 export default async function FormsPage() {
-    const session = await getSession();
-    if (session?.platformRole === 'COPYWRITE') redirect('/articles');
-    if (session && session.platformRole !== 'INTERNAL_ADMIN') redirect('/unauthorized');
+    await requireFormsAccess();
     const forms = await getForms();
     const stats = formStats(forms);
 
@@ -26,8 +23,8 @@ export default async function FormsPage() {
                         icon={ClipboardList}
                     />
                     <StatCard title="Publicados" value={String(stats.published)} icon={Send} />
-                    <StatCard title="Respostas" value={String(stats.responses)} icon={Inbox} />
                     <StatCard title="Rascunhos" value={String(stats.drafts)} icon={PenLine} />
+                    <StatCard title="Encerrados" value={String(stats.closed)} icon={Archive} />
                 </div>
                 <FormsTable forms={forms} />
             </div>

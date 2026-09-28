@@ -2,8 +2,10 @@
 
 import type { FormStatus } from '@/api/domain/form/Form';
 import type { FormViewModel } from '@/api/presentation/form/FormViewModel';
+import { Button } from '@/lib/_components/ui/button';
 import { DataTable, type DataTableColumn } from '@/lib/_components/ui/data-table';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, Plus } from 'lucide-react';
+import Link from 'next/link';
 import { useState } from 'react';
 import { FormStatusBadge } from './FormStatusBadge';
 
@@ -13,7 +15,7 @@ const FILTERS: { id: Filter; label: string }[] = [
     { id: 'all', label: 'Todos os Formulários' },
     { id: 'published', label: 'Publicados' },
     { id: 'draft', label: 'Rascunhos' },
-    { id: 'closed', label: 'Fechados' },
+    { id: 'closed', label: 'Encerrados' },
 ];
 
 export function FormsTable({ forms }: { forms: FormViewModel[] }) {
@@ -33,16 +35,23 @@ export function FormsTable({ forms }: { forms: FormViewModel[] }) {
             ),
         },
         {
-            key: 'tenantName',
-            header: 'Cliente',
-            sortable: true,
-            render: value => <span className="text-muted-foreground text-sm">{String(value)}</span>,
-        },
-        {
             key: 'status',
             header: 'Status',
             sortable: true,
-            render: (_, row) => <FormStatusBadge status={row.status} />,
+            render: (_, row) => (
+                <div className="flex items-center gap-2">
+                    <FormStatusBadge status={row.status} />
+                    {row.closesAtLabel ? (
+                        <span className="text-muted-foreground text-xs">{row.closesAtLabel}</span>
+                    ) : null}
+                </div>
+            ),
+        },
+        {
+            key: 'responseCount',
+            header: 'Respostas',
+            className: 'text-center',
+            render: value => <span className="text-muted-foreground text-sm">{String(value)}</span>,
         },
         {
             key: 'updatedAt',
@@ -55,26 +64,29 @@ export function FormsTable({ forms }: { forms: FormViewModel[] }) {
             ),
         },
         {
-            key: 'responseCount',
-            header: 'Respostas',
-            className: 'text-center',
-            render: value => <span className="text-muted-foreground text-sm">{String(value)}</span>,
-        },
-        {
-            key: 'publicUrl',
+            key: 'id',
             header: '',
-            width: '48px',
-            render: value =>
-                value ? (
-                    <a
-                        href={String(value)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-primary inline-flex items-center gap-1 text-sm font-medium"
-                    >
-                        Abrir <ExternalLink className="size-3.5" />
-                    </a>
-                ) : null,
+            width: '200px',
+            render: (_, row) => (
+                <div className="flex items-center justify-end gap-3 text-sm font-medium">
+                    <Link href={`/forms/${row.id}/respostas`} className="text-primary">
+                        Respostas
+                    </Link>
+                    <Link href={`/forms/${row.id}`} className="text-primary">
+                        Editar
+                    </Link>
+                    {row.publicUrl ? (
+                        <a
+                            href={row.publicUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-primary inline-flex items-center gap-1"
+                        >
+                            Abrir <ExternalLink className="size-3.5" />
+                        </a>
+                    ) : null}
+                </div>
+            ),
         },
     ];
 
@@ -105,6 +117,13 @@ export function FormsTable({ forms }: { forms: FormViewModel[] }) {
                 searchable
                 searchPlaceholder="Buscar formulários..."
                 emptyMessage="Nenhum formulário encontrado"
+                headerAction={
+                    <Button size="sm" asChild>
+                        <Link href="/forms/new">
+                            <Plus className="mr-1.5 size-4" /> Novo Formulário
+                        </Link>
+                    </Button>
+                }
             />
         </div>
     );
