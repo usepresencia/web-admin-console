@@ -1,11 +1,11 @@
-import type { FormSummary } from '@/api/domain/form/Form';
+import type { FormRecord } from '@/api/domain/form/Form';
 import type { FormRepository } from '@/api/domain/form/FormRepository';
+import type { FormAuthor } from './access';
 
 export class GetFormsUseCase {
     constructor(private readonly repo: FormRepository) {}
 
-    async execute(): Promise<FormSummary[]> {
-        const forms = await this.repo.findAll();
-        return [...forms].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    async execute(author: FormAuthor): Promise<FormRecord[]> {
+        return this.repo.list({ authorUid: author.canEditAll ? undefined : author.uid });
     }
 }
