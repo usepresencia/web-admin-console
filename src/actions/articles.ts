@@ -28,6 +28,48 @@ function assertCanManageArticle(
     }
 }
 
+// Batch do Firestore aceita ate 500 operacoes.
+const BATCH_LIMIT = 500;
+
+// Copia comments/saves (e qualquer outra subcollection) pro doc do slug novo num rename.
+async function copySubcollections(
+    from: FirebaseFirestore.DocumentReference,
+    to: FirebaseFirestore.DocumentReference,
+): Promise<void> {
+    const db = getAdminDb();
+    for (const subcollection of await from.listCollections()) {
+        const { docs } = await subcollection.get();
+        for (let i = 0; i < docs.length; i += BATCH_LIMIT) {
+            const batch = db.batch();
+            docs.slice(i, i + BATCH_LIMIT).forEach(doc =>
+                batch.set(to.collection(subcollection.id).doc(doc.id), doc.data()),
+            );
+            await batch.commit();
+        }
+    }
+}
+
+// Best-effort: roda depois da gravacao no Firestore, entao uma falha no Cloudinary so deixa
+// uma imagem orfa (registrada em logs), nunca um artigo quebrado ou meio salvo/apagado.
+async function destroyArticleImages(slug: string, urls: string[]): Promise<void> {
+    await Promise.all(
+        urls.map(async url => {
+            const parsed = parseNewsImageUrl(url, env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME);
+            if ('error' in parsed) return;
+            try {
+                const result = await destroyNewsImage(parsed.publicId);
+                if ('message' in result) throw new Error(result.message);
+            } catch (err) {
+                await logError('articles', 'Falha ao apagar imagem do artigo no Cloudinary', {
+                    slug,
+                    url,
+                    error: err instanceof Error ? err.message : String(err),
+                });
+            }
+        }),
+    );
+}
+
 async function getManageableArticle(slug: string) {
     const session = await assertSession(['INTERNAL_ADMIN', 'COPYWRITE']);
     const ref = getAdminDb().collection(ARTICLES_COLLECTION).doc(slug);
@@ -60,11 +102,8 @@ export async function saveArticle(
 
     if (existingDoc?.exists) {
         assertCanManageArticle(session, existingDoc.data());
-        // Renomear o slug de um artigo já publicado troca o ID do documento: o novo doc
-        // nao existe ainda, entao merge:true nao tem nada pra preservar. publishedAt seria
-        // perdido, e as subcollections comments/saves ficariam orfas presas no slug antigo
-        // apos o delete no fim desta funcao. Mais simples e seguro travar o slug depois de
-        // publicado do que tentar copiar as subcollections.
+        // Artigo publicado tem URL no ar (links, SEO): o slug trava. Rascunho (inclusive um
+        // arquivado) pode trocar: o documento e as subcollections migram pro slug novo.
         if (existingDoc.data()?.status === 'published' && input.slug !== currentSlug) {
             throw new Error('SLUG_LOCKED');
         }
@@ -90,16 +129,27 @@ export async function saveArticle(
 
     const payload = buildArticleDocument(input, { name: authorName, authorTitle });
 
-    const wasAlreadyPublished = existingDoc?.exists && existingDoc.data()?.status === 'published';
+    const existingData = existingDoc?.exists ? existingDoc.data() : undefined;
+    const isRename = Boolean(existingData) && input.slug !== currentSlug;
     // saveCount e o contador publico de "salvos" do news-presencia. buildArticleDocument
     // nao o inclui: se fosse setado incondicionalmente aqui, merge:true nao teria efeito
     // (o campo estaria presente no payload) e todo save do admin zeraria o contador real
     // (ou o perderia de vez, no caso de rename de slug, ja que o doc novo ainda nao existe
     // para o merge preservar nada). Preserva o valor existente, ou 0 para artigo novo.
-    const saveCount = (existingDoc?.data()?.saveCount as number | undefined) ?? 0;
+    const saveCount = (existingData?.saveCount as number | undefined) ?? 0;
+
+    // Rename: subcollections sao copiadas ANTES do doc novo existir. Se a copia falhar, o slug
+    // novo continua livre (sem doc, o SLUG_TAKEN nao dispara) e o save pode ser repetido; a
+    // copia usa os mesmos ids, entao repetir e idempotente. O antigo so sai depois de tudo.
+    if (isRename) {
+        await copySubcollections(db.collection(ARTICLES_COLLECTION).doc(currentSlug), ref);
+    }
 
     await ref.set(
         {
+            // Rename: o doc novo ainda nao existe, entao merge:true nao preserva nada. Leva os
+            // campos do antigo (publishedAt e internos) e o payload sobrescreve o que mudou.
+            ...(isRename ? existingData : {}),
             ...payload,
             saveCount,
             // authorUid identifica o autor de forma estavel (nome/email podem mudar) -
@@ -113,16 +163,26 @@ export async function saveArticle(
             // silenciosamente documentos sem esse campo, por isso NAO pode ser o
             // campo de ordenacao da listagem (rascunhos sumiriam da tabela).
             updatedAt: FieldValue.serverTimestamp(),
-            ...(input.status === 'published' && !wasAlreadyPublished
+            // publishedAt e a data da primeira publicacao e nao muda depois: republicar um
+            // artigo arquivado mantem a data original, e o que registra a mudanca e o updatedAt.
+            ...(input.status === 'published' && !existingData?.publishedAt
                 ? { publishedAt: FieldValue.serverTimestamp() }
                 : {}),
         },
         { merge: true },
     );
 
-    if (currentSlug && currentSlug !== input.slug) {
-        await db.collection(ARTICLES_COLLECTION).doc(currentSlug).delete();
-    }
+    if (isRename) await db.recursiveDelete(db.collection(ARTICLES_COLLECTION).doc(currentSlug));
+
+    // Cada imagem pertence a um unico artigo: o que a versao salva usava e a nova nao usa mais
+    // (capa trocada, bloco removido) vira orfa no Cloudinary e sai aqui, depois da gravacao.
+    const keptUrls = new Set(collectArticleImageUrls(payload.coverImageUrl, payload.content));
+    await destroyArticleImages(
+        input.slug,
+        collectArticleImageUrls(existingData?.coverImageUrl, existingData?.content).filter(
+            url => !keptUrls.has(url),
+        ),
+    );
 
     return { slug: input.slug };
 }
@@ -231,29 +291,13 @@ export async function archiveArticle(slug: string): Promise<void> {
     await ref.update({ status: 'draft', updatedAt: FieldValue.serverTimestamp() });
 }
 
-// Apaga o artigo com as subcollections (comments, saves) e as imagens dele no Cloudinary.
-// As imagens saem depois do documento e em best-effort: uma falha no Cloudinary so deixa
-// uma imagem orfa (registrada em logs), nunca um artigo meio apagado.
+// Apaga o artigo com as subcollections (comments, saves) e as imagens dele no Cloudinary
+// (depois do documento, em best-effort).
 export async function deleteArticle(slug: string): Promise<void> {
     const { ref, data } = await getManageableArticle(slug);
     const imageUrls = collectArticleImageUrls(data?.coverImageUrl, data?.content);
 
     await getAdminDb().recursiveDelete(ref);
 
-    await Promise.all(
-        imageUrls.map(async url => {
-            const parsed = parseNewsImageUrl(url, env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME);
-            if ('error' in parsed) return;
-            try {
-                const result = await destroyNewsImage(parsed.publicId);
-                if ('message' in result) throw new Error(result.message);
-            } catch (err) {
-                await logError('articles', 'Falha ao apagar imagem do artigo no Cloudinary', {
-                    slug,
-                    url,
-                    error: err instanceof Error ? err.message : String(err),
-                });
-            }
-        }),
-    );
+    await destroyArticleImages(slug, imageUrls);
 }
