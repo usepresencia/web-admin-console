@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.32](https://github.com/usepresencia/web-admin-console/compare/v0.0.31...v0.0.32) (2026-09-28)
+
+### Features
+
+- **articles:** add YouTube video block to article editor ([4aa7303](https://github.com/usepresencia/web-admin-console/commit/4aa730350bfab33d3362bb9403b814600032cdfe))
+- **articles:** autofill video title, source and date from YouTube Data API ([aa7672e](https://github.com/usepresencia/web-admin-console/commit/aa7672ee48600f72838b674b9ee6f910d8bea3c4))
+- **articles:** require source on video blocks ([0778f6c](https://github.com/usepresencia/web-admin-console/commit/0778f6c6d66dd92dd42a73d7c9e0fc94dcdabdb5))
+
+### Bug Fixes
+
+- **articles:** show session expired message when saving after timeout ([6e3952a](https://github.com/usepresencia/web-admin-console/commit/6e3952aaf88f00d2c85f4dc3d512b3492e14f462))
+
 ### [0.0.31](https://github.com/useagendaflow/web-admin-console/compare/v0.0.30...v0.0.31) (2026-08-28)
 
 ### Bug Fixes
