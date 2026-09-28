@@ -13,6 +13,7 @@ const schema = z
         // External service URLs
         WEB_PRESENCIA_URL: z.string().url(),
         API_PRESENCIA_URL: z.string().url().optional(),
+        FORMS_PUBLIC_URL: z.string().url().default('https://forms.presencia.com.br'),
 
         // Cloudinary (image upload)
         CLOUDINARY_API_KEY: z.string().min(1),
