@@ -19,6 +19,10 @@ const schema = z
         CLOUDINARY_API_SECRET: z.string().min(1),
         NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: z.string().min(1),
 
+        // YouTube Data API v3 (autopreenchimento do bloco de video). Opcional: sem ela,
+        // titulo/fonte/data sao preenchidos a mao.
+        YOUTUBE_API_KEY: z.string().min(1).optional(),
+
         // Dev only — ignored when NODE_ENV=production
         DEV_AUTH_BYPASS: z.literal('true').optional(),
     })

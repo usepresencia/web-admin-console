@@ -19,6 +19,7 @@ export function calculateReadingTimeMinutes(blocks: ContentBlock[]): number {
             case 'definition':
                 return total + countWords(block.title) + countWords(block.text);
             case 'image':
+            case 'video':
                 return total + (block.caption ? countWords(block.caption) : 0);
             default:
                 return total;

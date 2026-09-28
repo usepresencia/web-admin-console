@@ -1,5 +1,6 @@
 import { calculateReadingTimeMinutes } from './calculateReadingTime';
 import type { ArticleStatus, ContentBlock } from './types';
+import { isValidYoutubeId } from './youtube';
 
 export interface ArticleFormInput {
     title: string;
@@ -17,7 +18,14 @@ export interface AuthorInfo {
     authorTitle: string;
 }
 
+// O editor ja bloqueia o save com video sem link valido; isto e a defesa do lado do servidor
+// (saveArticle e server action): o schema do news-presencia rejeitaria o artigo inteiro.
+function dropIncompleteVideoBlocks(blocks: ContentBlock[]): ContentBlock[] {
+    return blocks.filter(block => block.type !== 'video' || isValidYoutubeId(block.youtubeId));
+}
+
 export function buildArticleDocument(input: ArticleFormInput, author: AuthorInfo) {
+    const content = dropIncompleteVideoBlocks(input.content);
     return {
         title: input.title,
         excerpt: input.excerpt,
@@ -26,8 +34,8 @@ export function buildArticleDocument(input: ArticleFormInput, author: AuthorInfo
         coverImageAlt: input.coverImageAlt,
         authorName: author.name,
         authorRole: author.authorTitle,
-        readingTimeMinutes: calculateReadingTimeMinutes(input.content),
+        readingTimeMinutes: calculateReadingTimeMinutes(content),
         status: input.status,
-        content: input.content,
+        content,
     };
 }

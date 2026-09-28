@@ -6,6 +6,7 @@ import { useMemo, useState, useTransition } from 'react';
 import { calculateReadingTimeMinutes } from '../_utils/calculateReadingTime';
 import { slugify } from '../_utils/slugify';
 import type { ArticleListItem, ContentBlock } from '../_utils/types';
+import { validateVideoBlocks } from '../_utils/validateVideoBlocks';
 
 export interface ArticleDraft {
     title: string;
@@ -62,6 +63,8 @@ export function useArticleEditor(initial?: Partial<ArticleDraft> & { currentSlug
         if (!draft.slug.trim()) return setError('Slug é obrigatório.');
         if (!draft.category) return setError('Selecione uma categoria.');
         if (!draft.coverImageUrl) return setError('Imagem de capa é obrigatória.');
+        const videoError = validateVideoBlocks(draft.content);
+        if (videoError) return setError(videoError);
 
         const available = await checkSlugAvailable(draft.slug, initial?.currentSlug);
         if (!available) return setError('Esse slug já está em uso por outro artigo.');

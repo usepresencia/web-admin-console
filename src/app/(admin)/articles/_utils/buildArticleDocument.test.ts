@@ -23,4 +23,29 @@ describe('buildArticleDocument', () => {
         expect(doc.status).toBe('draft');
         expect(doc).not.toHaveProperty('saveCount');
     });
+
+    it('descarta blocos de video sem youtubeId valido (o news-presencia rejeitaria o artigo inteiro)', () => {
+        const doc = buildArticleDocument(
+            {
+                title: 'Título',
+                slug: 'titulo',
+                category: 'Marketing',
+                excerpt: 'Resumo',
+                coverImageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/x.jpg',
+                coverImageAlt: 'Alt',
+                content: [
+                    { type: 'video', youtubeId: '', title: 'Ainda sem link', source: 'x' },
+                    { type: 'paragraph', text: 'Texto.' },
+                    { type: 'video', youtubeId: 'aqz-KE-bpKQ', title: 'Demo', source: 'x' },
+                ],
+                status: 'draft',
+            },
+            { name: 'Ana Souza', authorTitle: 'Redatora Editorial' },
+        );
+
+        expect(doc.content).toEqual([
+            { type: 'paragraph', text: 'Texto.' },
+            { type: 'video', youtubeId: 'aqz-KE-bpKQ', title: 'Demo', source: 'x' },
+        ]);
+    });
 });

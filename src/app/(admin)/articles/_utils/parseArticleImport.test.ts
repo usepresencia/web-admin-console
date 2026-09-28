@@ -13,17 +13,51 @@ const VALID_JSON = JSON.stringify({
         { type: 'quote', text: 'As faltas caíram pela metade.', author: 'Cliente Presencia' },
         { type: 'definition', icon: '📌', title: 'Regra prática', text: 'Confirme com 24h.' },
         { type: 'image', url: '', alt: 'Agenda aberta no celular' },
+        {
+            type: 'video',
+            youtubeId: 'aqz-KE-bpKQ',
+            title: 'Demonstração',
+            source: 'Blender Foundation',
+        },
     ],
 });
 
 describe('parseArticleImportJson', () => {
-    it('aceita um JSON valido com os cinco tipos de bloco', () => {
+    it('aceita um JSON valido com os seis tipos de bloco', () => {
         const result = parseArticleImportJson(VALID_JSON);
         expect('data' in result).toBe(true);
         if ('data' in result) {
             expect(result.data.title).toBe('Como confirmar agendamentos reduz faltas');
-            expect(result.data.content).toHaveLength(5);
+            expect(result.data.content).toHaveLength(6);
         }
+    });
+
+    it('rejeita bloco video com youtubeId invalido', () => {
+        const invalid = JSON.parse(VALID_JSON);
+        invalid.content = [{ type: 'video', youtubeId: 'nao-e-id', title: 'x', source: 'y' }];
+        const result = parseArticleImportJson(JSON.stringify(invalid));
+        expect(result).toEqual({ error: 'Bloco 1 do conteúdo é inválido.' });
+    });
+
+    it('aceita data opcional no bloco video e rejeita formato invalido', () => {
+        const base = JSON.parse(VALID_JSON);
+        const video = { type: 'video', youtubeId: 'aqz-KE-bpKQ', title: 'x', source: 'y' };
+
+        base.content = [{ ...video, publishedAt: '2014-11-10' }];
+        const ok = parseArticleImportJson(JSON.stringify(base));
+        expect('data' in ok && ok.data.content[0]).toEqual({ ...video, publishedAt: '2014-11-10' });
+
+        base.content = [{ ...video, publishedAt: '10/11/2014' }];
+        expect(parseArticleImportJson(JSON.stringify(base))).toEqual({
+            error: 'Bloco 1 do conteúdo é inválido.',
+        });
+    });
+
+    it('rejeita bloco video sem fonte', () => {
+        const invalid = JSON.parse(VALID_JSON);
+        invalid.content = [{ type: 'video', youtubeId: 'aqz-KE-bpKQ', title: 'x', source: '' }];
+        const result = parseArticleImportJson(JSON.stringify(invalid));
+        expect(result).toEqual({ error: 'Bloco 1 do conteúdo é inválido.' });
     });
 
     it('rejeita JSON malformado', () => {
@@ -42,7 +76,7 @@ describe('parseArticleImportJson', () => {
         const invalid = JSON.parse(VALID_JSON);
         invalid.content.push({ type: 'list', items: ['a', 'b'] });
         const result = parseArticleImportJson(JSON.stringify(invalid));
-        expect(result).toEqual({ error: 'Bloco 6 do conteúdo é inválido.' });
+        expect(result).toEqual({ error: 'Bloco 7 do conteúdo é inválido.' });
     });
 
     it('rejeita campo obrigatorio ausente', () => {

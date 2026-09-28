@@ -20,4 +20,18 @@ describe('calculateReadingTimeMinutes', () => {
         // 8 palavras / 200 wpm = 0.04 -> arredonda pra cima -> minimo 1
         expect(calculateReadingTimeMinutes(blocks)).toBe(1);
     });
+
+    it('conta apenas a legenda do bloco video', () => {
+        const caption = Array.from({ length: 201 }, () => 'palavra').join(' ');
+        const blocks: ContentBlock[] = [
+            {
+                type: 'video',
+                youtubeId: 'aqz-KE-bpKQ',
+                title: 'titulo nao conta',
+                source: 'fonte nao conta',
+                caption,
+            },
+        ];
+        expect(calculateReadingTimeMinutes(blocks)).toBe(2);
+    });
 });
