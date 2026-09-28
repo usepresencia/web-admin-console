@@ -1,11 +1,14 @@
 'use client';
 
 import { checkSlugAvailable, saveArticle, type ArticleFormInput } from '@/actions/articles';
+import { deleteCloudinaryImage } from '@/lib/_utils/cloudinary';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { isSessionExpired, SESSION_EXPIRED_MESSAGE } from '@/lib/auth/sessionExpiry';
 import { useRouter } from 'next/navigation';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { calculateReadingTimeMinutes } from '../_utils/calculateReadingTime';
+import { collectArticleImageUrls } from '../_utils/collectArticleImageUrls';
+import { discardedUploads } from '../_utils/discardedUploads';
 import { slugify } from '../_utils/slugify';
 import type { ArticleListItem, ContentBlock } from '../_utils/types';
 import { validateVideoBlocks } from '../_utils/validateVideoBlocks';
@@ -41,6 +44,20 @@ export function useArticleEditor(initial?: Partial<ArticleDraft> & { currentSlug
     // clique ficava sem feedback enquanto o slug era checado. No sucesso fica ligado ate a
     // navegacao pra /articles desmontar o editor.
     const [savingStatus, setSavingStatus] = useState<'draft' | 'published' | null>(null);
+
+    // Imagens ja salvas no artigo (so o save as apaga) e as do rascunho na ultima mudanca.
+    const persistedImages = useRef(
+        new Set(collectArticleImageUrls(initial?.coverImageUrl, initial?.content)),
+    );
+    const previousImages = useRef([...persistedImages.current]);
+    useEffect(() => {
+        const current = collectArticleImageUrls(draft.coverImageUrl, draft.content);
+        discardedUploads(previousImages.current, current, persistedImages.current).forEach(url =>
+            // Best-effort: uma falha so deixa a imagem orfa, nao atrapalha a edicao.
+            deleteCloudinaryImage(url).catch(() => undefined),
+        );
+        previousImages.current = current;
+    }, [draft.coverImageUrl, draft.content]);
 
     const readingTimeMinutes = useMemo(
         () => calculateReadingTimeMinutes(draft.content),
