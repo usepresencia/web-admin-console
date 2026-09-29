@@ -18,11 +18,14 @@ export function ResponseDocument({
             data-print-area
             className="bg-card mx-auto w-full max-w-[210mm] rounded-xl p-10 shadow-sm print:rounded-none print:p-0 print:shadow-none"
         >
-            <header className="border-border mb-8 border-b pb-6">
-                <p className="text-muted-foreground text-xs tracking-wide uppercase">
-                    Resposta de formulário
-                </p>
-                <h1 className="text-foreground mt-1 text-2xl font-bold">{formTitle}</h1>
+            <header className="mb-8">
+                <div className="flex items-baseline justify-between gap-6 border-b border-[hsl(var(--document-rule))] pb-4 text-sm font-bold tracking-wide uppercase">
+                    <span className="text-primary shrink-0">Grupo Presencia - Uso interno</span>
+                    <span className="text-muted-foreground truncate text-right">
+                        Resposta · {formTitle}
+                    </span>
+                </div>
+                <h1 className="text-foreground mt-8 text-2xl font-bold">{formTitle}</h1>
                 <p className="text-muted-foreground mt-2 text-sm">
                     {formId} · Enviada em {formatDateTimeSaoPaulo(response.submittedAt)} (horário de
                     Brasília)

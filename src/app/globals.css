@@ -144,6 +144,8 @@
         --brand-primary-dark: 21 91% 40%;
         --brand-success: 142 72% 33%;
         --brand-success-light: 138 76% 93%;
+        /* Linha bege dos documentos internos (cabeçalho do PDF). */
+        --document-rule: 39 35% 83%;
 
         --shadow-card: 0 1px 3px hsl(228 30% 8% / 0.06), 0 4px 12px hsl(228 30% 8% / 0.03);
         --shadow-elevated: 0 4px 16px hsl(228 30% 8% / 0.08), 0 8px 32px hsl(228 30% 8% / 0.04);
