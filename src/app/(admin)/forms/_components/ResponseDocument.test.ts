@@ -50,6 +50,7 @@ describe('ResponseDocument', () => {
         expect(footer).toContain('border-[hsl(var(--document-rule))]');
         expect(footer).toContain('text-[7.5pt]');
         expect(footer).toContain('px-2');
+        expect(footer).toMatch(/<footer class="[^"]*text-center/);
         expect(footer).toContain('Documento confidencial · Uso estratégico interno · Clínica Demo');
         expect(footer).toContain('v2 · utm_source: instagram');
         expect(footer).not.toContain('utm_medium');

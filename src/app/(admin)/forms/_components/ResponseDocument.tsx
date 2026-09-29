@@ -49,7 +49,9 @@ export function ResponseDocument({
                     </li>
                 ))}
             </ol>
-            <footer className={`text-muted-foreground mt-10 space-y-1 border-t pt-4 ${band}`}>
+            <footer
+                className={`text-muted-foreground mt-10 space-y-1 border-t pt-4 text-center ${band}`}
+            >
                 <p>Documento confidencial · Uso estratégico interno · {tenantName}</p>
                 <p>
                     {source
