@@ -3,6 +3,7 @@
 import type { FormRecord } from '@/api/domain/form/Form';
 import type { FormContentInput } from '@/api/domain/form/formContent';
 import { Input } from '@/lib/_components/ui/input';
+import { UnderlineTabs, type TabOption } from '@/lib/_components/UnderlineTabs';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
@@ -12,6 +13,11 @@ import { FormSidePanel } from './FormSidePanel';
 import { QuestionList } from './QuestionList';
 
 type ViewMode = 'edit' | 'preview';
+
+const VIEW_TABS: TabOption<ViewMode>[] = [
+    { id: 'edit', label: 'Editar' },
+    { id: 'preview', label: 'Prévia' },
+];
 
 // Mesmo padding do Input, para o texto de todos os campos começar na mesma coluna.
 const textareaClass = 'border-input bg-background w-full rounded-md border px-3 py-2 text-sm';
@@ -43,13 +49,6 @@ export function FormEditor({
     const setEnding = (patch: Partial<FormContentInput['ending']>) =>
         setContent(c => ({ ...c, ending: { ...c.ending, ...patch } }));
 
-    const tabClass = (mode: ViewMode) =>
-        `-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
-            view === mode
-                ? 'border-accent text-accent'
-                : 'text-muted-foreground hover:text-foreground border-transparent'
-        }`;
-
     return (
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-6">
             <div className="min-w-0 space-y-4">
@@ -59,22 +58,12 @@ export function FormEditor({
                 >
                     <ArrowLeft className="size-3.5" /> Formulários
                 </Link>
-                <div className="border-border flex gap-1 border-b">
-                    <button
-                        type="button"
-                        onClick={() => setView('edit')}
-                        className={tabClass('edit')}
-                    >
-                        Editar
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => setView('preview')}
-                        className={tabClass('preview')}
-                    >
-                        Prévia
-                    </button>
-                </div>
+                <UnderlineTabs<ViewMode>
+                    variant="compact"
+                    options={VIEW_TABS}
+                    value={view}
+                    onChange={setView}
+                />
 
                 {view === 'edit' ? (
                     <div className="space-y-4">

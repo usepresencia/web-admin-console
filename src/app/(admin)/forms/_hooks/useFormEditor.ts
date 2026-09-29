@@ -5,17 +5,12 @@ import type { FormRecord, FormStatus } from '@/api/domain/form/Form';
 import type { FormContentInput } from '@/api/domain/form/formContent';
 import { toSaoPauloDate } from '@/api/domain/form/formRules';
 import { useAuth } from '@/lib/auth/AuthContext';
-import { isSessionExpired, SESSION_EXPIRED_MESSAGE } from '@/lib/auth/sessionExpiry';
+import { actionFailureMessage } from '@/lib/auth/sessionExpiry';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition, type SetStateAction } from 'react';
 import { newFormContent } from '../_utils/questionFactory';
 
-// Em produção o Next esconde a mensagem do erro da action; o expiresAt do token diz se a
-// sessão venceu. Só é consultado depois de uma falha, como no editor de artigos.
-function failureMessage(expiresAt: number): string {
-    if (isSessionExpired(expiresAt)) return SESSION_EXPIRED_MESSAGE;
-    return 'Não foi possível salvar o formulário. Tente de novo.';
-}
+const SAVE_FAILED = 'Não foi possível salvar o formulário. Tente de novo.';
 
 export function useFormEditor(record?: FormRecord) {
     const router = useRouter();
@@ -52,7 +47,7 @@ export function useFormEditor(record?: FormRecord) {
                     router.push(`/forms/${result.id}`);
                 }
             } catch {
-                setIssues([failureMessage(expiresAt)]);
+                setIssues([actionFailureMessage(expiresAt, SAVE_FAILED)]);
             }
         });
     }
@@ -65,7 +60,7 @@ export function useFormEditor(record?: FormRecord) {
                 await closeForm(record.id);
                 router.refresh();
             } catch {
-                setIssues([failureMessage(expiresAt)]);
+                setIssues([actionFailureMessage(expiresAt, SAVE_FAILED)]);
             }
         });
     }

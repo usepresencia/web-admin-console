@@ -1,5 +1,6 @@
 'use client';
 
+import { UnderlineTabs, type TabOption } from '@/lib/_components/UnderlineTabs';
 import { Button } from '@/lib/_components/ui/button';
 import { Input } from '@/lib/_components/ui/input';
 import { Label } from '@/lib/_components/ui/label';
@@ -24,6 +25,11 @@ import { ImageUploadField } from './ImageUploadField';
 import { ImportArticleJsonDialog } from './ImportArticleJsonDialog';
 
 type ViewMode = 'edit' | 'preview';
+
+const VIEW_TABS: TabOption<ViewMode>[] = [
+    { id: 'edit', label: 'Editar' },
+    { id: 'preview', label: 'Preview' },
+];
 
 export function ArticleEditor({
     initial,
@@ -73,30 +79,12 @@ export function ArticleEditor({
                     <ArrowLeft className="size-3.5" /> Meus Artigos
                 </Link>
 
-                <div className="border-border flex gap-1 border-b">
-                    <button
-                        type="button"
-                        onClick={() => setView('edit')}
-                        className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
-                            view === 'edit'
-                                ? 'border-accent text-accent'
-                                : 'text-muted-foreground hover:text-foreground border-transparent'
-                        }`}
-                    >
-                        Editar
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => setView('preview')}
-                        className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
-                            view === 'preview'
-                                ? 'border-accent text-accent'
-                                : 'text-muted-foreground hover:text-foreground border-transparent'
-                        }`}
-                    >
-                        Preview
-                    </button>
-                </div>
+                <UnderlineTabs<ViewMode>
+                    variant="compact"
+                    options={VIEW_TABS}
+                    value={view}
+                    onChange={setView}
+                />
 
                 <div className="bg-card rounded-2xl p-6 md:p-8">
                     {view === 'edit' ? (
