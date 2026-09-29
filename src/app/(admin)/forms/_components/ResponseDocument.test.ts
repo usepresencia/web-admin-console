@@ -67,12 +67,17 @@ describe('ResponseDocument', () => {
         expect(footer).not.toContain('utm_source');
     });
 
-    it('na impressão, cabeçalho e rodapé ficam fixos em toda página, com espaço reservado', () => {
-        const header = /<header[\s\S]*?<\/header>/.exec(html)?.[0] ?? '';
-        expect(header).toMatch(/<header class="[^"]*print:fixed[^"]*print:top-0/);
-        expect(header).not.toContain('<h1');
-        expect(footerOf(html)).toMatch(/<footer class="[^"]*print:fixed[^"]*print:bottom-0/);
-        expect(html).toMatch(/<thead>[\s\S]*data-print-spacer="header"[\s\S]*<\/thead>/);
-        expect(html).toMatch(/<tfoot>[\s\S]*data-print-spacer="footer"[\s\S]*<\/tfoot>/);
+    it('folha A4 com margens ABNT: o corpo vai em colunas do tamanho da área útil', () => {
+        expect(html).toMatch(/width:794px;height:1123px/);
+        expect(html).toMatch(/column-width:605px/);
+        expect(html).toMatch(/height:934px/);
+        expect(html).toMatch(/<li class="[^"]*break-inside-avoid/);
+        expect(html).toContain('Página 1 de 1');
+    });
+
+    it('impressão usa as mesmas folhas, uma por página, e esconde o visualizador', () => {
+        expect(html).toMatch(/data-print-pages="true"[^>]*class="[^"]*hidden[^"]*print:block/);
+        expect(html).toMatch(/data-viewer="true"[^>]*class="[^"]*print:hidden/);
+        expect(html).toMatch(/break-after:page/);
     });
 });

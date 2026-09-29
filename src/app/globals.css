@@ -195,7 +195,7 @@
 @media print {
     @page {
         size: A4;
-        /* ABNT: topo e esquerda 3cm, direita e rodapé 2cm. */
-        margin: 3cm 2cm 2cm 3cm;
+        /* As margens ABNT fazem parte da folha (forms/_utils/documentLayout.ts). */
+        margin: 0;
     }
 }
