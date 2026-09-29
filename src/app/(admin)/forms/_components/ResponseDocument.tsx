@@ -33,8 +33,7 @@ export function ResponseDocument({
                 </div>
                 <h1 className="text-foreground mt-8 text-2xl font-bold">{formTitle}</h1>
                 <p className="text-muted-foreground mt-2 text-sm">
-                    {formId} · Enviada em {formatDateTimeSaoPaulo(response.submittedAt)} (horário de
-                    Brasília)
+                    {formId} · Enviada em {formatDateTimeSaoPaulo(response.submittedAt)}
                 </p>
             </header>
             <ol className="space-y-5">

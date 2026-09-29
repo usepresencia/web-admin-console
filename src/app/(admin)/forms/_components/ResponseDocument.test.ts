@@ -42,6 +42,7 @@ describe('ResponseDocument', () => {
 
     it('mantém título, data em Brasília e as respostas', () => {
         expect(html).toContain('29/09/2026 14:30');
+        expect(html).not.toContain('horário de Brasília');
         expect(html).toContain('Ana');
     });
 
