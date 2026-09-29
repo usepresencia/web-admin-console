@@ -4,7 +4,13 @@ import type { FormStatus } from '@/api/domain/form/Form';
 import type { FormViewModel } from '@/api/presentation/form/FormViewModel';
 import { Button } from '@/lib/_components/ui/button';
 import { DataTable, type DataTableColumn } from '@/lib/_components/ui/data-table';
-import { ExternalLink, Plus } from 'lucide-react';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/lib/_components/ui/dropdown-menu';
+import { ExternalLink, Inbox, MoreVertical, Pencil, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { FormStatusBadge } from './FormStatusBadge';
@@ -66,26 +72,41 @@ export function FormsTable({ forms }: { forms: FormViewModel[] }) {
         {
             key: 'id',
             header: '',
-            width: '200px',
+            width: '48px',
+            // Mesmo menu de ações da lista de artigos.
             render: (_, row) => (
-                <div className="flex items-center justify-end gap-3 text-sm font-medium">
-                    <Link href={`/forms/${row.id}/respostas`} className="text-primary">
-                        Respostas
-                    </Link>
-                    <Link href={`/forms/${row.id}`} className="text-primary">
-                        Editar
-                    </Link>
-                    {row.publicUrl ? (
-                        <a
-                            href={row.publicUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-primary inline-flex items-center gap-1"
+                <DropdownMenu modal={false}>
+                    <DropdownMenuTrigger asChild>
+                        <button
+                            className="text-muted-foreground hover:text-foreground rounded p-1"
+                            aria-label={`Ações do formulário ${row.title}`}
                         >
-                            Abrir <ExternalLink className="size-3.5" />
-                        </a>
-                    ) : null}
-                </div>
+                            <MoreVertical className="size-4" />
+                        </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                        <DropdownMenuItem asChild>
+                            <Link href={`/forms/${row.id}/respostas`}>
+                                <Inbox className="mr-2 size-4" />
+                                Respostas
+                            </Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem asChild>
+                            <Link href={`/forms/${row.id}`}>
+                                <Pencil className="mr-2 size-4" />
+                                Editar
+                            </Link>
+                        </DropdownMenuItem>
+                        {row.publicUrl ? (
+                            <DropdownMenuItem asChild>
+                                <a href={row.publicUrl} target="_blank" rel="noopener noreferrer">
+                                    <ExternalLink className="mr-2 size-4" />
+                                    Abrir
+                                </a>
+                            </DropdownMenuItem>
+                        ) : null}
+                    </DropdownMenuContent>
+                </DropdownMenu>
             ),
         },
     ];
