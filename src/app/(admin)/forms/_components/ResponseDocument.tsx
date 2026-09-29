@@ -5,6 +5,7 @@ import { formatDateTimeSaoPaulo } from '@/api/presentation/form/formatDate';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { A4, ABNT, CONTENT, FOOTER_BOTTOM, HEADER_TOP, pageCount } from '../_utils/documentLayout';
+import { FLIP_MS, flipLayers, startFlip, type Flip, type FlipDirection } from '../_utils/pageFlip';
 
 // Faixa de cabeçalho e rodapé do documento: linha bege, Outfit 7.5pt e um pequeno recuo nas pontas.
 const band =
@@ -145,6 +146,7 @@ export function ResponseDocument({
     const viewerRef = useRef<HTMLDivElement>(null);
     const measureRef = useRef<HTMLDivElement>(null);
     const [page, setPage] = useState(0);
+    const [flip, setFlip] = useState<Flip | null>(null);
     const [total, setTotal] = useState(1);
     const [scale, setScale] = useState(1);
 
@@ -164,7 +166,25 @@ export function ResponseDocument({
         return () => observer.disconnect();
     }, []);
 
+    useEffect(() => {
+        if (!flip?.active) return;
+        const timer = setTimeout(() => setFlip(null), FLIP_MS);
+        return () => clearTimeout(timer);
+    }, [flip?.active]);
+
     const current = Math.min(page, total - 1);
+
+    function turn(dir: FlipDirection) {
+        const next = startFlip(current, total, dir);
+        if (!next || flip) return;
+        setPage(next.to);
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        setFlip(next);
+        // Dois quadros: o primeiro pinta a posição inicial, o segundo liga a transição.
+        requestAnimationFrame(() =>
+            requestAnimationFrame(() => setFlip(f => (f ? { ...f, active: true } : null))),
+        );
+    }
     const header = <DocumentHeader formId={formId} />;
     const footer = (
         <DocumentFooter
@@ -186,30 +206,74 @@ export function ResponseDocument({
                     <button
                         type="button"
                         aria-label="Página anterior"
-                        disabled={current === 0}
-                        onClick={() => setPage(current - 1)}
+                        disabled={current === 0 || flip !== null}
+                        onClick={() => turn('prev')}
                         className="text-muted-foreground hover:text-foreground p-2 disabled:opacity-20"
                     >
                         <ChevronLeft className="size-6" />
                     </button>
                     <div
-                        className="shadow-md"
+                        className="relative"
                         style={{ width: A4.width * scale, height: A4.height * scale }}
                     >
-                        <div style={{ transform: `scale(${scale})`, transformOrigin: 'top left' }}>
-                            <Sheet
-                                pageIndex={current}
-                                header={header}
-                                footer={footer}
-                                body={body}
-                            />
+                        {/* Folhas seguintes aparecendo por trás, como numa pilha de papel. */}
+                        {current + 2 < total ? (
+                            <div className="absolute inset-0 translate-1.5 bg-white shadow-sm" />
+                        ) : null}
+                        {current + 1 < total ? (
+                            <div className="absolute inset-0 translate-0.5 bg-white shadow-md" />
+                        ) : null}
+                        <div className="absolute inset-0 shadow-md" style={{ perspective: 2500 }}>
+                            <div
+                                className="relative"
+                                style={{
+                                    width: A4.width,
+                                    height: A4.height,
+                                    transform: `scale(${scale})`,
+                                    transformOrigin: 'top left',
+                                    transformStyle: 'preserve-3d',
+                                }}
+                            >
+                                {flip ? (
+                                    <>
+                                        <Sheet
+                                            pageIndex={flipLayers(flip).under}
+                                            header={header}
+                                            footer={footer}
+                                            body={body}
+                                            style={{ position: 'absolute', inset: 0 }}
+                                        />
+                                        <Sheet
+                                            pageIndex={flipLayers(flip).over}
+                                            header={header}
+                                            footer={footer}
+                                            body={body}
+                                            style={{
+                                                position: 'absolute',
+                                                inset: 0,
+                                                zIndex: 10,
+                                                transformOrigin: 'left center',
+                                                transform: flipLayers(flip).transform,
+                                                transition: `transform ${FLIP_MS}ms cubic-bezier(0.4, 0, 0.2, 1)`,
+                                            }}
+                                        />
+                                    </>
+                                ) : (
+                                    <Sheet
+                                        pageIndex={current}
+                                        header={header}
+                                        footer={footer}
+                                        body={body}
+                                    />
+                                )}
+                            </div>
                         </div>
                     </div>
                     <button
                         type="button"
                         aria-label="Próxima página"
-                        disabled={current >= total - 1}
-                        onClick={() => setPage(current + 1)}
+                        disabled={current >= total - 1 || flip !== null}
+                        onClick={() => turn('next')}
                         className="text-muted-foreground hover:text-foreground p-2 disabled:opacity-20"
                     >
                         <ChevronRight className="size-6" />
