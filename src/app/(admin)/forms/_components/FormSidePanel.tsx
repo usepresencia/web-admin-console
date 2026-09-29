@@ -2,7 +2,7 @@
 
 import type { FormRecord, FormStatus } from '@/api/domain/form/Form';
 import type { FormContentInput } from '@/api/domain/form/formContent';
-import { effectiveStatus, toSaoPauloDate } from '@/api/domain/form/formRules';
+import { toSaoPauloDate } from '@/api/domain/form/formRules';
 import { formatDateTimeSaoPaulo } from '@/api/presentation/form/formatDate';
 import { Button } from '@/lib/_components/ui/button';
 import { ConfirmationDialog } from '@/lib/_components/ui/confirmation-dialog';
@@ -17,7 +17,7 @@ import {
 } from '@/lib/_components/ui/select';
 import { Check, Copy, Rocket } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { saveStatusFor } from '../_utils/saveStatus';
+import { editorStatus } from '../_utils/editorStatus';
 import { FormStatusBadge } from './FormStatusBadge';
 import { ImportFormJsonDialog } from './ImportFormJsonDialog';
 
@@ -55,7 +55,7 @@ export function FormSidePanel({
     const [confirmOpen, setConfirmOpen] = useState(false);
     const [copied, setCopied] = useState(false);
     const stored: FormStatus = record?.status ?? 'draft';
-    const status = record ? effectiveStatus(record, now) : 'draft';
+    const status = editorStatus(record, now);
     const publicUrl = record ? `${publicBaseUrl.replace(/\/$/, '')}/${record.id}` : null;
 
     async function copyLink() {
@@ -85,7 +85,7 @@ export function FormSidePanel({
                             variant="outline"
                             size="sm"
                             disabled={isPending}
-                            onClick={() => onSave(saveStatusFor(record, now))}
+                            onClick={() => onSave(status)}
                         >
                             Salvar
                         </Button>

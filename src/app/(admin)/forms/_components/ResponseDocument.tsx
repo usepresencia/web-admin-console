@@ -18,10 +18,7 @@ export function ResponseDocument({
 }) {
     const source = response.meta.utm?.utm_source;
     return (
-        <article
-            data-print-area
-            className="bg-card mx-auto w-full max-w-[210mm] rounded-xl p-10 shadow-sm print:rounded-none print:p-0 print:shadow-none"
-        >
+        <article className="bg-card mx-auto w-full max-w-[210mm] rounded-xl p-10 shadow-sm print:rounded-none print:p-0 print:shadow-none">
             {/*
               Impressão: cabeçalho e rodapé ficam fixos e o navegador os repete em toda página. O
               thead e o tfoot vazios também se repetem e reservam a altura deles, para o texto não

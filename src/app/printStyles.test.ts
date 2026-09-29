@@ -6,10 +6,9 @@ const read = (file: string) => readFileSync(path.join(process.cwd(), file), 'utf
 
 // Não há navegador nos testes deste repo: estes checam a estrutura que faz o PDF sair inteiro.
 describe('impressão da resposta em PDF', () => {
-    it('o CSS global não esconde a página inteira nem tira a folha do fluxo', () => {
+    it('o CSS global não esconde a página inteira', () => {
         const css = read('src/app/globals.css');
         expect(css).not.toMatch(/body \*\s*\{\s*visibility:\s*hidden/);
-        expect(css).not.toMatch(/\[data-print-area\]\s*\{[^}]*position:\s*absolute/);
     });
 
     it('o layout solta a altura fixa e o overflow na impressão e esconde menu e cabeçalho', () => {

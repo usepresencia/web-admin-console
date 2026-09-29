@@ -1,19 +1,19 @@
 import { deleteApp, initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { describe, expect, it } from 'vitest';
-import { FirestoreFormRepository } from './FirestoreFormRepository';
+import { FormRepositoryImpl } from './FormRepositoryImpl';
 
 const emulator = process.env.FIRESTORE_EMULATOR_HOST;
 
 // Só roda com o emulador (npm run dev do news-presencia): grava de verdade no Firestore local.
-describe.skipIf(!emulator)('FirestoreFormRepository no emulador', () => {
+describe.skipIf(!emulator)('FormRepositoryImpl no emulador', () => {
     it('cria, atualiza na transação e lê de volta com as datas gravadas', async () => {
         const app = initializeApp(
             { projectId: process.env.FIREBASE_PROJECT_ID ?? 'demo-forms' },
             `forms-it-${Date.now()}`,
         );
         const db = getFirestore(app);
-        const repo = new FirestoreFormRepository(db);
+        const repo = new FormRepositoryImpl(db);
         const id = `it${Date.now().toString(36).slice(-6)}`;
         await repo.create({
             id,

@@ -12,7 +12,6 @@ import { canAccessForm, type FormAuthor } from './access';
 import { formatContentIssues } from './formatContentIssues';
 
 export interface SaveFormInput {
-    /** Ausente ao criar. */
     id?: string;
     /** Vem do navegador: validado aqui antes de qualquer gravação. */
     content: unknown;

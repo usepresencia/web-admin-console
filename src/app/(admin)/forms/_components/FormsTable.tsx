@@ -73,7 +73,6 @@ export function FormsTable({ forms }: { forms: FormViewModel[] }) {
             key: 'id',
             header: '',
             width: '48px',
-            // Mesmo menu de ações da lista de artigos.
             render: (_, row) => (
                 <DropdownMenu modal={false}>
                     <DropdownMenuTrigger asChild>

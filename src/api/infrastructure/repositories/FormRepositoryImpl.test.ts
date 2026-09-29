@@ -1,6 +1,6 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import { describe, expect, it, vi } from 'vitest';
-import { FirestoreFormRepository, FORMS_LIST_LIMIT } from './FirestoreFormRepository';
+import { FormRepositoryImpl, FORMS_LIST_LIMIT } from './FormRepositoryImpl';
 
 function fakeDb() {
     const docGet = vi.fn(async () => ({ exists: false, data: () => undefined }));
@@ -39,10 +39,10 @@ function fakeDb() {
     return { db: db as unknown as Firestore, forms, responses, docGet, countGet, txUpdate };
 }
 
-describe('FirestoreFormRepository', () => {
+describe('FormRepositoryImpl', () => {
     it('update grava na transação e não relê o documento depois', async () => {
         const { db, docGet, countGet, txUpdate } = fakeDb();
-        await new FirestoreFormRepository(db).update('aaaa1111', () => ({ status: 'closed' }));
+        await new FormRepositoryImpl(db).update('aaaa1111', () => ({ status: 'closed' }));
         expect(txUpdate).toHaveBeenCalledWith(
             expect.anything(),
             expect.objectContaining({ status: 'closed' }),
@@ -53,13 +53,13 @@ describe('FirestoreFormRepository', () => {
 
     it('a lista tem limite', async () => {
         const { db, forms } = fakeDb();
-        await new FirestoreFormRepository(db).list({});
+        await new FormRepositoryImpl(db).list({});
         expect(forms.limit).toHaveBeenCalledWith(FORMS_LIST_LIMIT);
     });
 
     it('cursor de resposta inexistente devolve página vazia, sem voltar ao início', async () => {
         const { db, responses } = fakeDb();
-        const page = await new FirestoreFormRepository(db).listResponses('aaaa1111', {
+        const page = await new FormRepositoryImpl(db).listResponses('aaaa1111', {
             limit: 50,
             after: 'apagada',
         });

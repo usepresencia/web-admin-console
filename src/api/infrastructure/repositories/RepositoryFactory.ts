@@ -6,7 +6,7 @@ import type { TenantMemberRepository } from '@/api/domain/tenant/TenantMemberRep
 import type { TenantRepository } from '@/api/domain/tenant/TenantRepository';
 import type { UserRepository } from '@/api/domain/user/UserRepository';
 import { CouponRepositoryImpl } from './CouponRepositoryImpl';
-import { FirestoreFormRepository } from './FirestoreFormRepository';
+import { FormRepositoryImpl } from './FormRepositoryImpl';
 import { LogRepositoryImpl } from './LogRepositoryImpl';
 import { MockCouponRepository } from './mock/MockCouponRepository';
 import { MockFormRepository } from './mock/MockFormRepository';
@@ -41,7 +41,7 @@ export const RepositoryFactory = {
     forms: (): FormRepository =>
         isDevBypass() && !process.env.FIRESTORE_EMULATOR_HOST
             ? new MockFormRepository()
-            : new FirestoreFormRepository(getAdminDb()),
+            : new FormRepositoryImpl(getAdminDb()),
 };
 
 export function requestRepositories(bearerToken: string | null) {

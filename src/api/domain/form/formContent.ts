@@ -18,15 +18,14 @@ export const INPUT_FORMATS = [
 ] as const;
 export const CONTACT_FIELDS = ['name', 'email', 'phone'] as const;
 
-/** Formato de pergunta que cada campo de contato exige. */
-export const CONTACT_FIELD_FORMAT = {
+const CONTACT_FIELD_FORMAT = {
     name: 'short_text',
     email: 'email',
     phone: 'phone',
 } as const;
 
-export const QUESTION_ID_PATTERN = /^q_[a-z0-9]{6}$/;
-export const OPTION_ID_PATTERN = /^o_[a-z0-9]{6}$/;
+const QUESTION_ID_PATTERN = /^q_[a-z0-9]{6}$/;
+const OPTION_ID_PATTERN = /^o_[a-z0-9]{6}$/;
 
 const tooLong = (max: number) => `Use no máximo ${max} caracteres.`;
 
@@ -81,7 +80,7 @@ const selectionCount = z
 
 const message = (text: string) => ({ errorMap: () => ({ message: text }) });
 
-export const questionSchema = z.discriminatedUnion(
+const questionSchema = z.discriminatedUnion(
     'type',
     [
         z.object({
@@ -179,5 +178,4 @@ export type FormContentInput = z.input<typeof formContentSchema>;
 export type FormContent = z.output<typeof formContentSchema>;
 export type Question = FormContent['questions'][number];
 export type QuestionType = Question['type'];
-export type ChoiceOption = z.output<typeof optionSchema>;
 export type ChoiceOptionInput = z.input<typeof optionSchema>;

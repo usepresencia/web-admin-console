@@ -4,7 +4,7 @@ import { formContentSchema, type FormContent } from './formContent';
 const ALPHABET = 'abcdefghijklmnopqrstuvwxyz0123456789';
 
 /** Usa Web Crypto, disponível no Node e no navegador: o editor também gera ids. */
-export function randomId(length: number): string {
+function randomId(length: number): string {
     const bytes = crypto.getRandomValues(new Uint8Array(length));
     // 256 % 36 deixa um viés mínimo nas primeiras letras; irrelevante para ids.
     return Array.from(bytes, byte => ALPHABET[byte % ALPHABET.length]).join('');
@@ -17,8 +17,13 @@ export const generateOptionId = () => `o_${randomId(6)}`;
 // O Brasil não tem horário de verão desde 2019: America/Sao_Paulo é sempre UTC-3.
 const SAO_PAULO_OFFSET_MS = 3 * 60 * 60 * 1000;
 
+/** Data deslocada para Brasília: leia com os getters UTC (getUTCDate, getUTCHours...). */
+export function inSaoPaulo(iso: string): Date {
+    return new Date(Date.parse(iso) - SAO_PAULO_OFFSET_MS);
+}
+
 export function toSaoPauloDate(iso: string): string {
-    return new Date(Date.parse(iso) - SAO_PAULO_OFFSET_MS).toISOString().slice(0, 10);
+    return inSaoPaulo(iso).toISOString().slice(0, 10);
 }
 
 /** Último instante do dia em Brasília, em ISO UTC. */

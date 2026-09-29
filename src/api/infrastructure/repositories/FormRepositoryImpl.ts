@@ -21,7 +21,7 @@ export const FORMS_LIST_LIMIT = 200;
 
 const toTimestamp = (iso: string | null) => (iso ? Timestamp.fromDate(new Date(iso)) : null);
 
-export class FirestoreFormRepository implements FormRepository {
+export class FormRepositoryImpl implements FormRepository {
     constructor(private readonly db: Firestore) {}
 
     private forms() {
