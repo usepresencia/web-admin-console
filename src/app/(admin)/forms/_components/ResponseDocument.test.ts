@@ -35,13 +35,16 @@ describe('ResponseDocument', () => {
         expect(header).toContain('text-[7.5pt]');
         // Pequeno recuo nas pontas; a linha bege continua de ponta a ponta.
         expect(header).toMatch(/class="[^"]*justify-between[^"]*px-2/);
-        expect(header).toContain('Resposta · Diagnóstico do seu negócio');
+        expect(header).toContain('Resposta · diag2026');
+        expect(header).not.toContain('Diagnóstico do seu negócio');
         expect(header).toContain('text-primary');
         expect(header).toContain('border-[hsl(var(--document-rule))]');
     });
 
     it('mantém título, data em Brasília e as respostas', () => {
         expect(html).toContain('29/09/2026 14:30');
+        expect(html).toContain('>Enviada em 29/09/2026 14:30<');
+        expect(html).not.toContain('diag2026 · Enviada');
         expect(html).not.toContain('horário de Brasília');
         expect(html).toContain('Ana');
     });

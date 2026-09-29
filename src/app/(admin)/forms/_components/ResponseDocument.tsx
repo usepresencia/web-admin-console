@@ -33,7 +33,7 @@ export function ResponseDocument({
                 >
                     <span className="text-primary shrink-0">Grupo Presencia</span>
                     <span className="text-muted-foreground truncate text-right">
-                        Resposta · {formTitle}
+                        Resposta · {formId}
                     </span>
                 </div>
             </header>
@@ -54,7 +54,7 @@ export function ResponseDocument({
                         <td className="p-0 align-top">
                             <h1 className="text-foreground text-2xl font-bold">{formTitle}</h1>
                             <p className="text-muted-foreground mt-2 mb-8 text-sm">
-                                {formId} · Enviada em {formatDateTimeSaoPaulo(response.submittedAt)}
+                                Enviada em {formatDateTimeSaoPaulo(response.submittedAt)}
                             </p>
                             <ol className="space-y-5">
                                 {response.items.map((item, index) => (
