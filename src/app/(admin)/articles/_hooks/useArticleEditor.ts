@@ -3,7 +3,7 @@
 import { checkSlugAvailable, saveArticle, type ArticleFormInput } from '@/actions/articles';
 import { deleteCloudinaryImage } from '@/lib/_utils/cloudinary';
 import { useAuth } from '@/lib/auth/AuthContext';
-import { isSessionExpired, SESSION_EXPIRED_MESSAGE } from '@/lib/auth/sessionExpiry';
+import { actionFailureMessage } from '@/lib/auth/sessionExpiry';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { calculateReadingTimeMinutes } from '../_utils/calculateReadingTime';
@@ -136,13 +136,11 @@ export function useArticleEditor(initial?: Partial<ArticleDraft> & { currentSlug
     };
 }
 
-// Em producao o Next esconde a mensagem do erro da server action, e com o cookie vencido o
-// middleware redireciona antes da action rodar: o erro nao diz que a sessao expirou. O
-// expiresAt do token diz. So e consultado depois de uma falha, pra nao barrar um save valido
-// quando a sessao foi renovada em outra aba.
 function saveErrorMessage(err: unknown, expiresAt: number): string {
-    if (isSessionExpired(expiresAt)) return SESSION_EXPIRED_MESSAGE;
-    return err instanceof Error ? articleErrorMessage(err.message) : 'Falha ao salvar.';
+    return actionFailureMessage(
+        expiresAt,
+        err instanceof Error ? articleErrorMessage(err.message) : 'Falha ao salvar.',
+    );
 }
 
 function articleErrorMessage(code: string): string {

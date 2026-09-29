@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+const DEFAULT_FORMS_PUBLIC_URL = 'https://forms.presencia.com.br';
+
 const schema = z
     .object({
         NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
@@ -13,6 +15,7 @@ const schema = z
         // External service URLs
         WEB_PRESENCIA_URL: z.string().url(),
         API_PRESENCIA_URL: z.string().url().optional(),
+        FORMS_PUBLIC_URL: z.string().url().default(DEFAULT_FORMS_PUBLIC_URL),
 
         // Cloudinary (image upload)
         CLOUDINARY_API_KEY: z.string().min(1),
@@ -30,8 +33,16 @@ const schema = z
         message: 'DEV_AUTH_BYPASS cannot be enabled in production',
     });
 
+// Sem validação (build ou env incompleto em dev) o process.env vai cru: os padrões são aplicados aqui.
+function unvalidated(): z.infer<typeof schema> {
+    return {
+        ...process.env,
+        FORMS_PUBLIC_URL: process.env.FORMS_PUBLIC_URL || DEFAULT_FORMS_PUBLIC_URL,
+    } as unknown as z.infer<typeof schema>;
+}
+
 function parseEnv() {
-    if (process.env.SKIP_ENV_VALIDATION) return process.env as unknown as z.infer<typeof schema>;
+    if (process.env.SKIP_ENV_VALIDATION) return unvalidated();
     const result = schema.safeParse(process.env);
     if (!result.success) {
         const errors = result.error.flatten().fieldErrors;
@@ -39,7 +50,7 @@ function parseEnv() {
             throw new Error(`Invalid environment variables:\n${JSON.stringify(errors, null, 2)}`);
         }
         console.warn('[env] Missing or invalid environment variables:', errors);
-        return process.env as unknown as z.infer<typeof schema>;
+        return unvalidated();
     }
     return result.data;
 }

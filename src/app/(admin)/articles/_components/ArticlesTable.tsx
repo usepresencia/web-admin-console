@@ -11,6 +11,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/lib/_components/ui/dropdown-menu';
+import { UnderlineTabs } from '@/lib/_components/UnderlineTabs';
 import { showToast } from '@/lib/_utils/toast';
 import { Archive, MoreVertical, Pencil, Plus, Trash2 } from 'lucide-react';
 import Link from 'next/link';
@@ -156,25 +157,7 @@ export function ArticlesTable({ articles }: { articles: ArticleListItem[] }) {
 
     return (
         <div className="space-y-4">
-            <div className="relative z-10 flex items-end px-1">
-                <div className="border-border flex shrink-0 gap-1 border-b">
-                    {FILTERS.map(f => (
-                        <button
-                            key={f.id}
-                            type="button"
-                            onClick={() => setFilter(f.id)}
-                            className={`-mb-px border-b-2 px-4 py-2.5 text-sm font-medium transition-colors ${
-                                filter === f.id
-                                    ? 'border-accent text-accent'
-                                    : 'text-muted-foreground hover:text-foreground border-transparent'
-                            }`}
-                        >
-                            {f.label}
-                        </button>
-                    ))}
-                </div>
-                <div className="from-border h-px flex-1 bg-gradient-to-r from-0% to-transparent" />
-            </div>
+            <UnderlineTabs<Filter> options={FILTERS} value={filter} onChange={setFilter} />
             <DataTable
                 data={filtered}
                 columns={columns}

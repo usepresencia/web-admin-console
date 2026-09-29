@@ -8,6 +8,7 @@ import { useAuth } from '@/lib/auth/AuthContext';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { LucideIcon } from 'lucide-react';
 import {
+    ClipboardList,
     FileText,
     LandPlot,
     LayoutDashboard,
@@ -94,6 +95,12 @@ const NAV_SECTIONS: NavSection[] = [
                 title: 'Artigos',
                 href: '/articles',
                 icon: Newspaper,
+                roles: ['INTERNAL_ADMIN', 'COPYWRITE'],
+            },
+            {
+                title: 'Formulários',
+                href: '/forms',
+                icon: ClipboardList,
                 roles: ['INTERNAL_ADMIN', 'COPYWRITE'],
             },
         ],
