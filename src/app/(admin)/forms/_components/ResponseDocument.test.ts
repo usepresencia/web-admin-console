@@ -25,6 +25,8 @@ describe('ResponseDocument', () => {
         expect(header).not.toContain('Uso interno');
         expect(header).toContain('font-sans');
         expect(header).toContain('text-[7.5pt]');
+        // Pequeno recuo nas pontas; a linha bege continua de ponta a ponta.
+        expect(header).toMatch(/class="[^"]*justify-between[^"]*px-2/);
         expect(header).toContain('Resposta · Diagnóstico do seu negócio');
         expect(header).toContain('text-primary');
         expect(header).toContain('border-[hsl(var(--document-rule))]');
