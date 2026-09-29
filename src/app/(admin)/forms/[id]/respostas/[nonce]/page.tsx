@@ -34,6 +34,7 @@ export default async function FormResponsePage({
                 <ResponseDocument
                     formId={id}
                     formTitle={data.form.content.intro.title}
+                    tenantName={data.form.tenantName}
                     response={data.response}
                 />
             </div>
