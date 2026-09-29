@@ -2,6 +2,29 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.35](https://github.com/usepresencia/web-admin-console/compare/v0.0.34...v0.0.35) (2026-09-29)
+
+### Features
+
+- **forms:** domain rules for ids, deadline, status, version and issues ([0222251](https://github.com/usepresencia/web-admin-console/commit/0222251e577eaa52ce6ce4ae3ece34033ef198e1))
+- **forms:** firestore and in-memory form repositories ([7d1f98b](https://github.com/usepresencia/web-admin-console/commit/7d1f98b0bf65965c4232a16efa92fb1aa7823b4c))
+- **forms:** form content schema with limits and cross-field rules ([87c7dcb](https://github.com/usepresencia/web-admin-console/commit/87c7dcb046ea3226bbf5aecf3429e0b7cafd70d8))
+- **forms:** form editor with question blocks, preview, json import and deadline ([91ec54b](https://github.com/usepresencia/web-admin-console/commit/91ec54b1f702f1fd35bbfea85e816029fc614823))
+- **forms:** list forms from firestore with author access and effective status ([b68964d](https://github.com/usepresencia/web-admin-console/commit/b68964deebc249347d679b99ec2f8ffaf3dabfbb))
+- **forms:** list forms under the newsletter section ([d141b50](https://github.com/usepresencia/web-admin-console/commit/d141b505110b64a9aa05e3435528908968edf532))
+- **forms:** page flip animation on the a4 response preview ([42b4f97](https://github.com/usepresencia/web-admin-console/commit/42b4f973219f73f96ebbc90a641bc4919e25c6ba))
+- **forms:** question factory and json import for the form editor ([0fdf305](https://github.com/usepresencia/web-admin-console/commit/0fdf305712fd9181177f9efc70f9f8b726d2dffc))
+- **forms:** real-size a4 response preview with the same page breaks as print ([0415003](https://github.com/usepresencia/web-admin-console/commit/0415003e8bd087e6141b255543090b214d734440))
+- **forms:** responses list and printable a4 response document ([89d546e](https://github.com/usepresencia/web-admin-console/commit/89d546eb7ac45b6893f55e02ef2b24b51833a621))
+- **forms:** row actions menu for responses, edit and open ([f3f1a29](https://github.com/usepresencia/web-admin-console/commit/f3f1a2977e42895e33f6323376d391c37ec03b0f))
+- **forms:** use cases to list, save, close forms and read responses ([b3abed1](https://github.com/usepresencia/web-admin-console/commit/b3abed1995a68602740d1f59ac6ae73f1fc18a45))
+
+### Bug Fixes
+
+- **config:** keep forms public url default when env validation is skipped ([7f1b558](https://github.com/usepresencia/web-admin-console/commit/7f1b5589739adabf7efa35a69926b6033a8ef0f7))
+- **forms:** full-page pdf print and saving forms past their deadline ([53b2e74](https://github.com/usepresencia/web-admin-console/commit/53b2e7452de217288830e07c64ffb8c3f47ac1a2))
+- **forms:** review minors for versioning, validation messages, repository reads and editor state ([db05d0a](https://github.com/usepresencia/web-admin-console/commit/db05d0a5e82f6486c6169f0d1f83c0104c810ded))
+
 ### [0.0.34](https://github.com/usepresencia/web-admin-console/compare/v0.0.33...v0.0.34) (2026-09-28)
 
 ### Features
