@@ -29,9 +29,9 @@ export function useImageUploadField(
         }
     }
 
-    // Nao apaga do Cloudinary aqui: o usuario pode remover a imagem e sair sem salvar,
-    // e se o artigo publicado ainda referencia essa URL em algum lugar ela ja teria
-    // sumido. Aceita imagens orfas no Cloudinary como tradeoff mais seguro.
+    // Nao apaga do Cloudinary aqui: o useArticleEditor decide o que pode sair (so imagens
+    // enviadas nesta sessao, nunca as ja salvas no artigo) e o saveArticle limpa as salvas
+    // que a versao nova deixou de usar.
     function handleRemove() {
         onChange('');
     }
