@@ -64,38 +64,52 @@ const optionsSchema = z
     .min(1, 'Adicione pelo menos uma opção.')
     .max(FORM_LIMITS.options, `Use no máximo ${FORM_LIMITS.options} opções.`);
 
+const REQUIRED_MESSAGE = 'Marque se a pergunta é obrigatória.';
+
 const questionBase = {
     id: z.string().regex(QUESTION_ID_PATTERN, 'Id de pergunta inválido.'),
     title: requiredText(FORM_LIMITS.title, 'Preencha o título da pergunta.'),
     description: optionalText(FORM_LIMITS.text),
-    required: z.boolean(),
+    required: z.boolean({ required_error: REQUIRED_MESSAGE, invalid_type_error: REQUIRED_MESSAGE }),
 };
 
-export const questionSchema = z.discriminatedUnion('type', [
-    z.object({
-        ...questionBase,
-        type: z.literal('input'),
-        format: z.enum(INPUT_FORMATS),
-        placeholder: optionalText(FORM_LIMITS.label),
-        contactField: z.enum(CONTACT_FIELDS).optional(),
-    }),
-    z.object({ ...questionBase, type: z.literal('card'), options: optionsSchema }),
-    z.object({ ...questionBase, type: z.literal('dropdown'), options: optionsSchema }),
-    z.object({
-        ...questionBase,
-        type: z.literal('checkbox'),
-        options: optionsSchema,
-        minSelected: z.number().int().min(1).optional(),
-        maxSelected: z.number().int().min(1).optional(),
-    }),
-    z.object({
-        ...questionBase,
-        type: z.literal('toggle'),
-        label: requiredText(FORM_LIMITS.title, 'Preencha o texto do aceite.'),
-        mustBeTrue: z.boolean().optional(),
-        policyUrl: optionalHttpsUrl,
-    }),
-]);
+const selectionCount = z
+    .number({ invalid_type_error: 'Use um número inteiro.' })
+    .int('Use um número inteiro.')
+    .min(1, 'Use um número a partir de 1.')
+    .optional();
+
+const message = (text: string) => ({ errorMap: () => ({ message: text }) });
+
+export const questionSchema = z.discriminatedUnion(
+    'type',
+    [
+        z.object({
+            ...questionBase,
+            type: z.literal('input'),
+            format: z.enum(INPUT_FORMATS, message('Formato inválido.')),
+            placeholder: optionalText(FORM_LIMITS.label),
+            contactField: z.enum(CONTACT_FIELDS, message('Campo de contato inválido.')).optional(),
+        }),
+        z.object({ ...questionBase, type: z.literal('card'), options: optionsSchema }),
+        z.object({ ...questionBase, type: z.literal('dropdown'), options: optionsSchema }),
+        z.object({
+            ...questionBase,
+            type: z.literal('checkbox'),
+            options: optionsSchema,
+            minSelected: selectionCount,
+            maxSelected: selectionCount,
+        }),
+        z.object({
+            ...questionBase,
+            type: z.literal('toggle'),
+            label: requiredText(FORM_LIMITS.title, 'Preencha o texto do aceite.'),
+            mustBeTrue: z.boolean().optional(),
+            policyUrl: optionalHttpsUrl,
+        }),
+    ],
+    message('Tipo de pergunta inválido.'),
+);
 
 export const formContentSchema = z
     .object({

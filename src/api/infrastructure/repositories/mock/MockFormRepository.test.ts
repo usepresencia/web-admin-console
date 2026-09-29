@@ -51,12 +51,13 @@ describe('MockFormRepository', () => {
         const repo = new MockFormRepository(createMockFormStore(), () => now);
         await repo.create(newForm('aaaa1111'));
         now = T0 + 60_000;
-        const published = await repo.update('aaaa1111', () => ({ status: 'published' }));
-        expect(published.publishedAt).toBe('2026-09-28T12:01:00.000Z');
+        await repo.update('aaaa1111', () => ({ status: 'published' }));
+        expect((await repo.findById('aaaa1111'))?.publishedAt).toBe('2026-09-28T12:01:00.000Z');
         now = T0 + 120_000;
-        const closed = await repo.update('aaaa1111', () => ({ status: 'closed' }));
-        expect(closed.publishedAt).toBe('2026-09-28T12:01:00.000Z');
-        expect(closed.updatedAt).toBe('2026-09-28T12:02:00.000Z');
+        await repo.update('aaaa1111', () => ({ status: 'closed' }));
+        const closed = await repo.findById('aaaa1111');
+        expect(closed?.publishedAt).toBe('2026-09-28T12:01:00.000Z');
+        expect(closed?.updatedAt).toBe('2026-09-28T12:02:00.000Z');
         await expect(repo.update('zzzz9999', () => ({}))).rejects.toBeInstanceOf(FormNotFoundError);
     });
 
@@ -87,6 +88,10 @@ describe('MockFormRepository', () => {
         const second = await repo.listResponses('aaaa1111', { limit: 2, after: 'n2' });
         expect(second.items.map(r => r.nonce)).toEqual(['n1']);
         expect(second.nextCursor).toBeNull();
+        expect(await repo.listResponses('aaaa1111', { limit: 2, after: 'apagada' })).toEqual({
+            items: [],
+            nextCursor: null,
+        });
         expect(await repo.findResponse('aaaa1111', 'n2')).toMatchObject({ nonce: 'n2' });
         expect(await repo.findResponse('aaaa1111', 'nope')).toBeNull();
         expect((await repo.findById('aaaa1111'))?.responseCount).toBe(3);

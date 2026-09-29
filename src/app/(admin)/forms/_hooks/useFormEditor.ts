@@ -7,7 +7,7 @@ import { toSaoPauloDate } from '@/api/domain/form/formRules';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { isSessionExpired, SESSION_EXPIRED_MESSAGE } from '@/lib/auth/sessionExpiry';
 import { useRouter } from 'next/navigation';
-import { useState, useTransition } from 'react';
+import { useState, useTransition, type SetStateAction } from 'react';
 import { newFormContent } from '../_utils/questionFactory';
 
 // Em produção o Next esconde a mensagem do erro da action; o expiresAt do token diz se a
@@ -70,11 +70,22 @@ export function useFormEditor(record?: FormRecord) {
         });
     }
 
+    // Qualquer edição depois de salvar tira o aviso de "Alterações salvas.".
+    function editContent(next: SetStateAction<FormContentInput>) {
+        setSaved(false);
+        setContent(next);
+    }
+
+    function editClosesAtDate(value: string) {
+        setSaved(false);
+        setClosesAtDate(value);
+    }
+
     return {
         content,
-        setContent,
+        setContent: editContent,
         closesAtDate,
-        setClosesAtDate,
+        setClosesAtDate: editClosesAtDate,
         issues,
         saved,
         isPending,

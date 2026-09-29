@@ -71,7 +71,7 @@ export class MockFormRepository implements FormRepository {
         });
     }
 
-    async update(id: string, change: (current: FormRecord) => FormChanges): Promise<FormRecord> {
+    async update(id: string, change: (current: FormRecord) => FormChanges): Promise<void> {
         const current = this.store.forms.get(id);
         if (!current) throw new FormNotFoundError();
         const changes = change(this.withCount(current));
@@ -83,7 +83,6 @@ export class MockFormRepository implements FormRepository {
             publishedAt: current.publishedAt ?? (changes.status === 'published' ? at : null),
         };
         this.store.forms.set(id, next);
-        return this.withCount(next);
     }
 
     async listResponses(
@@ -93,7 +92,9 @@ export class MockFormRepository implements FormRepository {
         const all = [...(this.store.responses.get(formId) ?? [])].sort((a, b) =>
             b.submittedAt.localeCompare(a.submittedAt),
         );
-        const start = after ? all.findIndex(response => response.nonce === after) + 1 : 0;
+        const cursor = after ? all.findIndex(response => response.nonce === after) : -1;
+        if (after && cursor < 0) return { items: [], nextCursor: null };
+        const start = cursor + 1;
         const items = all.slice(start, start + limit);
         return {
             items: structuredClone(items),

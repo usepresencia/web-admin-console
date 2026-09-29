@@ -16,6 +16,9 @@ import {
     toContentFields,
 } from './firestoreFormMapping';
 
+/** Teto da lista do admin: cada formulário custa uma contagem de respostas. */
+export const FORMS_LIST_LIMIT = 200;
+
 const toTimestamp = (iso: string | null) => (iso ? Timestamp.fromDate(new Date(iso)) : null);
 
 export class FirestoreFormRepository implements FormRepository {
@@ -31,7 +34,7 @@ export class FirestoreFormRepository implements FormRepository {
     }
 
     async list({ authorUid }: { authorUid?: string }): Promise<FormRecord[]> {
-        const base = this.forms().orderBy('updatedAt', 'desc');
+        const base = this.forms().orderBy('updatedAt', 'desc').limit(FORMS_LIST_LIMIT);
         const query = authorUid ? base.where('authorUid', '==', authorUid) : base;
         const snap = await query.get();
         return Promise.all(
@@ -68,7 +71,7 @@ export class FirestoreFormRepository implements FormRepository {
         }
     }
 
-    async update(id: string, change: (current: FormRecord) => FormChanges): Promise<FormRecord> {
+    async update(id: string, change: (current: FormRecord) => FormChanges): Promise<void> {
         const ref = this.forms().doc(id);
         await this.db.runTransaction(async tx => {
             const doc = await tx.get(ref);
@@ -89,9 +92,6 @@ export class FirestoreFormRepository implements FormRepository {
                     : {}),
             });
         });
-        const updated = await this.findById(id);
-        if (!updated) throw new FormNotFoundError();
-        return updated;
     }
 
     async listResponses(
@@ -102,7 +102,9 @@ export class FirestoreFormRepository implements FormRepository {
         let query = responses.orderBy('submittedAt', 'desc').limit(limit + 1);
         if (after) {
             const cursor = await responses.doc(after).get();
-            if (cursor.exists) query = query.startAfter(cursor);
+            // Cursor de resposta que não existe: página vazia, em vez de voltar ao início sem aviso.
+            if (!cursor.exists) return { items: [], nextCursor: null };
+            query = query.startAfter(cursor);
         }
         const snap = await query.get();
         const docs = snap.docs.slice(0, limit);

@@ -16,7 +16,7 @@ import {
     SelectValue,
 } from '@/lib/_components/ui/select';
 import { Check, Copy, Rocket } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { saveStatusFor } from '../_utils/saveStatus';
 import { FormStatusBadge } from './FormStatusBadge';
 import { ImportFormJsonDialog } from './ImportFormJsonDialog';
@@ -46,7 +46,12 @@ export function FormSidePanel({
     onClose,
     onImport,
 }: FormSidePanelProps) {
-    const [now] = useState(() => Date.now());
+    const [now, setNow] = useState(() => Date.now());
+    // Aba aberta por horas: o prazo pode vencer com o painel na tela.
+    useEffect(() => {
+        const timer = setInterval(() => setNow(Date.now()), 60_000);
+        return () => clearInterval(timer);
+    }, []);
     const [confirmOpen, setConfirmOpen] = useState(false);
     const [copied, setCopied] = useState(false);
     const stored: FormStatus = record?.status ?? 'draft';

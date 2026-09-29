@@ -101,4 +101,27 @@ describe('transições de status', () => {
     ] as const)('%s para %s: %s', (from, to, allowed) => {
         expect(canTransition(from, to)).toBe(allowed);
     });
+
+    describe('versão com conteúdo gravado fora do admin', () => {
+        it('espaço sobrando ou chave desconhecida no documento não contam como mudança', () => {
+            const stored = JSON.parse(JSON.stringify(content)) as FormContent & { extra?: string };
+            stored.intro = { title: '  Diagnóstico ', tagline: 'Frase' };
+            stored.extra = 'gravado à mão';
+            const current = {
+                version: 2,
+                publishedAt: '2026-09-01T00:00:00.000Z',
+                content: stored,
+            };
+            expect(nextVersion(current, content)).toBe(2);
+        });
+    });
+
+    describe('checagem de ids vindos da URL ou da action', () => {
+        it('só aceita texto no formato', async () => {
+            const { isFormId, isResponseNonce } = await import('./Form');
+            expect(isFormId('abcdefgh')).toBe(true);
+            expect(isFormId(['abcdefgh'] as unknown as string)).toBe(false);
+            expect(isResponseNonce(['n-1'] as unknown as string)).toBe(false);
+        });
+    });
 });

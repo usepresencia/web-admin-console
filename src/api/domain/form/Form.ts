@@ -39,9 +39,9 @@ export interface ResponseRecord {
 
 // Validar antes de montar caminhos do Firestore: um "/" num id viraria outro documento.
 export function isFormId(value: string): boolean {
-    return /^[a-z0-9]{8}$/.test(value);
+    return typeof value === 'string' && /^[a-z0-9]{8}$/.test(value);
 }
 
 export function isResponseNonce(value: string): boolean {
-    return /^[A-Za-z0-9-]{1,64}$/.test(value);
+    return typeof value === 'string' && /^[A-Za-z0-9-]{1,64}$/.test(value);
 }

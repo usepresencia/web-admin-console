@@ -174,6 +174,31 @@ describe('formContentSchema', () => {
             content({ intro: { title: '', tagline: 'Frase' } }),
             'Preencha o título do formulário.',
         ],
+        [
+            'mínimo quebrado',
+            withQuestion({ ...allTypes[3], minSelected: 1.5 }),
+            'Use um número inteiro.',
+        ],
+        [
+            'mínimo zero',
+            withQuestion({ ...allTypes[3], minSelected: 0 }),
+            'Use um número a partir de 1.',
+        ],
+        [
+            'formato desconhecido',
+            withQuestion({ ...allTypes[0], format: 'cpf' }),
+            'Formato inválido.',
+        ],
+        [
+            'tipo desconhecido',
+            withQuestion({ ...allTypes[0], type: 'slider' }),
+            'Tipo de pergunta inválido.',
+        ],
+        [
+            'obrigatória ausente',
+            withQuestion({ ...allTypes[0], required: undefined }),
+            'Marque se a pergunta é obrigatória.',
+        ],
     ])('recusa %s', (_, input, message) => {
         expect(firstIssue(input)).toBe(message);
     });

@@ -1,5 +1,5 @@
 import type { FormStatus } from './Form';
-import type { FormContent } from './formContent';
+import { formContentSchema, type FormContent } from './formContent';
 
 const ALPHABET = 'abcdefghijklmnopqrstuvwxyz0123456789';
 
@@ -62,7 +62,10 @@ export function nextVersion(
 ): number {
     if (!current) return 1;
     if (!current.publishedAt) return current.version;
-    return stableStringify(current.content) === stableStringify(content)
+    // O documento pode ter sido gravado fora do admin (espaços, chaves extras): compara normalizado.
+    const stored = formContentSchema.safeParse(current.content);
+    const before = stored.success ? stored.data : current.content;
+    return stableStringify(before) === stableStringify(content)
         ? current.version
         : current.version + 1;
 }

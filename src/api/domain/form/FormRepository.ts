@@ -31,7 +31,7 @@ export interface FormRepository {
     /** Lança FormIdTakenError se o id já existir. */
     create(form: NewForm): Promise<void>;
     /** Lê, aplica `change` e grava de forma atômica. Lança FormNotFoundError. */
-    update(id: string, change: (current: FormRecord) => FormChanges): Promise<FormRecord>;
+    update(id: string, change: (current: FormRecord) => FormChanges): Promise<void>;
     listResponses(formId: string, page: { limit: number; after?: string }): Promise<ResponsePage>;
     findResponse(formId: string, nonce: string): Promise<ResponseRecord | null>;
 }
