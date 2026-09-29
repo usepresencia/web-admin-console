@@ -63,4 +63,13 @@ describe('ResponseDocument', () => {
         expect(footer).toContain('>v2<');
         expect(footer).not.toContain('utm_source');
     });
+
+    it('na impressão, cabeçalho e rodapé ficam fixos em toda página, com espaço reservado', () => {
+        const header = /<header[\s\S]*?<\/header>/.exec(html)?.[0] ?? '';
+        expect(header).toMatch(/<header class="[^"]*print:fixed[^"]*print:top-0/);
+        expect(header).not.toContain('<h1');
+        expect(footerOf(html)).toMatch(/<footer class="[^"]*print:fixed[^"]*print:bottom-0/);
+        expect(html).toMatch(/<thead>[\s\S]*data-print-spacer="header"[\s\S]*<\/thead>/);
+        expect(html).toMatch(/<tfoot>[\s\S]*data-print-spacer="footer"[\s\S]*<\/tfoot>/);
+    });
 });
