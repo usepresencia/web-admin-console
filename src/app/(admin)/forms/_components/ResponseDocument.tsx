@@ -19,8 +19,8 @@ export function ResponseDocument({
             className="bg-card mx-auto w-full max-w-[210mm] rounded-xl p-10 shadow-sm print:rounded-none print:p-0 print:shadow-none"
         >
             <header className="mb-8">
-                <div className="flex items-baseline justify-between gap-6 border-b border-[hsl(var(--document-rule))] pb-4 text-sm font-bold tracking-wide uppercase">
-                    <span className="text-primary shrink-0">Grupo Presencia - Uso interno</span>
+                <div className="flex items-baseline justify-between gap-6 border-b border-[hsl(var(--document-rule))] pb-4 font-sans text-[7.5pt] font-bold tracking-wide uppercase">
+                    <span className="text-primary shrink-0">Grupo Presencia</span>
                     <span className="text-muted-foreground truncate text-right">
                         Resposta · {formTitle}
                     </span>
