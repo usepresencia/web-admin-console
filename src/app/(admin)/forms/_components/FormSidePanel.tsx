@@ -17,6 +17,7 @@ import {
 } from '@/lib/_components/ui/select';
 import { Check, Copy, Rocket } from 'lucide-react';
 import { useState } from 'react';
+import { saveStatusFor } from '../_utils/saveStatus';
 import { FormStatusBadge } from './FormStatusBadge';
 import { ImportFormJsonDialog } from './ImportFormJsonDialog';
 
@@ -79,12 +80,12 @@ export function FormSidePanel({
                             variant="outline"
                             size="sm"
                             disabled={isPending}
-                            onClick={() => onSave(stored)}
+                            onClick={() => onSave(saveStatusFor(record, now))}
                         >
                             Salvar
                         </Button>
                     )}
-                    {stored !== 'published' ? (
+                    {status !== 'published' ? (
                         <Button size="sm" disabled={isPending} onClick={() => onSave('published')}>
                             <Rocket className="mr-1.5 size-4" /> Publicar
                         </Button>

@@ -73,10 +73,12 @@ export function AdminLayout({ children }: AdminLayoutProps) {
     const monthYear = now ? `${MONTHS_PT[now.getMonth()]} De ${now.getFullYear()}.` : '';
 
     return (
-        <div className="bg-card flex h-screen flex-col overflow-hidden md:flex-row">
-            <AdminSidebar />
-            <div className="bg-muted md:border-primary/5 relative z-10 flex min-w-0 flex-1 flex-col overflow-hidden md:rounded-l-4xl md:border-l md:shadow-xl">
-                <header className="bg-muted/80 px-6 pt-6 pb-4 backdrop-blur-sm">
+        <div className="bg-card flex h-screen flex-col overflow-hidden md:flex-row print:block print:h-auto print:overflow-visible print:bg-white">
+            <div className="contents print:hidden">
+                <AdminSidebar />
+            </div>
+            <div className="bg-muted md:border-primary/5 relative z-10 flex min-w-0 flex-1 flex-col overflow-hidden md:rounded-l-4xl md:border-l md:shadow-xl print:overflow-visible print:border-0 print:bg-white print:shadow-none">
+                <header className="bg-muted/80 px-6 pt-6 pb-4 backdrop-blur-sm print:hidden">
                     <div className="mx-auto w-full max-w-7xl">
                         <div className="flex items-start justify-between">
                             <div>
@@ -97,7 +99,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                         <div className="from-primary/30 mt-4 h-px bg-gradient-to-r from-50% to-transparent" />
                     </div>
                 </header>
-                <main className="flex-1 overflow-y-auto p-6">
+                <main className="flex-1 overflow-y-auto p-6 print:overflow-visible print:p-0">
                     <div className="mx-auto w-full max-w-7xl">{children}</div>
                 </main>
             </div>

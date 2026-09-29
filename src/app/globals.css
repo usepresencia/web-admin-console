@@ -170,23 +170,10 @@
     }
 }
 
-/* Resposta de formulário em PDF: só a folha A4 aparece na impressão. */
+/* Resposta de formulário em PDF: o AdminLayout esconde menu e cabeçalho e solta a altura fixa na impressão. */
 @media print {
     @page {
         size: A4;
         margin: 16mm;
-    }
-    body * {
-        visibility: hidden;
-    }
-    [data-print-area],
-    [data-print-area] * {
-        visibility: visible;
-    }
-    [data-print-area] {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
     }
 }
