@@ -13,7 +13,8 @@ import { QuestionList } from './QuestionList';
 
 type ViewMode = 'edit' | 'preview';
 
-const textareaClass = 'border-input bg-background w-full rounded-md border p-2 text-sm';
+// Mesmo padding do Input, para o texto de todos os campos começar na mesma coluna.
+const textareaClass = 'border-input bg-background w-full rounded-md border px-3 py-2 text-sm';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
     return (
@@ -82,7 +83,7 @@ export function FormEditor({
                                 value={content.intro.title}
                                 onChange={e => setIntro({ title: e.target.value })}
                                 placeholder="Título do formulário"
-                                className="h-auto border-none px-0 text-2xl font-bold shadow-none focus-visible:ring-0"
+                                className="h-auto py-2 text-2xl font-bold md:text-2xl"
                             />
                             <textarea
                                 className={textareaClass}
