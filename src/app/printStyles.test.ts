@@ -18,4 +18,8 @@ describe('impressão da resposta em PDF', () => {
         expect(layout).toContain('print:h-auto');
         expect(layout.match(/print:hidden/g)?.length).toBeGreaterThanOrEqual(2);
     });
+
+    it('margens da ABNT: topo e esquerda 3cm, direita e rodapé 2cm', () => {
+        expect(read('src/app/globals.css')).toMatch(/@page\s*\{[^}]*margin:\s*3cm 2cm 2cm 3cm/);
+    });
 });

@@ -176,6 +176,7 @@
 @media print {
     @page {
         size: A4;
-        margin: 16mm;
+        /* ABNT: topo e esquerda 3cm, direita e rodapé 2cm. */
+        margin: 3cm 2cm 2cm 3cm;
     }
 }
