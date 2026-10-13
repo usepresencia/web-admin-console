@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.40](https://github.com/usepresencia/web-admin-console/compare/v0.0.39...v0.0.40) (2026-10-13)
+
+### Features
+
+- **clients:** move a client to an existing account when the email is in use ([d2b58cd](https://github.com/usepresencia/web-admin-console/commit/d2b58cd93dbc18c049bddac72027608cea7b6459))
+
 ### [0.0.39](https://github.com/usepresencia/web-admin-console/compare/v0.0.38...v0.0.39) (2026-10-13)
 
 ### Features
