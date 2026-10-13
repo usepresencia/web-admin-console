@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.37](https://github.com/usepresencia/web-admin-console/compare/v0.0.36...v0.0.37) (2026-10-13)
+
+### Features
+
+- **forms:** nav direct to responses and support cpf cnpj formats ([f09efed](https://github.com/usepresencia/web-admin-console/commit/f09efed305bfcc5432d95a9959057431267c9ab5))
+
 ### [0.0.36](https://github.com/usepresencia/web-admin-console/compare/v0.0.35...v0.0.36) (2026-10-13)
 
 ### Features
