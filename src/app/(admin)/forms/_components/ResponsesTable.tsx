@@ -21,13 +21,14 @@ export function ResponsesTable({ formId, rows }: { formId: string; rows: Respons
             header: '',
             width: '64px',
             render: value => (
-                <Link
-                    href={`/forms/${formId}/respostas/${String(value)}`}
-                    className="text-primary text-sm font-medium"
-                    onClick={e => e.stopPropagation()}
-                >
-                    Abrir
-                </Link>
+                <div onClick={e => e.stopPropagation()}>
+                    <Link
+                        href={`/forms/${formId}/respostas/${String(value)}`}
+                        className="text-primary text-sm font-medium"
+                    >
+                        Abrir
+                    </Link>
+                </div>
             ),
         },
     ];
