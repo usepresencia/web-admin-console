@@ -96,7 +96,7 @@ const NAV_SECTIONS: NavSection[] = [
         ],
     },
     {
-        title: 'Newsletter',
+        title: 'Conteúdo',
         items: [
             {
                 title: 'Artigos',

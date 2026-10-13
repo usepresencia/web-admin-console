@@ -13,6 +13,7 @@ import {
 import { UnderlineTabs } from '@/lib/_components/UnderlineTabs';
 import { ExternalLink, Inbox, MoreVertical, Pencil, Plus } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { FormStatusBadge } from './FormStatusBadge';
 
@@ -26,6 +27,7 @@ const FILTERS: { id: Filter; label: string }[] = [
 ];
 
 export function FormsTable({ forms }: { forms: FormViewModel[] }) {
+    const router = useRouter();
     const [filter, setFilter] = useState<Filter>('all');
     const filtered = filter === 'all' ? forms : forms.filter(f => f.status === filter);
 
@@ -36,7 +38,9 @@ export function FormsTable({ forms }: { forms: FormViewModel[] }) {
             sortable: true,
             render: (_, row) => (
                 <div className="flex flex-col">
-                    <span className="text-foreground text-sm font-medium">{row.title}</span>
+                    <span className="text-foreground hover:text-primary text-sm font-medium transition-colors">
+                        {row.title}
+                    </span>
                     <span className="text-muted-foreground font-mono text-xs">{row.id}</span>
                 </div>
             ),
@@ -120,6 +124,7 @@ export function FormsTable({ forms }: { forms: FormViewModel[] }) {
                 searchable
                 searchPlaceholder="Buscar formulários..."
                 emptyMessage="Nenhum formulário encontrado"
+                onRowClick={row => router.push(`/forms/${row.id}/respostas`)}
                 headerAction={
                     <Button size="sm" asChild>
                         <Link href="/forms/new">

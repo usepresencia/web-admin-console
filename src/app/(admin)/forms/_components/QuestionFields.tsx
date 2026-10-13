@@ -22,6 +22,8 @@ const FORMAT_LABELS: Record<InputFormat, string> = {
     long_text: 'Texto longo',
     email: 'E-mail',
     phone: 'Telefone',
+    cpf: 'CPF',
+    cnpj: 'CNPJ',
     number: 'Número',
     date: 'Data',
 };

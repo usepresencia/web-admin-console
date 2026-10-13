@@ -186,7 +186,7 @@ describe('formContentSchema', () => {
         ],
         [
             'formato desconhecido',
-            withQuestion({ ...allTypes[0], format: 'cpf' }),
+            withQuestion({ ...allTypes[0], format: 'invalid_fmt' }),
             'Formato inválido.',
         ],
         [
