@@ -2,7 +2,6 @@ import type { CouponRepository } from '@/api/domain/coupon/CouponRepository';
 import type { FormRepository } from '@/api/domain/form/FormRepository';
 import type { LogRepository } from '@/api/domain/log/LogRepository';
 import type { OuvidoriaFuncionarioRepository } from '@/api/domain/ouvidoriaFuncionario/OuvidoriaFuncionarioRepository';
-import type { TenantMemberRepository } from '@/api/domain/tenant/TenantMemberRepository';
 import type { TenantRepository } from '@/api/domain/tenant/TenantRepository';
 import type { UserRepository } from '@/api/domain/user/UserRepository';
 import { CouponRepositoryImpl } from './CouponRepositoryImpl';
@@ -12,11 +11,9 @@ import { MockCouponRepository } from './mock/MockCouponRepository';
 import { MockFormRepository } from './mock/MockFormRepository';
 import { MockLogRepository } from './mock/MockLogRepository';
 import { MockOuvidoriaFuncionarioRepository } from './mock/MockOuvidoriaFuncionarioRepository';
-import { MockTenantMemberRepository } from './mock/MockTenantMemberRepository';
 import { MockTenantRepository } from './mock/MockTenantRepository';
 import { MockUserRepository } from './mock/MockUserRepository';
 import { OuvidoriaFuncionarioRepositoryImpl } from './OuvidoriaFuncionarioRepositoryImpl';
-import { TenantMemberRepositoryImpl } from './TenantMemberRepositoryImpl';
 import { TenantRepositoryImpl } from './TenantRepositoryImpl';
 import { UserRepositoryImpl } from './UserRepositoryImpl';
 
@@ -52,13 +49,6 @@ export function requestRepositories(bearerToken: string | null) {
                 throw new Error('INTERNAL_SERVER_ERROR');
             }
             return new TenantRepositoryImpl(bearerToken);
-        },
-        tenantMembers: (): TenantMemberRepository => {
-            if (isDevBypass()) return new MockTenantMemberRepository();
-            if (!bearerToken || !env.API_PRESENCIA_URL) {
-                throw new Error('INTERNAL_SERVER_ERROR');
-            }
-            return new TenantMemberRepositoryImpl(bearerToken);
         },
     };
 }
