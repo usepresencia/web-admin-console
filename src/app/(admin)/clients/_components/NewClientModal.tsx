@@ -19,9 +19,17 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/lib/_components/ui/select';
+import { useAuth } from '@/lib/auth/AuthContext';
+import { actionFailureMessage } from '@/lib/auth/sessionExpiry';
 import { CheckCircle2, UserPlus } from 'lucide-react';
 import { useState, useTransition } from 'react';
-import { PLANS, formatPhone, toE164 } from '../_utils/clientFormUtils';
+import {
+    GENERIC_ERROR,
+    PLANS,
+    clientCreatedMessage,
+    formatPhone,
+    toE164,
+} from '../_utils/clientFormUtils';
 
 interface NewClientModalProps {
     open: boolean;
@@ -30,43 +38,50 @@ interface NewClientModalProps {
 }
 
 export function NewClientModal({ open, onOpenChange, onCreated }: NewClientModalProps) {
-    const [name, setName] = useState('');
+    const { expiresAt } = useAuth();
+    const [businessName, setBusinessName] = useState('');
+    const [ownerName, setOwnerName] = useState('');
     const [email, setEmail] = useState('');
     const [phoneDisplay, setPhoneDisplay] = useState('');
     const [plan, setPlan] = useState('');
     const [error, setError] = useState<string | null>(null);
-    const [createdEmail, setCreatedEmail] = useState<string | null>(null);
+    const [success, setSuccess] = useState<string | null>(null);
     const [isPending, startTransition] = useTransition();
 
+    const canSubmit =
+        businessName.trim() && ownerName.trim() && email.trim() && phoneDisplay.trim() && plan;
+
     const reset = () => {
-        setName('');
+        setBusinessName('');
+        setOwnerName('');
         setEmail('');
         setPhoneDisplay('');
         setPlan('');
         setError(null);
-        setCreatedEmail(null);
-    };
-
-    const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setPhoneDisplay(formatPhone(e.target.value));
+        setSuccess(null);
     };
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        if (!name.trim() || !email.trim() || !phoneDisplay.trim() || !plan) return;
+        if (!canSubmit) return;
         setError(null);
         startTransition(async () => {
             try {
-                await createClient({
-                    name: name.trim(),
+                const result = await createClient({
+                    businessName: businessName.trim(),
+                    ownerName: ownerName.trim(),
                     email: email.trim(),
                     phone: toE164(phoneDisplay),
                     plan,
                 });
+                if ('message' in result) {
+                    setError(result.message);
+                    return;
+                }
                 onCreated();
-                setCreatedEmail(email.trim());
+                setSuccess(clientCreatedMessage(result.data, email.trim()));
             } catch {
-                setError('Erro ao cadastrar cliente. Verifique os dados e tente novamente.');
+                setError(actionFailureMessage(expiresAt, GENERIC_ERROR));
             }
         });
     };
@@ -80,17 +95,13 @@ export function NewClientModal({ open, onOpenChange, onCreated }: NewClientModal
     return (
         <Dialog open={open} onOpenChange={v => !v && handleClose()}>
             <DialogContent>
-                {createdEmail ? (
+                {success ? (
                     <>
                         <DialogHeader>
                             <DialogTitle className="flex items-center gap-2">
                                 <CheckCircle2 className="text-primary size-4" /> Cliente cadastrado
                             </DialogTitle>
-                            <DialogDescription>
-                                Um email para definir a senha foi enviado para{' '}
-                                <span className="text-foreground font-medium">{createdEmail}</span>.
-                                O cliente já pode acessar o app após configurar a senha.
-                            </DialogDescription>
+                            <DialogDescription>{success}</DialogDescription>
                         </DialogHeader>
                         <DialogFooter>
                             <Button onClick={handleClose}>Fechar</Button>
@@ -103,24 +114,36 @@ export function NewClientModal({ open, onOpenChange, onCreated }: NewClientModal
                                 <UserPlus className="text-primary size-4" /> Novo Cliente
                             </DialogTitle>
                             <DialogDescription>
-                                O cliente receberá um email para definir a senha e acessar o app.
+                                O cliente é criado na hora. O responsável recebe um e-mail para
+                                definir a senha.
                             </DialogDescription>
                         </DialogHeader>
 
                         <form id="new-client-form" onSubmit={handleSubmit} className="space-y-4">
                             <div className="space-y-2">
-                                <Label htmlFor="nc-name">Nome completo</Label>
+                                <Label htmlFor="nc-business">Nome do negócio</Label>
                                 <Input
-                                    id="nc-name"
-                                    placeholder="João da Silva"
-                                    value={name}
-                                    onChange={e => setName(e.target.value)}
-                                    maxLength={100}
+                                    id="nc-business"
+                                    placeholder="Studio Bella"
+                                    value={businessName}
+                                    onChange={e => setBusinessName(e.target.value)}
+                                    maxLength={120}
                                     required
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="nc-email">E-mail</Label>
+                                <Label htmlFor="nc-owner">Nome do responsável</Label>
+                                <Input
+                                    id="nc-owner"
+                                    placeholder="João da Silva"
+                                    value={ownerName}
+                                    onChange={e => setOwnerName(e.target.value)}
+                                    maxLength={120}
+                                    required
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="nc-email">E-mail do responsável</Label>
                                 <Input
                                     id="nc-email"
                                     type="email"
@@ -139,7 +162,7 @@ export function NewClientModal({ open, onOpenChange, onCreated }: NewClientModal
                                     inputMode="numeric"
                                     placeholder="(11) 99999-9999"
                                     value={phoneDisplay}
-                                    onChange={handlePhoneChange}
+                                    onChange={e => setPhoneDisplay(formatPhone(e.target.value))}
                                     maxLength={15}
                                     required
                                 />
@@ -175,7 +198,7 @@ export function NewClientModal({ open, onOpenChange, onCreated }: NewClientModal
                             <Button
                                 type="submit"
                                 form="new-client-form"
-                                disabled={isPending || !name || !email || !phoneDisplay || !plan}
+                                disabled={isPending || !canSubmit}
                             >
                                 {isPending ? 'Cadastrando…' : 'Cadastrar'}
                             </Button>

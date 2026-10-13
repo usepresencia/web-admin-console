@@ -8,6 +8,7 @@ import { useAuth } from '@/lib/auth/AuthContext';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { LucideIcon } from 'lucide-react';
 import {
+    Building2,
     ClipboardList,
     FileText,
     LandPlot,
@@ -15,7 +16,7 @@ import {
     LogOut,
     Newspaper,
     Ticket,
-    UserPlus,
+    UserCog,
     Users,
 } from 'lucide-react';
 import Image from 'next/image';
@@ -49,14 +50,14 @@ const NAV_SECTIONS: NavSection[] = [
             {
                 title: 'Clientes',
                 href: '/clients',
-                icon: Users,
+                icon: Building2,
                 roles: ['INTERNAL_ADMIN', 'INTERNAL_SUPPORT'],
             },
             {
                 title: 'Usuários',
                 href: '/users',
-                icon: UserPlus,
-                roles: ['INTERNAL_ADMIN'],
+                icon: Users,
+                roles: ['INTERNAL_ADMIN', 'INTERNAL_SUPPORT'],
             },
         ],
     },
@@ -74,6 +75,12 @@ const NAV_SECTIONS: NavSection[] = [
     {
         title: 'Configuração',
         items: [
+            {
+                title: 'Equipe Presencia',
+                href: '/equipe',
+                icon: UserCog,
+                roles: ['INTERNAL_ADMIN'],
+            },
             {
                 title: 'Cupons',
                 href: '/coupons',

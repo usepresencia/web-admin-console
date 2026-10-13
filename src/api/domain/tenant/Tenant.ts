@@ -17,4 +17,21 @@ export interface Tenant {
     plan: string | null;
     createdAt: string;
     firestoreWorkspaceId: string | null;
+    memberCount: number;
+}
+
+export interface ProvisionClientInput {
+    businessName: string;
+    ownerName: string;
+    email: string;
+    phone: string;
+    plan: string;
+}
+
+export interface ProvisionClientResult {
+    tenantId: string;
+    slug: string;
+    ownerFirebaseUid: string;
+    accountCreated: boolean;
+    activationEmailSent: boolean;
 }

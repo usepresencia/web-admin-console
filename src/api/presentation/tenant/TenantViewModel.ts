@@ -11,14 +11,16 @@ export interface TenantViewModel {
     statusLabel: string;
     owner: { firebaseUid: string; name: string; email: string; phone: string | null } | null;
     // Achatados a partir de `owner`: o DataTable usa `column.key` como React key
-    // e como chave de estado de sort/filtro — duas colunas não podem
+    // e como chave de estado de sort/filtro; duas colunas não podem
     // compartilhar `key: 'owner'` (ver TenantsTable, Task 9).
+    ownerName: string;
     ownerEmail: string;
     ownerPhone: string | null;
     plan: string | null;
     planLabel: string | null;
     createdAt: string;
     firestoreWorkspaceId: string | null;
+    memberCount: number;
 }
 
 export const TENANT_STATUS_LABELS: Record<TenantViewModel['status'], string> = {
@@ -41,6 +43,7 @@ export function toTenantViewModel(tenant: Tenant): TenantViewModel {
         ...tenant,
         initials: initialsOf(tenant.name),
         statusLabel: TENANT_STATUS_LABELS[tenant.status],
+        ownerName: tenant.owner?.name ?? 'Sem responsável',
         ownerEmail: tenant.owner?.email ?? 'Sem e-mail',
         ownerPhone: tenant.owner?.phone ?? null,
         planLabel: tenant.plan

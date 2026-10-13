@@ -1,22 +1,25 @@
 import type { CouponRepository } from '@/api/domain/coupon/CouponRepository';
 import type { FormRepository } from '@/api/domain/form/FormRepository';
 import type { LogRepository } from '@/api/domain/log/LogRepository';
+import type { MemberRepository } from '@/api/domain/member/MemberRepository';
 import type { OuvidoriaFuncionarioRepository } from '@/api/domain/ouvidoriaFuncionario/OuvidoriaFuncionarioRepository';
-import type { TenantMemberRepository } from '@/api/domain/tenant/TenantMemberRepository';
 import type { TenantRepository } from '@/api/domain/tenant/TenantRepository';
+import type { PlatformRoleRepository } from '@/api/domain/user/PlatformRoleRepository';
 import type { UserRepository } from '@/api/domain/user/UserRepository';
 import { CouponRepositoryImpl } from './CouponRepositoryImpl';
 import { FormRepositoryImpl } from './FormRepositoryImpl';
 import { LogRepositoryImpl } from './LogRepositoryImpl';
+import { MemberRepositoryImpl } from './MemberRepositoryImpl';
 import { MockCouponRepository } from './mock/MockCouponRepository';
 import { MockFormRepository } from './mock/MockFormRepository';
 import { MockLogRepository } from './mock/MockLogRepository';
+import { MockMemberRepository } from './mock/MockMemberRepository';
 import { MockOuvidoriaFuncionarioRepository } from './mock/MockOuvidoriaFuncionarioRepository';
-import { MockTenantMemberRepository } from './mock/MockTenantMemberRepository';
+import { MockPlatformRoleRepository } from './mock/MockPlatformRoleRepository';
 import { MockTenantRepository } from './mock/MockTenantRepository';
 import { MockUserRepository } from './mock/MockUserRepository';
 import { OuvidoriaFuncionarioRepositoryImpl } from './OuvidoriaFuncionarioRepositoryImpl';
-import { TenantMemberRepositoryImpl } from './TenantMemberRepositoryImpl';
+import { PlatformRoleRepositoryImpl } from './PlatformRoleRepositoryImpl';
 import { TenantRepositoryImpl } from './TenantRepositoryImpl';
 import { UserRepositoryImpl } from './UserRepositoryImpl';
 
@@ -53,12 +56,19 @@ export function requestRepositories(bearerToken: string | null) {
             }
             return new TenantRepositoryImpl(bearerToken);
         },
-        tenantMembers: (): TenantMemberRepository => {
-            if (isDevBypass()) return new MockTenantMemberRepository();
+        members: (): MemberRepository => {
+            if (isDevBypass()) return new MockMemberRepository();
             if (!bearerToken || !env.API_PRESENCIA_URL) {
                 throw new Error('INTERNAL_SERVER_ERROR');
             }
-            return new TenantMemberRepositoryImpl(bearerToken);
+            return new MemberRepositoryImpl(bearerToken);
+        },
+        platformRoles: (): PlatformRoleRepository => {
+            if (isDevBypass()) return new MockPlatformRoleRepository();
+            if (!bearerToken || !env.API_PRESENCIA_URL) {
+                throw new Error('INTERNAL_SERVER_ERROR');
+            }
+            return new PlatformRoleRepositoryImpl(bearerToken);
         },
     };
 }

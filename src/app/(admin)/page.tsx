@@ -3,6 +3,7 @@ export const dynamic = 'force-dynamic';
 import { getDashboardStats } from '@/actions/dashboard';
 import { AdminLayout } from '@/lib/_components/AdminLayout';
 import { StatCard } from '@/lib/_components/StatCard';
+import { pageRedirect } from '@/lib/auth/pageAccess';
 import { getSession } from '@/lib/auth/session';
 import { Clock, TrendingUp, Users } from 'lucide-react';
 import { redirect } from 'next/navigation';
@@ -19,8 +20,8 @@ function timeAgo(iso: string): string {
 
 export default async function DashboardPage() {
     const session = await getSession();
-    if (session?.platformRole === 'COPYWRITE') redirect('/articles');
-    if (session?.platformRole === 'INTERNAL_SUPPORT') redirect('/unauthorized');
+    const target = pageRedirect(session?.platformRole, ['INTERNAL_ADMIN', 'INTERNAL_BILLING']);
+    if (target) redirect(target);
     const stats = await getDashboardStats();
 
     return (
