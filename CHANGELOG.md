@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.38](https://github.com/usepresencia/web-admin-console/compare/v0.0.37...v0.0.38) (2026-10-13)
+
+### Bug Fixes
+
+- **forms:** stop click propagation on row action buttons ([609ff6c](https://github.com/usepresencia/web-admin-console/commit/609ff6c74457898405ca3a402a31567c608d32e1))
+
 ### [0.0.37](https://github.com/usepresencia/web-admin-console/compare/v0.0.36...v0.0.37) (2026-10-13)
 
 ### Features
