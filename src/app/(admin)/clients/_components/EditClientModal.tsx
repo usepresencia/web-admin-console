@@ -1,6 +1,6 @@
 'use client';
 
-import { updateClient } from '@/actions/tenants';
+import { lookupAccount, updateClient } from '@/actions/tenants';
 import type { TenantViewModel } from '@/api/presentation/tenant/TenantViewModel';
 import { Button } from '@/lib/_components/ui/button';
 import {
@@ -23,7 +23,7 @@ import {
 import { showToast } from '@/lib/_utils/toast';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { actionFailureMessage } from '@/lib/auth/sessionExpiry';
-import { Pencil } from 'lucide-react';
+import { Pencil, TriangleAlert } from 'lucide-react';
 import { useEffect, useState, useTransition } from 'react';
 import {
     GENERIC_ERROR,
@@ -39,6 +39,8 @@ interface EditClientModalProps {
     onSaved: () => void;
 }
 
+const LOOKUP_DELAY_MS = 400;
+
 export function EditClientModal({ tenant, onClose, onSaved }: EditClientModalProps) {
     const { expiresAt } = useAuth();
     const [businessName, setBusinessName] = useState('');
@@ -46,6 +48,10 @@ export function EditClientModal({ tenant, onClose, onSaved }: EditClientModalPro
     const [email, setEmail] = useState('');
     const [phoneDisplay, setPhoneDisplay] = useState('');
     const [plan, setPlan] = useState('');
+    const [existingAccount, setExistingAccount] = useState<{ name: string; email: string } | null>(
+        null,
+    );
+    const [confirmTransfer, setConfirmTransfer] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [isPending, startTransition] = useTransition();
 
@@ -57,11 +63,45 @@ export function EditClientModal({ tenant, onClose, onSaved }: EditClientModalPro
         setEmail(tenant.owner?.email ?? '');
         setPhoneDisplay(tenant.ownerPhone ? e164ToDisplay(tenant.ownerPhone) : '');
         setPlan(tenant.plan ?? '');
+        setExistingAccount(null);
+        setConfirmTransfer(false);
         setError(null);
     }, [tenant]);
 
+    // Se o novo e-mail já é de outra conta, o cliente passa para ela: avisa de quem é.
+    useEffect(() => {
+        const typed = email.trim().toLowerCase();
+        setConfirmTransfer(false);
+        if (!tenant || typed === tenant.ownerEmail.toLowerCase()) {
+            setExistingAccount(null);
+            return;
+        }
+        let active = true;
+        const timer = setTimeout(() => {
+            lookupAccount(typed)
+                .then(found => {
+                    if (!active) return;
+                    setExistingAccount(
+                        found.exists && found.name && found.email
+                            ? { name: found.name, email: found.email }
+                            : null,
+                    );
+                })
+                .catch(() => active && setExistingAccount(null));
+        }, LOOKUP_DELAY_MS);
+        return () => {
+            active = false;
+            clearTimeout(timer);
+        };
+    }, [email, tenant]);
+
     const planChoice = planOptionsFor(tenant?.plan ?? null);
-    const canSubmit = businessName.trim() && ownerName.trim() && email.trim();
+    const transferring = existingAccount !== null;
+    const canSubmit =
+        businessName.trim() &&
+        ownerName.trim() &&
+        email.trim() &&
+        (!transferring || confirmTransfer);
 
     const close = () => {
         if (isPending) return;
@@ -71,13 +111,11 @@ export function EditClientModal({ tenant, onClose, onSaved }: EditClientModalPro
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         if (!tenant || !canSubmit) return;
-        const update = buildClientUpdate(tenant, {
-            businessName,
-            ownerName,
-            email,
-            phoneDisplay,
-            plan,
-        });
+        const update = buildClientUpdate(
+            tenant,
+            { businessName, ownerName, email, phoneDisplay, plan },
+            transferring && confirmTransfer,
+        );
         if (!update) {
             onClose();
             return;
@@ -131,9 +169,10 @@ export function EditClientModal({ tenant, onClose, onSaved }: EditClientModalPro
                         <Label htmlFor="ec-owner">Nome do responsável</Label>
                         <Input
                             id="ec-owner"
-                            value={ownerName}
+                            value={transferring ? existingAccount.name : ownerName}
                             onChange={e => setOwnerName(e.target.value)}
                             maxLength={120}
+                            disabled={transferring}
                             required
                         />
                     </div>
@@ -148,6 +187,32 @@ export function EditClientModal({ tenant, onClose, onSaved }: EditClientModalPro
                             required
                         />
                     </div>
+                    {existingAccount && (
+                        <div
+                            role="alert"
+                            className="border-warning/40 bg-warning/10 space-y-2 rounded-lg border p-3 text-sm"
+                        >
+                            <p className="flex items-start gap-2 font-medium">
+                                <TriangleAlert className="text-warning mt-0.5 size-4 shrink-0" />
+                                <span>
+                                    Este e-mail já pertence à conta de {existingAccount.name}.
+                                </span>
+                            </p>
+                            <p className="text-muted-foreground">
+                                Ao salvar, o cliente passa para essa conta: ela vira a responsável e
+                                Administradora. O responsável atual ({tenant?.ownerName}) continua
+                                como usuário Administrador; remova em Usuários se quiser.
+                            </p>
+                            <label className="flex items-center gap-2">
+                                <input
+                                    type="checkbox"
+                                    checked={confirmTransfer}
+                                    onChange={e => setConfirmTransfer(e.target.checked)}
+                                />
+                                Confirmo a troca de responsável
+                            </label>
+                        </div>
+                    )}
                     <div className="space-y-2">
                         <Label htmlFor="ec-phone">Telefone</Label>
                         <Input
@@ -158,6 +223,7 @@ export function EditClientModal({ tenant, onClose, onSaved }: EditClientModalPro
                             value={phoneDisplay}
                             onChange={e => setPhoneDisplay(formatPhone(e.target.value))}
                             maxLength={15}
+                            disabled={transferring}
                         />
                     </div>
                     <div className="space-y-2">

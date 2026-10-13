@@ -119,3 +119,37 @@ describe('planOptionsFor', () => {
         expect(planOptionsFor(null).locked).toBe(false);
     });
 });
+
+describe('buildClientUpdate: troca de responsável para conta existente', () => {
+    it('manda só o e-mail e a confirmação, sem nome nem telefone da conta antiga', () => {
+        expect(
+            buildClientUpdate(
+                tenant,
+                {
+                    ...form,
+                    ownerName: 'Outro nome digitado',
+                    email: 'pisa.cesar@presencia.com.br',
+                    phoneDisplay: '(11) 99999-9999',
+                },
+                true,
+            ),
+        ).toEqual({ owner: { email: 'pisa.cesar@presencia.com.br', transfer: true } });
+    });
+
+    it('junto com mudanças do negócio', () => {
+        expect(
+            buildClientUpdate(
+                tenant,
+                { ...form, businessName: 'Presencia Ltda.', email: 'pisa.cesar@presencia.com.br' },
+                true,
+            ),
+        ).toEqual({
+            businessName: 'Presencia Ltda.',
+            owner: { email: 'pisa.cesar@presencia.com.br', transfer: true },
+        });
+    });
+
+    it('sem troca de e-mail, a confirmação não vai', () => {
+        expect(buildClientUpdate(tenant, form, true)).toBeNull();
+    });
+});

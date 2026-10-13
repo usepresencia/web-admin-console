@@ -23,6 +23,10 @@ describe('apiErrorMessage', () => {
             'PENDING_PURCHASE',
             'Este e-mail tem uma compra aguardando o primeiro acesso. Peça para a pessoa entrar no app antes.',
         ],
+        [
+            'OWNER_EMAIL_IN_USE',
+            'Este e-mail já pertence a outra conta. Tente de novo para ver de quem é e confirmar a troca de responsável.',
+        ],
         ['VALIDATION_ERROR', 'Confira os dados e tente de novo.'],
         ['UNAUTHORIZED', SESSION_EXPIRED_MESSAGE],
         ['TENANT_NOT_FOUND', GENERIC_ACTION_ERROR],
