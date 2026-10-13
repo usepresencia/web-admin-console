@@ -4,7 +4,7 @@ import type { PlatformRole } from '@/api/infrastructure/firebase/AuthAdapter';
 import type { Auth } from 'firebase-admin/auth';
 import type { CreateUserDTO, UserDTO } from './UserDTO';
 
-const ROLE_TO_PLATFORM: Record<UserRole, PlatformRole> = {
+export const ROLE_TO_PLATFORM: Record<UserRole, PlatformRole> = {
     Admin: 'INTERNAL_ADMIN',
     Suporte: 'INTERNAL_SUPPORT',
     Billing: 'INTERNAL_BILLING',
