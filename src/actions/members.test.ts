@@ -18,7 +18,7 @@ vi.mock('@/config/env.server', () => ({ env: {} }));
 
 import { assertSession } from '@/lib/auth/session';
 import { logError } from '@/lib/logger';
-import { addMember, changeMemberRole, getMembers, removeMember } from './members';
+import { addMember, changeMemberRole, getMembers, removeMember, searchPeople } from './members';
 
 const member = {
     tenantId: 't1',
@@ -106,5 +106,34 @@ describe('actions de usuários dos clientes', () => {
 
         expect(result).toEqual({ ok: false, message: 'Confira os dados e tente de novo.' });
         expect(repo.changeRole).not.toHaveBeenCalled();
+    });
+
+    it('searchPeople exige Admin ou Suporte e devolve pessoas sem repetir', async () => {
+        repo.list.mockResolvedValue({
+            items: [member, { ...member, tenantId: 't2' }],
+            total: 2,
+            page: 1,
+            pageSize: 50,
+        });
+
+        const result = await searchPeople('bia', 't2');
+
+        expect(assertSession).toHaveBeenCalledWith(['INTERNAL_ADMIN', 'INTERNAL_SUPPORT']);
+        expect(repo.list).toHaveBeenCalledWith({ q: 'bia' });
+        expect(result).toEqual([{ name: 'Bia', email: 'bia@x.com', alreadyInTenant: true }]);
+    });
+
+    it.each(['', 'bi', '  a '])(
+        'searchPeople com "%s" (menos de 3 letras) nem consulta a API',
+        async q => {
+            await expect(searchPeople(q)).resolves.toEqual([]);
+            expect(repo.list).not.toHaveBeenCalled();
+        },
+    );
+
+    it('searchPeople: falha na API não quebra o modal (lista vazia)', async () => {
+        repo.list.mockRejectedValue(new ApiError(500, 'INTERNAL_ERROR', null));
+
+        await expect(searchPeople('bia')).resolves.toEqual([]);
     });
 });

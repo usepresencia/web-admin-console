@@ -1,8 +1,9 @@
 'use client';
 
-import { addMember } from '@/actions/members';
+import { addMember, searchPeople } from '@/actions/members';
 import { MEMBER_ROLES, type MemberRole } from '@/api/domain/member/Member';
 import { MEMBER_ROLE_LABELS } from '@/api/presentation/member/MemberViewModel';
+import type { PersonSuggestion } from '@/api/presentation/member/PersonSuggestion';
 import { Button } from '@/lib/_components/ui/button';
 import {
     Dialog,
@@ -25,10 +26,12 @@ import { showToast } from '@/lib/_utils/toast';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { actionFailureMessage } from '@/lib/auth/sessionExpiry';
 import { UserPlus } from 'lucide-react';
-import { useState, useTransition } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import type { TenantOption } from '../_utils/memberFilters';
 
 const GENERIC_ERROR = 'Não foi possível concluir. Tente de novo.';
+const SEARCH_DELAY_MS = 250;
+const MIN_SEARCH_LENGTH = 3;
 
 interface AddMemberModalProps {
     open: boolean;
@@ -50,16 +53,49 @@ export function AddMemberModal({
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [role, setRole] = useState<MemberRole | ''>('');
+    const [suggestions, setSuggestions] = useState<PersonSuggestion[]>([]);
+    const [listOpen, setListOpen] = useState(false);
+    // E-mail escolhido na lista: não dispara uma nova busca ao preencher o campo.
+    const [picked, setPicked] = useState('');
     const [error, setError] = useState<string | null>(null);
     const [isPending, startTransition] = useTransition();
 
     const canSubmit = tenantId && name.trim() && email.trim() && role;
+
+    // Conforme o e-mail é digitado, lista quem já existe (o cadastro fica mais rápido).
+    useEffect(() => {
+        const q = email.trim();
+        if (!open || q.length < MIN_SEARCH_LENGTH || q === picked) {
+            setSuggestions([]);
+            return;
+        }
+        let active = true;
+        const timer = setTimeout(() => {
+            searchPeople(q, tenantId || undefined)
+                .then(found => active && setSuggestions(found))
+                .catch(() => active && setSuggestions([]));
+        }, SEARCH_DELAY_MS);
+        return () => {
+            active = false;
+            clearTimeout(timer);
+        };
+    }, [email, tenantId, open, picked]);
+
+    const pick = (person: PersonSuggestion) => {
+        setPicked(person.email);
+        setEmail(person.email);
+        setName(person.name);
+        setSuggestions([]);
+        setListOpen(false);
+    };
 
     const close = () => {
         if (isPending) return;
         setName('');
         setEmail('');
         setRole('');
+        setPicked('');
+        setSuggestions([]);
         setError(null);
         onOpenChange(false);
     };
@@ -127,6 +163,53 @@ export function AddMemberModal({
                             </SelectContent>
                         </Select>
                     </div>
+                    <div className="relative space-y-2">
+                        <Label htmlFor="am-email">E-mail</Label>
+                        <Input
+                            id="am-email"
+                            type="email"
+                            autoComplete="off"
+                            value={email}
+                            onChange={e => {
+                                setEmail(e.target.value);
+                                setListOpen(true);
+                            }}
+                            onFocus={() => setListOpen(true)}
+                            onBlur={() => setListOpen(false)}
+                            maxLength={255}
+                            required
+                        />
+                        {listOpen && suggestions.length > 0 && (
+                            <ul
+                                role="listbox"
+                                aria-label="Pessoas já cadastradas"
+                                className="bg-popover absolute z-50 mt-1 max-h-56 w-full overflow-auto rounded-md border p-1 shadow-md"
+                            >
+                                {suggestions.map(person => (
+                                    <li key={person.email} role="option" aria-selected={false}>
+                                        <button
+                                            type="button"
+                                            disabled={person.alreadyInTenant}
+                                            // mouseDown vem antes do blur do campo, que fecharia a lista.
+                                            onMouseDown={e => {
+                                                e.preventDefault();
+                                                pick(person);
+                                            }}
+                                            className="hover:bg-accent flex w-full flex-col rounded-sm px-2 py-1.5 text-left text-sm disabled:cursor-not-allowed disabled:opacity-50"
+                                        >
+                                            <span className="font-medium">{person.name}</span>
+                                            <span className="text-muted-foreground text-xs">
+                                                {person.email}
+                                                {person.alreadyInTenant
+                                                    ? ' · já é usuária deste cliente'
+                                                    : ''}
+                                            </span>
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </div>
                     <div className="space-y-2">
                         <Label htmlFor="am-name">Nome</Label>
                         <Input
@@ -134,17 +217,6 @@ export function AddMemberModal({
                             value={name}
                             onChange={e => setName(e.target.value)}
                             maxLength={120}
-                            required
-                        />
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="am-email">E-mail</Label>
-                        <Input
-                            id="am-email"
-                            type="email"
-                            value={email}
-                            onChange={e => setEmail(e.target.value)}
-                            maxLength={255}
                             required
                         />
                     </div>
