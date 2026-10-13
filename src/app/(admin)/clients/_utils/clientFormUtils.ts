@@ -1,4 +1,5 @@
-import type { ProvisionClientResult } from '@/api/domain/tenant/Tenant';
+import type { ProvisionClientResult, UpdateClientInput } from '@/api/domain/tenant/Tenant';
+import type { TenantViewModel } from '@/api/presentation/tenant/TenantViewModel';
 
 export const PLANS: { id: string; label: string }[] = [
     { id: 'essential', label: 'Essencial' },
@@ -43,4 +44,49 @@ export function toE164(display: string): string {
 export function e164ToDisplay(e164: string): string {
     const digits = e164.replace(/\D/g, '').replace(/^55/, '');
     return formatPhone(digits);
+}
+
+export interface EditClientForm {
+    businessName: string;
+    ownerName: string;
+    email: string;
+    phoneDisplay: string;
+    plan: string;
+}
+
+/** Só o que mudou em relação ao cliente atual; null quando nada mudou. */
+export function buildClientUpdate(
+    tenant: TenantViewModel,
+    form: EditClientForm,
+): UpdateClientInput | null {
+    const update: UpdateClientInput = {};
+    const owner: NonNullable<UpdateClientInput['owner']> = {};
+
+    const businessName = form.businessName.trim();
+    if (businessName !== tenant.name) update.businessName = businessName;
+    if (form.plan && form.plan !== tenant.plan) update.plan = form.plan;
+
+    const ownerName = form.ownerName.trim();
+    if (ownerName !== tenant.ownerName) owner.name = ownerName;
+    const email = form.email.trim();
+    if (email.toLowerCase() !== tenant.ownerEmail.toLowerCase()) owner.email = email;
+    const phone = form.phoneDisplay.trim() ? toE164(form.phoneDisplay) : null;
+    if (phone !== tenant.ownerPhone) owner.phone = phone;
+
+    if (Object.keys(owner).length > 0) update.owner = owner;
+    return Object.keys(update).length > 0 ? update : null;
+}
+
+/**
+ * Planos que o formulário de edição oferece. Ouvidoria tem configuração própria (gestor da
+ * prefeitura), então não entra nem sai por aqui: o cliente Ouvidoria fica com o plano travado.
+ */
+export function planOptionsFor(currentPlan: string | null): {
+    options: { id: string; label: string }[];
+    locked: boolean;
+} {
+    if (currentPlan === 'ouvidoria') {
+        return { options: PLANS.filter(p => p.id === 'ouvidoria'), locked: true };
+    }
+    return { options: PLANS.filter(p => p.id !== 'ouvidoria'), locked: false };
 }

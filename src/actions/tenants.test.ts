@@ -2,6 +2,7 @@ import { ApiError } from '@/api/infrastructure/http/apiFetch';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const provision = vi.fn();
+const update = vi.fn();
 
 vi.mock('@/lib/auth/session', () => ({
     assertSession: vi.fn().mockResolvedValue(undefined),
@@ -10,14 +11,15 @@ vi.mock('@/lib/auth/session', () => ({
 vi.mock('./_lib/firebaseDeps', () => ({ firebaseDeps: vi.fn() }));
 vi.mock('@/lib/logger', () => ({ logError: vi.fn().mockResolvedValue(undefined) }));
 vi.mock('@/api/infrastructure/repositories/RepositoryFactory', () => ({
-    requestRepositories: () => ({ tenants: () => ({ provision }) }),
+    requestRepositories: () => ({ tenants: () => ({ provision, update }) }),
 }));
 vi.mock('next/headers', () => ({ headers: vi.fn() }));
 vi.mock('@/config/env.server', () => ({ env: {} }));
 
+import { assertSession } from '@/lib/auth/session';
 import { logError } from '@/lib/logger';
 import { firebaseDeps } from './_lib/firebaseDeps';
-import { createClient } from './tenants';
+import { createClient, updateClient } from './tenants';
 
 const apiResult = {
     tenantId: 'ws-auto-1',
@@ -113,5 +115,65 @@ describe('createClient', () => {
 
         expect(result).toEqual({ ok: false, message: 'Não foi possível concluir. Tente de novo.' });
         expect(logError).toHaveBeenCalledOnce();
+    });
+});
+
+describe('updateClient', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+    });
+
+    it('exige Admin ou Suporte e devolve o resultado da API', async () => {
+        const apiUpdate = {
+            tenantId: 't1',
+            name: 'Presencia Ltda.',
+            plan: 'pro',
+            owner: {
+                firebaseUid: 'fb-1',
+                name: 'Ana',
+                email: 'ana@x.com',
+                phone: '+5511999999999',
+            },
+        };
+        update.mockResolvedValue(apiUpdate);
+
+        const result = await updateClient('t1', { businessName: 'Presencia Ltda.' });
+
+        expect(assertSession).toHaveBeenCalledWith(['INTERNAL_ADMIN', 'INTERNAL_SUPPORT']);
+        expect(update).toHaveBeenCalledWith('t1', { businessName: 'Presencia Ltda.' });
+        expect(result).toEqual({ ok: true, data: apiUpdate });
+    });
+
+    it('e-mail já usado (409): texto próprio e nenhum log', async () => {
+        update.mockRejectedValue(new ApiError(409, 'CONFLICT', 'corr-12345678'));
+
+        const result = await updateClient('t1', { owner: { email: 'x@x.com' } });
+
+        expect(result).toEqual({
+            ok: false,
+            message: 'Esse e-mail ou telefone já está em uso em outra conta.',
+        });
+        expect(logError).not.toHaveBeenCalled();
+    });
+
+    it('500: mensagem genérica e log', async () => {
+        update.mockRejectedValue(new ApiError(500, 'INTERNAL_ERROR', 'corr-12345678'));
+
+        const result = await updateClient('t1', { businessName: 'X' });
+
+        expect(result).toEqual({ ok: false, message: 'Não foi possível concluir. Tente de novo.' });
+        expect(logError).toHaveBeenCalledOnce();
+    });
+
+    it('sem mudanças ou sem id: não chama a API', async () => {
+        await expect(updateClient('t1', {})).resolves.toEqual({
+            ok: false,
+            message: 'Confira os dados e tente de novo.',
+        });
+        await expect(updateClient('', { businessName: 'X' })).resolves.toEqual({
+            ok: false,
+            message: 'Confira os dados e tente de novo.',
+        });
+        expect(update).not.toHaveBeenCalled();
     });
 });
