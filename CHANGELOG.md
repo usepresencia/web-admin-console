@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.39](https://github.com/usepresencia/web-admin-console/compare/v0.0.38...v0.0.39) (2026-10-13)
+
+### Features
+
+- **clients:** add edit business action to the client menu ([1fb995e](https://github.com/usepresencia/web-admin-console/commit/1fb995ecf8601efd04cfb9511a53715cfd54cb95))
+- **sidebar:** rename Equipe Presencia to Equipe ([c07abb3](https://github.com/usepresencia/web-admin-console/commit/c07abb359a4c6734051d81cfb16dc27f56863e7b))
+- **users:** reorder add user fields and suggest existing people by email ([682d0dc](https://github.com/usepresencia/web-admin-console/commit/682d0dc05ec485f91d5eda71c758a112eb061ff6))
+- **users:** show only the client name in client labels ([feb3c8d](https://github.com/usepresencia/web-admin-console/commit/feb3c8d8188609b94acc2042e80c5dc8c74c169e))
+
 ### [0.0.38](https://github.com/usepresencia/web-admin-console/compare/v0.0.37...v0.0.38) (2026-10-13)
 
 ### Bug Fixes
