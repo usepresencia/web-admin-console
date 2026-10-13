@@ -79,38 +79,44 @@ export function FormsTable({ forms }: { forms: FormViewModel[] }) {
             header: '',
             width: '48px',
             render: (_, row) => (
-                <DropdownMenu modal={false}>
-                    <DropdownMenuTrigger asChild>
-                        <button
-                            className="text-muted-foreground hover:text-foreground rounded p-1"
-                            aria-label={`Ações do formulário ${row.title}`}
-                        >
-                            <MoreVertical className="size-4" />
-                        </button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                        <DropdownMenuItem asChild>
-                            <Link href={`/forms/${row.id}/respostas`}>
-                                <Inbox className="mr-2 size-4" />
-                                Respostas
-                            </Link>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem asChild>
-                            <Link href={`/forms/${row.id}`}>
-                                <Pencil className="mr-2 size-4" />
-                                Editar
-                            </Link>
-                        </DropdownMenuItem>
-                        {row.publicUrl ? (
+                <div onClick={e => e.stopPropagation()}>
+                    <DropdownMenu modal={false}>
+                        <DropdownMenuTrigger asChild>
+                            <button
+                                className="text-muted-foreground hover:text-foreground rounded p-1"
+                                aria-label={`Ações do formulário ${row.title}`}
+                            >
+                                <MoreVertical className="size-4" />
+                            </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
                             <DropdownMenuItem asChild>
-                                <a href={row.publicUrl} target="_blank" rel="noopener noreferrer">
-                                    <ExternalLink className="mr-2 size-4" />
-                                    Abrir
-                                </a>
+                                <Link href={`/forms/${row.id}/respostas`}>
+                                    <Inbox className="mr-2 size-4" />
+                                    Respostas
+                                </Link>
                             </DropdownMenuItem>
-                        ) : null}
-                    </DropdownMenuContent>
-                </DropdownMenu>
+                            <DropdownMenuItem asChild>
+                                <Link href={`/forms/${row.id}`}>
+                                    <Pencil className="mr-2 size-4" />
+                                    Editar
+                                </Link>
+                            </DropdownMenuItem>
+                            {row.publicUrl ? (
+                                <DropdownMenuItem asChild>
+                                    <a
+                                        href={row.publicUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        <ExternalLink className="mr-2 size-4" />
+                                        Abrir
+                                    </a>
+                                </DropdownMenuItem>
+                            ) : null}
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </div>
             ),
         },
     ];

@@ -299,7 +299,18 @@ export function DataTable<T extends Record<string, any>>({
                                             hoverable && 'hover:bg-muted/30',
                                             onRowClick && 'cursor-pointer',
                                         )}
-                                        onClick={() => onRowClick?.(row, index)}
+                                        onClick={e => {
+                                            if (!onRowClick) return;
+                                            const target = e.target as HTMLElement | null;
+                                            if (
+                                                target?.closest(
+                                                    'button, a, input, select, textarea, [role="button"], [role="menuitem"]',
+                                                )
+                                            ) {
+                                                return;
+                                            }
+                                            onRowClick(row, index);
+                                        }}
                                     >
                                         {columns.map(column => (
                                             <td
