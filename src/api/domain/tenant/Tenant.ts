@@ -35,3 +35,16 @@ export interface ProvisionClientResult {
     accountCreated: boolean;
     activationEmailSent: boolean;
 }
+
+export interface UpdateClientInput {
+    businessName?: string;
+    plan?: string;
+    owner?: { name?: string; email?: string; phone?: string | null };
+}
+
+export interface UpdateClientResult {
+    tenantId: string;
+    name: string;
+    plan: string | null;
+    owner: { firebaseUid: string; name: string; email: string; phone: string | null };
+}

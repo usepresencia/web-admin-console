@@ -2,6 +2,8 @@ import type {
     ProvisionClientInput,
     ProvisionClientResult,
     Tenant,
+    UpdateClientInput,
+    UpdateClientResult,
 } from '@/api/domain/tenant/Tenant';
 import type { TenantRepository } from '@/api/domain/tenant/TenantRepository';
 import { apiFetch } from '@/api/infrastructure/http/apiFetch';
@@ -26,5 +28,13 @@ export class TenantRepositoryImpl implements TenantRepository {
             method: 'POST',
             body: input,
         });
+    }
+
+    update(id: string, input: UpdateClientInput): Promise<UpdateClientResult> {
+        return apiFetch<UpdateClientResult>(
+            this.bearerToken,
+            `/platform/tenants/${encodeURIComponent(id)}`,
+            { method: 'PATCH', body: input },
+        );
     }
 }

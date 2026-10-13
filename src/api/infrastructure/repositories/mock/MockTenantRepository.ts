@@ -2,8 +2,11 @@ import type {
     ProvisionClientInput,
     ProvisionClientResult,
     Tenant,
+    UpdateClientInput,
+    UpdateClientResult,
 } from '@/api/domain/tenant/Tenant';
 import type { TenantRepository } from '@/api/domain/tenant/TenantRepository';
+import { ApiError } from '@/api/infrastructure/http/apiFetch';
 
 const seed: Tenant[] = [
     {
@@ -89,6 +92,39 @@ export class MockTenantRepository implements TenantRepository {
             ownerFirebaseUid: `mock-uid-${tenantId}`,
             accountCreated: true,
             activationEmailSent: true,
+        };
+    }
+
+    async update(id: string, input: UpdateClientInput): Promise<UpdateClientResult> {
+        const current = store.find(t => t.id === id);
+        if (!current) throw new ApiError(404, 'TENANT_NOT_FOUND', null);
+        const next: Tenant = {
+            ...current,
+            name: input.businessName ?? current.name,
+            plan: input.plan ?? current.plan,
+            owner: current.owner
+                ? {
+                      ...current.owner,
+                      name: input.owner?.name ?? current.owner.name,
+                      email: input.owner?.email ?? current.owner.email,
+                      phone:
+                          input.owner?.phone !== undefined
+                              ? input.owner.phone
+                              : current.owner.phone,
+                  }
+                : null,
+        };
+        store = store.map(t => (t.id === id ? next : t));
+        return {
+            tenantId: id,
+            name: next.name,
+            plan: next.plan,
+            owner: {
+                firebaseUid: next.owner?.firebaseUid ?? '',
+                name: next.owner?.name ?? '',
+                email: next.owner?.email ?? '',
+                phone: next.owner?.phone ?? null,
+            },
         };
     }
 }

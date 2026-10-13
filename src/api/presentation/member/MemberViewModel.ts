@@ -24,8 +24,6 @@ export function toMemberViewModel(member: Member): MemberViewModel {
         ...member,
         roleLabel: MEMBER_ROLE_LABELS[member.role],
         joinedAtLabel: member.joinedAt ? dateFormatter.format(new Date(member.joinedAt)) : null,
-        tenantLabel: member.tenantSlug
-            ? `${member.tenantName} (${member.tenantSlug})`
-            : member.tenantName,
+        tenantLabel: member.tenantName,
     };
 }

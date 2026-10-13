@@ -24,14 +24,14 @@ describe('memberFiltersToSearch', () => {
 });
 
 describe('toTenantOptions', () => {
-    it('desabilita clientes aguardando ativação e mostra o slug', () => {
+    it('desabilita clientes aguardando ativação e mostra só o nome', () => {
         const options = toTenantOptions([
             { id: 't1', name: 'Studio X', slug: 'studio-x', status: 'active' },
             { id: 'ws9', name: 'Compra Nova', slug: null, status: 'pending_activation' },
         ] as TenantViewModel[]);
 
         expect(options).toEqual([
-            { id: 't1', label: 'Studio X (studio-x)', disabled: false },
+            { id: 't1', label: 'Studio X', disabled: false },
             {
                 id: 'ws9',
                 label: 'Compra Nova · aguarda o primeiro acesso do comprador',

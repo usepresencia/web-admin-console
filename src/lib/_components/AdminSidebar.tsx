@@ -76,7 +76,7 @@ const NAV_SECTIONS: NavSection[] = [
         title: 'Configuração',
         items: [
             {
-                title: 'Equipe Presencia',
+                title: 'Equipe',
                 href: '/equipe',
                 icon: UserCog,
                 roles: ['INTERNAL_ADMIN'],

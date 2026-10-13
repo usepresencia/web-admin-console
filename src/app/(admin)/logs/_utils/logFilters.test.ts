@@ -32,12 +32,12 @@ describe('logFiltersToSearch', () => {
 });
 
 describe('toLogTenantOptions', () => {
-    it('só clientes com slug, rotulados por nome e slug', () => {
+    it('só clientes com slug, rotulados só pelo nome (o slug é o valor do filtro)', () => {
         expect(
             toLogTenantOptions([
                 { id: 't1', name: 'Studio X', slug: 'studio-x' },
                 { id: 'ws9', name: 'Compra', slug: null },
             ] as TenantViewModel[]),
-        ).toEqual([{ slug: 'studio-x', label: 'Studio X (studio-x)' }]);
+        ).toEqual([{ slug: 'studio-x', label: 'Studio X' }]);
     });
 });

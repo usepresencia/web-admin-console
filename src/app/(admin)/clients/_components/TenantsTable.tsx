@@ -14,10 +14,11 @@ import {
 import { showToast } from '@/lib/_utils/toast';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { actionFailureMessage } from '@/lib/auth/sessionExpiry';
-import { LogIn, MoreVertical, Power, UserPlus, Users } from 'lucide-react';
+import { LogIn, MoreVertical, Pencil, Power, UserPlus, Users } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
+import { EditClientModal } from './EditClientModal';
 import { NewClientModal } from './NewClientModal';
 import { TenantStatusBadge } from './TenantStatusBadge';
 
@@ -26,6 +27,7 @@ export function TenantsTable({ tenants }: { tenants: TenantViewModel[] }) {
     const { platformRole, expiresAt } = useAuth();
     const isAdmin = platformRole === 'INTERNAL_ADMIN';
     const [modalOpen, setModalOpen] = useState(false);
+    const [editTenant, setEditTenant] = useState<TenantViewModel | null>(null);
     const [actionPending, setActionPending] = useState<string | null>(null);
     const [, startTransition] = useTransition();
 
@@ -160,6 +162,10 @@ export function TenantsTable({ tenants }: { tenants: TenantViewModel[] }) {
                                     Ver usuários
                                 </Link>
                             </DropdownMenuItem>
+                            <DropdownMenuItem onSelect={() => setEditTenant(row)}>
+                                <Pencil className="mr-2 size-4" />
+                                Editar negócio
+                            </DropdownMenuItem>
                             {isAdmin && (
                                 <>
                                     <DropdownMenuItem
@@ -201,6 +207,12 @@ export function TenantsTable({ tenants }: { tenants: TenantViewModel[] }) {
                         </Button>
                     ) : undefined
                 }
+            />
+
+            <EditClientModal
+                tenant={editTenant}
+                onClose={() => setEditTenant(null)}
+                onSaved={() => startTransition(() => router.refresh())}
             />
 
             <NewClientModal

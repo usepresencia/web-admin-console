@@ -2,11 +2,16 @@
 
 import { GetTenantsUseCase } from '@/api/application/tenant/GetTenantsUseCase';
 import { SetTenantEntitlementUseCase } from '@/api/application/tenant/SetTenantEntitlementUseCase';
-import type { ProvisionClientInput } from '@/api/domain/tenant/Tenant';
+import type {
+    ProvisionClientInput,
+    UpdateClientInput,
+    UpdateClientResult,
+} from '@/api/domain/tenant/Tenant';
 import { requestRepositories } from '@/api/infrastructure/repositories/RepositoryFactory';
 import { toTenantViewModel } from '@/api/presentation/tenant/TenantViewModel';
 import type { CreateClientResult } from '@/app/(admin)/clients/_utils/clientFormUtils';
 import { env } from '@/config/env.server';
+import { STAFF_ROLES } from '@/lib/auth/pageAccess';
 import { assertSession, getSessionToken } from '@/lib/auth/session';
 import { logError } from '@/lib/logger';
 import { type ActionResult, runAction } from './_lib/actionResult';
@@ -50,6 +55,24 @@ export async function createClient(
                 data.plan === 'ouvidoria' ? await setupOuvidoria(result, data) : null;
             return { ...result, ouvidoriaReady };
         },
+    );
+}
+
+/** Edita nome do negócio, plano e dados do responsável (Admin e Suporte). */
+export async function updateClient(
+    tenantId: string,
+    input: UpdateClientInput,
+): Promise<ActionResult<UpdateClientResult>> {
+    await assertSession(STAFF_ROLES);
+    if (!tenantId || Object.keys(input).length === 0) {
+        return { ok: false, message: 'Confira os dados e tente de novo.' };
+    }
+    const token = await getSessionToken();
+    return runAction(
+        'tenants',
+        'Falha ao editar o cliente',
+        { action: 'updateClient', tenantId },
+        () => requestRepositories(token).tenants().update(tenantId, input),
     );
 }
 

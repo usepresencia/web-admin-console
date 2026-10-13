@@ -1,5 +1,6 @@
+import type { TenantViewModel } from '@/api/presentation/tenant/TenantViewModel';
 import { describe, expect, it } from 'vitest';
-import { PLANS, clientCreatedMessage } from './clientFormUtils';
+import { PLANS, buildClientUpdate, clientCreatedMessage, planOptionsFor } from './clientFormUtils';
 
 const result = {
     tenantId: 't1',
@@ -42,5 +43,79 @@ describe('clientCreatedMessage', () => {
         expect(clientCreatedMessage({ ...result, ouvidoriaReady: false }, 'ana@x.com')).toContain(
             'A configuração da ouvidoria falhou; confira nos Logs.',
         );
+    });
+});
+
+const tenant = {
+    id: 't1',
+    name: 'Presencia',
+    plan: 'pro',
+    owner: { firebaseUid: 'fb-1', name: 'Ana', email: 'ana@antigo.com', phone: null },
+    ownerName: 'Ana',
+    ownerEmail: 'ana@antigo.com',
+    ownerPhone: null,
+} as TenantViewModel;
+
+const form = {
+    businessName: 'Presencia',
+    ownerName: 'Ana',
+    email: 'ana@antigo.com',
+    phoneDisplay: '',
+    plan: 'pro',
+};
+
+describe('buildClientUpdate', () => {
+    it('sem mudança devolve null', () => {
+        expect(buildClientUpdate(tenant, form)).toBeNull();
+    });
+
+    it('manda só o que mudou, com espaços aparados e telefone em E.164', () => {
+        expect(
+            buildClientUpdate(tenant, {
+                ...form,
+                businessName: '  Presencia Ltda.  ',
+                email: ' ana@novo.com ',
+                phoneDisplay: '(11) 99999-9999',
+            }),
+        ).toEqual({
+            businessName: 'Presencia Ltda.',
+            owner: { email: 'ana@novo.com', phone: '+5511999999999' },
+        });
+    });
+
+    it('telefone apagado vira null quando havia telefone', () => {
+        const withPhone = { ...tenant, ownerPhone: '+5511900000000' } as TenantViewModel;
+
+        expect(buildClientUpdate(withPhone, form)).toEqual({ owner: { phone: null } });
+    });
+
+    it('telefone vazio continua vazio: nada a enviar', () => {
+        expect(buildClientUpdate(tenant, { ...form, phoneDisplay: '' })).toBeNull();
+    });
+
+    it('troca de plano', () => {
+        expect(buildClientUpdate(tenant, { ...form, plan: 'studio' })).toEqual({ plan: 'studio' });
+    });
+});
+
+describe('planOptionsFor', () => {
+    it('sem Ouvidoria na lista de quem não é Ouvidoria', () => {
+        expect(planOptionsFor('pro').options.map(p => p.id)).toEqual([
+            'essential',
+            'pro',
+            'studio',
+        ]);
+        expect(planOptionsFor('pro').locked).toBe(false);
+    });
+
+    it('cliente Ouvidoria fica com o plano travado', () => {
+        const { options, locked } = planOptionsFor('ouvidoria');
+
+        expect(options.map(p => p.id)).toEqual(['ouvidoria']);
+        expect(locked).toBe(true);
+    });
+
+    it('cliente sem plano mostra as opções comuns', () => {
+        expect(planOptionsFor(null).locked).toBe(false);
     });
 });

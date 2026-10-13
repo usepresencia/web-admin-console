@@ -9,6 +9,10 @@ import {
 } from '@/api/domain/member/Member';
 import { requestRepositories } from '@/api/infrastructure/repositories/RepositoryFactory';
 import { type MemberViewModel, toMemberViewModel } from '@/api/presentation/member/MemberViewModel';
+import {
+    type PersonSuggestion,
+    toPersonSuggestions,
+} from '@/api/presentation/member/PersonSuggestion';
 import { env } from '@/config/env.server';
 import { STAFF_ROLES } from '@/lib/auth/pageAccess';
 import { assertSession, getSessionToken } from '@/lib/auth/session';
@@ -31,6 +35,24 @@ async function members() {
 export async function getMembers(filters: MemberFilters): Promise<MemberPage<MemberViewModel>> {
     const page = await (await members()).list(filters);
     return { ...page, items: page.items.map(toMemberViewModel) };
+}
+
+const MIN_SEARCH_LENGTH = 3;
+
+/**
+ * Sugestões para o campo de e-mail do "Adicionar usuário": pessoas que já são usuárias de algum
+ * cliente. Autocomplete é conveniência, então qualquer falha devolve lista vazia.
+ */
+export async function searchPeople(query: string, tenantId?: string): Promise<PersonSuggestion[]> {
+    const repo = await members();
+    const q = query.trim();
+    if (q.length < MIN_SEARCH_LENGTH) return [];
+    try {
+        const page = await repo.list({ q });
+        return toPersonSuggestions(page.items, tenantId);
+    } catch {
+        return [];
+    }
 }
 
 export async function addMember(
