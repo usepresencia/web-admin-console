@@ -1,14 +1,15 @@
 'use server';
 
-import { ProvisionClientUseCase } from '@/api/application/client/ProvisionClientUseCase';
-import { GetTenantMembersUseCase } from '@/api/application/tenant/GetTenantMembersUseCase';
 import { GetTenantsUseCase } from '@/api/application/tenant/GetTenantsUseCase';
 import { SetTenantEntitlementUseCase } from '@/api/application/tenant/SetTenantEntitlementUseCase';
+import type { ProvisionClientInput } from '@/api/domain/tenant/Tenant';
 import { requestRepositories } from '@/api/infrastructure/repositories/RepositoryFactory';
-import { toTenantMemberViewModel } from '@/api/presentation/tenant/TenantMemberViewModel';
 import { toTenantViewModel } from '@/api/presentation/tenant/TenantViewModel';
+import type { CreateClientResult } from '@/app/(admin)/clients/_utils/clientFormUtils';
 import { env } from '@/config/env.server';
 import { assertSession, getSessionToken } from '@/lib/auth/session';
+import { logError } from '@/lib/logger';
+import { type ActionResult, runAction } from './_lib/actionResult';
 import { firebaseDeps } from './_lib/firebaseDeps';
 import { withActionError } from './_lib/withActionError';
 
@@ -34,57 +35,53 @@ export async function setTenantEntitlement(id: string, isActive: boolean) {
     );
 }
 
-export async function getTenantMembers(tenantId: string) {
-    await assertSession(['INTERNAL_ADMIN', 'INTERNAL_SUPPORT']);
-    const token = await getSessionToken();
-    const members = await new GetTenantMembersUseCase(
-        requestRepositories(token).tenantMembers(),
-    ).execute(tenantId);
-    return members.map(toTenantMemberViewModel);
-}
-
-export async function createClient(data: {
-    name: string;
-    email: string;
-    phone: string;
-    plan: string;
-}) {
+export async function createClient(
+    data: ProvisionClientInput,
+): Promise<ActionResult<CreateClientResult>> {
     await assertSession('INTERNAL_ADMIN');
-    const { auth, db } = firebaseDeps();
-    return withActionError(
+    const token = await getSessionToken();
+    return runAction(
         'tenants',
         'Falha ao provisionar cliente',
         { action: 'createClient' },
         async () => {
-            const result = await new ProvisionClientUseCase(
-                auth,
-                db,
-                env.FIREBASE_WEB_API_KEY ?? null,
-            ).execute(data);
-            if (data.plan === 'ouvidoria' && db) {
-                try {
-                    await db.collection('funcionarios').doc(result.firebaseUid).set({
-                        tenantId: result.firebaseUid,
-                        firebaseUid: result.firebaseUid,
-                        nome: data.name,
-                        email: data.email,
-                        papel: 'gestor',
-                        setorId: null,
-                        createdAt: new Date().toISOString(),
-                    });
-                    await db.collection('workspaces').doc(result.firebaseUid).update({
-                        status: 'active',
-                    });
-                } catch (err) {
-                    if (auth) {
-                        await auth.deleteUser(result.firebaseUid).catch(() => undefined);
-                    }
-                    throw err;
-                }
-            }
-            return result;
+            const result = await requestRepositories(token).tenants().provision(data);
+            const ouvidoriaReady =
+                data.plan === 'ouvidoria' ? await setupOuvidoria(result, data) : null;
+            return { ...result, ouvidoriaReady };
         },
     );
+}
+
+// Caso especial da ouvidoria: o gestor entra em `funcionarios` e o workspace já nasce ativo.
+// Melhor esforço: o cliente já existe; a falha vai para os Logs e o modal avisa.
+async function setupOuvidoria(
+    result: { tenantId: string; ownerFirebaseUid: string },
+    data: ProvisionClientInput,
+): Promise<boolean> {
+    const { db } = firebaseDeps();
+    if (!db) return false;
+    try {
+        await db.collection('funcionarios').doc(result.ownerFirebaseUid).set({
+            tenantId: result.tenantId,
+            firebaseUid: result.ownerFirebaseUid,
+            nome: data.ownerName,
+            email: data.email,
+            papel: 'gestor',
+            setorId: null,
+            createdAt: new Date().toISOString(),
+        });
+        await db.collection('workspaces').doc(result.tenantId).update({ status: 'active' });
+        return true;
+    } catch (err) {
+        await logError(
+            'tenants',
+            'Falha ao configurar a ouvidoria do cliente novo',
+            { action: 'createClient', tenantId: result.tenantId },
+            err,
+        );
+        return false;
+    }
 }
 
 export async function generateClientLoginUrl(

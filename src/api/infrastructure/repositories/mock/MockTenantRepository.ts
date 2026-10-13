@@ -1,4 +1,8 @@
-import type { Tenant } from '@/api/domain/tenant/Tenant';
+import type {
+    ProvisionClientInput,
+    ProvisionClientResult,
+    Tenant,
+} from '@/api/domain/tenant/Tenant';
 import type { TenantRepository } from '@/api/domain/tenant/TenantRepository';
 
 const seed: Tenant[] = [
@@ -14,9 +18,10 @@ const seed: Tenant[] = [
             email: 'beatriz@bellavita.app',
             phone: '+5511999990001',
         },
-        plan: 'Pro',
+        plan: 'pro',
         createdAt: '2026-06-01T09:00:00.000Z',
         firestoreWorkspaceId: 'ws-t1',
+        memberCount: 3,
     },
     {
         id: 't2',
@@ -33,6 +38,7 @@ const seed: Tenant[] = [
         plan: null,
         createdAt: '2026-07-20T14:30:00.000Z',
         firestoreWorkspaceId: null,
+        memberCount: 0,
     },
 ];
 
@@ -47,5 +53,42 @@ export class MockTenantRepository implements TenantRepository {
         store = store.map(t =>
             t.id === id ? { ...t, status: isActive ? 'active' : 'inactive' } : t,
         );
+    }
+
+    async provision(input: ProvisionClientInput): Promise<ProvisionClientResult> {
+        const tenantId = `mock-${crypto.randomUUID().slice(0, 8)}`;
+        const slug = input.businessName
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '');
+        store = [
+            {
+                id: tenantId,
+                name: input.businessName,
+                slug,
+                isSandbox: false,
+                status: 'active',
+                owner: {
+                    firebaseUid: `mock-uid-${tenantId}`,
+                    name: input.ownerName,
+                    email: input.email,
+                    phone: input.phone,
+                },
+                plan: input.plan,
+                createdAt: new Date().toISOString(),
+                firestoreWorkspaceId: tenantId,
+                memberCount: 1,
+            },
+            ...store,
+        ];
+        return {
+            tenantId,
+            slug,
+            ownerFirebaseUid: `mock-uid-${tenantId}`,
+            accountCreated: true,
+            activationEmailSent: true,
+        };
     }
 }

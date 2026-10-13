@@ -1,9 +1,28 @@
+import type { ProvisionClientResult } from '@/api/domain/tenant/Tenant';
+
 export const PLANS: { id: string; label: string }[] = [
     { id: 'essential', label: 'Essencial' },
+    { id: 'pro', label: 'Pro' },
     { id: 'studio', label: 'Studio' },
-    { id: 'enterprise', label: 'Enterprise' },
     { id: 'ouvidoria', label: 'Ouvidoria' },
 ];
+
+/** Mesmo texto de `GENERIC_ACTION_ERROR`, para componentes de cliente. */
+export const GENERIC_ERROR = 'Não foi possível concluir. Tente de novo.';
+
+export type CreateClientResult = ProvisionClientResult & { ouvidoriaReady: boolean | null };
+
+/** Texto do modal depois de criar o cliente. */
+export function clientCreatedMessage(result: CreateClientResult, email: string): string {
+    const access = !result.accountCreated
+        ? `${email} já tinha conta na Presencia e entra com a senha atual.`
+        : result.activationEmailSent
+          ? `Um e-mail para definir a senha foi enviado para ${email}.`
+          : `Não foi possível enviar o e-mail de senha para ${email}. Use "Reenviar acesso" na tela de Usuários.`;
+    return result.ouvidoriaReady === false
+        ? `${access} A configuração da ouvidoria falhou; confira nos Logs.`
+        : access;
+}
 
 export function formatPhone(digits: string): string {
     const d = digits.replace(/\D/g, '').slice(0, 11);
