@@ -11,7 +11,7 @@ export interface TenantViewModel {
     statusLabel: string;
     owner: { firebaseUid: string; name: string; email: string; phone: string | null } | null;
     // Achatados a partir de `owner`: o DataTable usa `column.key` como React key
-    // e como chave de estado de sort/filtro — duas colunas não podem
+    // e como chave de estado de sort/filtro; duas colunas não podem
     // compartilhar `key: 'owner'` (ver TenantsTable, Task 9).
     ownerName: string;
     ownerEmail: string;

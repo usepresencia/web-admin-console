@@ -116,7 +116,7 @@ export async function deleteUser(id: string) {
 
 export async function generateUserLoginUrl(firebaseUid: string): Promise<string> {
     // INTERNAL_ADMIN é um papel privilegiado com capacidade de impersonation total.
-    // Qualquer admin pode gerar token para qualquer usuário — decisão intencional.
+    // Qualquer admin pode gerar token para qualquer usuário: decisão intencional.
     // Se o escopo de acesso precisar ser restringido no futuro, adicionar um check de role no target aqui.
     await assertSession('INTERNAL_ADMIN');
     const { auth } = firebaseDeps();
