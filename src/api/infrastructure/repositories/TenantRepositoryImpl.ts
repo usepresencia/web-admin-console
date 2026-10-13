@@ -1,4 +1,5 @@
 import type {
+    AccountLookup,
     ProvisionClientInput,
     ProvisionClientResult,
     Tenant,
@@ -35,6 +36,13 @@ export class TenantRepositoryImpl implements TenantRepository {
             this.bearerToken,
             `/platform/tenants/${encodeURIComponent(id)}`,
             { method: 'PATCH', body: input },
+        );
+    }
+
+    lookupAccount(email: string): Promise<AccountLookup> {
+        return apiFetch<AccountLookup>(
+            this.bearerToken,
+            `/platform/accounts/lookup?email=${encodeURIComponent(email)}`,
         );
     }
 }
