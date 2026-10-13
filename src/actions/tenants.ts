@@ -3,6 +3,7 @@
 import { GetTenantsUseCase } from '@/api/application/tenant/GetTenantsUseCase';
 import { SetTenantEntitlementUseCase } from '@/api/application/tenant/SetTenantEntitlementUseCase';
 import type {
+    AccountLookup,
     ProvisionClientInput,
     UpdateClientInput,
     UpdateClientResult,
@@ -56,6 +57,24 @@ export async function createClient(
             return { ...result, ouvidoriaReady };
         },
     );
+}
+
+const LOOKUP_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/**
+ * De quem é a conta de um e-mail, para o modal de edição avisar da troca de responsável.
+ * É conveniência: falha vira "sem conta", e a API ainda recusa o e-mail em uso ao salvar.
+ */
+export async function lookupAccount(email: string): Promise<AccountLookup> {
+    await assertSession(STAFF_ROLES);
+    const normalized = email.trim().toLowerCase();
+    if (!LOOKUP_EMAIL.test(normalized)) return { exists: false };
+    try {
+        const token = await getSessionToken();
+        return await requestRepositories(token).tenants().lookupAccount(normalized);
+    } catch {
+        return { exists: false };
+    }
 }
 
 /** Edita nome do negócio, plano e dados do responsável (Admin e Suporte). */

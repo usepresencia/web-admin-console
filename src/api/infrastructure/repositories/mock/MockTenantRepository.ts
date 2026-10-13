@@ -1,4 +1,5 @@
 import type {
+    AccountLookup,
     ProvisionClientInput,
     ProvisionClientResult,
     Tenant,
@@ -126,5 +127,10 @@ export class MockTenantRepository implements TenantRepository {
                 phone: next.owner?.phone ?? null,
             },
         };
+    }
+
+    async lookupAccount(email: string): Promise<AccountLookup> {
+        const owner = store.find(t => t.owner?.email.toLowerCase() === email.toLowerCase())?.owner;
+        return owner ? { exists: true, name: owner.name, email: owner.email } : { exists: false };
     }
 }

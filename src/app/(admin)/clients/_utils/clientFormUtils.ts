@@ -58,6 +58,7 @@ export interface EditClientForm {
 export function buildClientUpdate(
     tenant: TenantViewModel,
     form: EditClientForm,
+    transfer = false,
 ): UpdateClientInput | null {
     const update: UpdateClientInput = {};
     const owner: NonNullable<UpdateClientInput['owner']> = {};
@@ -66,12 +67,19 @@ export function buildClientUpdate(
     if (businessName !== tenant.name) update.businessName = businessName;
     if (form.plan && form.plan !== tenant.plan) update.plan = form.plan;
 
-    const ownerName = form.ownerName.trim();
-    if (ownerName !== tenant.ownerName) owner.name = ownerName;
     const email = form.email.trim();
-    if (email.toLowerCase() !== tenant.ownerEmail.toLowerCase()) owner.email = email;
-    const phone = form.phoneDisplay.trim() ? toE164(form.phoneDisplay) : null;
-    if (phone !== tenant.ownerPhone) owner.phone = phone;
+    const emailChanged = email.toLowerCase() !== tenant.ownerEmail.toLowerCase();
+    if (transfer && emailChanged) {
+        // O cliente passa para a conta que já usa o e-mail: valem os dados dela, não os do form.
+        owner.email = email;
+        owner.transfer = true;
+    } else {
+        const ownerName = form.ownerName.trim();
+        if (ownerName !== tenant.ownerName) owner.name = ownerName;
+        if (emailChanged) owner.email = email;
+        const phone = form.phoneDisplay.trim() ? toE164(form.phoneDisplay) : null;
+        if (phone !== tenant.ownerPhone) owner.phone = phone;
+    }
 
     if (Object.keys(owner).length > 0) update.owner = owner;
     return Object.keys(update).length > 0 ? update : null;

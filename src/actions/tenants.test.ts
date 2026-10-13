@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const provision = vi.fn();
 const update = vi.fn();
+const lookupAccountApi = vi.fn();
 
 vi.mock('@/lib/auth/session', () => ({
     assertSession: vi.fn().mockResolvedValue(undefined),
@@ -11,7 +12,9 @@ vi.mock('@/lib/auth/session', () => ({
 vi.mock('./_lib/firebaseDeps', () => ({ firebaseDeps: vi.fn() }));
 vi.mock('@/lib/logger', () => ({ logError: vi.fn().mockResolvedValue(undefined) }));
 vi.mock('@/api/infrastructure/repositories/RepositoryFactory', () => ({
-    requestRepositories: () => ({ tenants: () => ({ provision, update }) }),
+    requestRepositories: () => ({
+        tenants: () => ({ provision, update, lookupAccount: lookupAccountApi }),
+    }),
 }));
 vi.mock('next/headers', () => ({ headers: vi.fn() }));
 vi.mock('@/config/env.server', () => ({ env: {} }));
@@ -19,7 +22,7 @@ vi.mock('@/config/env.server', () => ({ env: {} }));
 import { assertSession } from '@/lib/auth/session';
 import { logError } from '@/lib/logger';
 import { firebaseDeps } from './_lib/firebaseDeps';
-import { createClient, updateClient } from './tenants';
+import { createClient, lookupAccount, updateClient } from './tenants';
 
 const apiResult = {
     tenantId: 'ws-auto-1',
@@ -175,5 +178,40 @@ describe('updateClient', () => {
             message: 'Confira os dados e tente de novo.',
         });
         expect(update).not.toHaveBeenCalled();
+    });
+});
+
+describe('lookupAccount', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+    });
+
+    it('exige Admin ou Suporte e devolve de quem é o e-mail', async () => {
+        lookupAccountApi.mockResolvedValue({
+            exists: true,
+            name: 'Cesar Pisa',
+            email: 'pisa.cesar@presencia.com.br',
+        });
+
+        const result = await lookupAccount(' Pisa.Cesar@presencia.com.br ');
+
+        expect(assertSession).toHaveBeenCalledWith(['INTERNAL_ADMIN', 'INTERNAL_SUPPORT']);
+        expect(lookupAccountApi).toHaveBeenCalledWith('pisa.cesar@presencia.com.br');
+        expect(result).toEqual({
+            exists: true,
+            name: 'Cesar Pisa',
+            email: 'pisa.cesar@presencia.com.br',
+        });
+    });
+
+    it.each(['', 'sem-arroba', 'a@b'])('"%s" não parece e-mail: nem consulta', async email => {
+        await expect(lookupAccount(email)).resolves.toEqual({ exists: false });
+        expect(lookupAccountApi).not.toHaveBeenCalled();
+    });
+
+    it('falha na API: diz que não achou (a API ainda recusa o e-mail em uso ao salvar)', async () => {
+        lookupAccountApi.mockRejectedValue(new ApiError(500, 'INTERNAL_ERROR', null));
+
+        await expect(lookupAccount('a@b.com')).resolves.toEqual({ exists: false });
     });
 });
