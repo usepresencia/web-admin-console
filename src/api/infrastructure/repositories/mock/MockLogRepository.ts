@@ -1,10 +1,11 @@
-import type { Log } from '@/api/domain/log/Log';
+import type { Log, LogFilters } from '@/api/domain/log/Log';
 import type { LogRepository } from '@/api/domain/log/LogRepository';
 
 const seed: Log[] = [
     {
         id: 'entry-01',
-        correlationId: 'cor-001',
+        source: 'admin',
+        correlationId: 'cor-0001',
         level: 'info',
         module: 'auth',
         message: 'Usuário autenticado com sucesso',
@@ -13,7 +14,10 @@ const seed: Log[] = [
     },
     {
         id: 'entry-02',
-        correlationId: 'cor-002',
+        source: 'admin',
+        tenantId: 'tenant-abc',
+        tenantSlug: 'tenant-abc',
+        correlationId: 'cor-0002',
         level: 'warn',
         module: 'payments',
         message: 'Tentativa de pagamento com cartão expirado',
@@ -23,7 +27,10 @@ const seed: Log[] = [
     },
     {
         id: 'entry-03',
-        correlationId: 'cor-003',
+        source: 'api',
+        stack: 'Error: Timeout\n    at fetchExternal (src/x.ts:10:5)',
+        code: 'INTERNAL_ERROR',
+        correlationId: 'cor-0003',
         level: 'error',
         module: 'api',
         message: 'Timeout ao conectar com serviço externo',
@@ -33,7 +40,8 @@ const seed: Log[] = [
     },
     {
         id: 'entry-04',
-        correlationId: 'cor-004',
+        source: 'admin',
+        correlationId: 'cor-0004',
         level: 'info',
         module: 'provisioning',
         message: 'Novo cliente provisionado: Ana Souza',
@@ -43,7 +51,8 @@ const seed: Log[] = [
     },
     {
         id: 'entry-05',
-        correlationId: 'cor-005',
+        source: 'admin',
+        correlationId: 'cor-0005',
         level: 'debug',
         module: 'webhook',
         message: 'Evento recebido: subscription.created',
@@ -53,16 +62,20 @@ const seed: Log[] = [
     },
     {
         id: 'entry-06',
-        correlationId: 'cor-006',
+        source: 'admin',
+        correlationId: 'cor-0003',
         level: 'error',
         module: 'auth',
-        message: 'Falha ao renovar token — sessão expirada',
+        message: 'Falha ao renovar token, sessão expirada',
         timestamp: '2026-06-03T10:00:00.000Z',
         savedAt: '2026-06-03T10:00:00.040Z',
     },
     {
         id: 'entry-07',
-        correlationId: 'cor-007',
+        source: 'admin',
+        tenantId: 'tenant-def',
+        tenantSlug: 'tenant-def',
+        correlationId: 'cor-0007',
         level: 'info',
         module: 'payments',
         message: 'Assinatura renovada: plano Studio',
@@ -72,7 +85,10 @@ const seed: Log[] = [
     },
     {
         id: 'entry-08',
-        correlationId: 'cor-008',
+        source: 'api',
+        tenantId: 'c3',
+        tenantSlug: 'c3',
+        correlationId: 'cor-0008',
         level: 'warn',
         module: 'api',
         message: 'Rate limit atingido para tenant c3',
@@ -82,7 +98,8 @@ const seed: Log[] = [
     },
     {
         id: 'entry-09',
-        correlationId: 'cor-009',
+        source: 'admin',
+        correlationId: 'cor-0009',
         level: 'info',
         module: 'provisioning',
         message: 'Status do cliente atualizado: inactive',
@@ -91,7 +108,8 @@ const seed: Log[] = [
     },
     {
         id: 'entry-10',
-        correlationId: 'cor-010',
+        source: 'admin',
+        correlationId: 'cor-0010',
         level: 'debug',
         module: 'webhook',
         message: 'Evento recebido: subscription.cancelled',
@@ -102,7 +120,17 @@ const seed: Log[] = [
 ];
 
 export class MockLogRepository implements LogRepository {
-    async findAll(limit = 50): Promise<Log[]> {
-        return seed.slice(0, limit);
+    async findAll(filters: LogFilters): Promise<Log[]> {
+        return seed
+            .filter(l => !filters.source || l.source === filters.source)
+            .filter(l => !filters.tenantSlug || l.tenantSlug === filters.tenantSlug)
+            .filter(l => !filters.correlationId || l.correlationId === filters.correlationId)
+            .slice()
+            .reverse()
+            .slice(0, filters.limit ?? 50);
+    }
+
+    async findByCorrelationId(correlationId: string): Promise<Log[]> {
+        return seed.filter(l => l.correlationId === correlationId);
     }
 }
