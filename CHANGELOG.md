@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.36](https://github.com/usepresencia/web-admin-console/compare/v0.0.35...v0.0.36) (2026-10-13)
+
+### Features
+
+- **actions:** add ActionResult and log only unexpected errors with stack ([ebf78f8](https://github.com/usepresencia/web-admin-console/commit/ebf78f8e98e8b8687a9e4a1fbf00705f1c8de2a2))
+- **api:** add apiFetch forwarding the correlation id ([ffe1fcb](https://github.com/usepresencia/web-admin-console/commit/ffe1fcb76bd40cba36c2986fe281611ff52bb964))
+- **auth:** redirect each role to its own screen ([c4c4cca](https://github.com/usepresencia/web-admin-console/commit/c4c4cca568e940ee03e8be594f64ace2bf93bfbe))
+- **clients:** provision clients through the API ([edc1702](https://github.com/usepresencia/web-admin-console/commit/edc1702e507e4823f5fbdc7fd7e4dcb53ee2fb9b))
+- **clients:** show client, owner and user count; link to users ([aabf72c](https://github.com/usepresencia/web-admin-console/commit/aabf72cf598d2d9f419396a7fbe611081856593c))
+- **logs:** add filters and error details modal with timeline ([f43cda7](https://github.com/usepresencia/web-admin-console/commit/f43cda7bf3c9508aee1ac0cd5436a68e631202e3))
+- **logs:** filter logs by source, client and correlation id ([19bc5df](https://github.com/usepresencia/web-admin-console/commit/19bc5df7b87a6e1b202c90a462eb1a61278f873a))
+- **team:** move internal team to Equipe Presencia and sync roles with the API ([d82ec6d](https://github.com/usepresencia/web-admin-console/commit/d82ec6dc938934b5638dd1b5d6bf8bc0dc36cf12))
+- **users:** add tenant members data layer and actions ([0973deb](https://github.com/usepresencia/web-admin-console/commit/0973debb76868afa38f682905d773f78f5241746))
+- **users:** list, add, change role and remove tenant members ([bae55bb](https://github.com/usepresencia/web-admin-console/commit/bae55bb7a22df302f1869084de7d4cd4b12fe7f2))
+
 ### [0.0.35](https://github.com/usepresencia/web-admin-console/compare/v0.0.34...v0.0.35) (2026-09-29)
 
 ### Features
