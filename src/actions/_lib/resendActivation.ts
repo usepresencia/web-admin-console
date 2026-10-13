@@ -17,10 +17,7 @@ export async function tryResendActivation(
         await sendPasswordResetEmail(firebaseWebApiKey, email);
         return true;
     } catch (err) {
-        await logError(module, 'Falha ao enviar e-mail de ativação', {
-            firebaseUid,
-            error: err instanceof Error ? err.message : String(err),
-        });
+        await logError(module, 'Falha ao enviar e-mail de ativação', { firebaseUid }, err);
         return false;
     }
 }
