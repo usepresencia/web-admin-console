@@ -13,6 +13,8 @@ export const INPUT_FORMATS = [
     'long_text',
     'email',
     'phone',
+    'cpf',
+    'cnpj',
     'number',
     'date',
 ] as const;

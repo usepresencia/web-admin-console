@@ -3,8 +3,10 @@
 import type { ResponseRow } from '@/api/presentation/form/ResponseRowViewModel';
 import { DataTable, type DataTableColumn } from '@/lib/_components/ui/data-table';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 export function ResponsesTable({ formId, rows }: { formId: string; rows: ResponseRow[] }) {
+    const router = useRouter();
     const text = (value: unknown) => (
         <span className="text-muted-foreground text-sm">{String(value ?? '')}</span>
     );
@@ -22,6 +24,7 @@ export function ResponsesTable({ formId, rows }: { formId: string; rows: Respons
                 <Link
                     href={`/forms/${formId}/respostas/${String(value)}`}
                     className="text-primary text-sm font-medium"
+                    onClick={e => e.stopPropagation()}
                 >
                     Abrir
                 </Link>
@@ -35,6 +38,7 @@ export function ResponsesTable({ formId, rows }: { formId: string; rows: Respons
             searchable={false}
             showPagination={false}
             emptyMessage="Nenhuma resposta ainda"
+            onRowClick={row => router.push(`/forms/${formId}/respostas/${row.nonce}`)}
         />
     );
 }
