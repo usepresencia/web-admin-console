@@ -30,5 +30,5 @@ export function logFiltersToSearch(filters: LogFilters): string {
 export function toLogTenantOptions(tenants: TenantViewModel[]): { slug: string; label: string }[] {
     return tenants
         .filter((t): t is TenantViewModel & { slug: string } => Boolean(t.slug))
-        .map(t => ({ slug: t.slug, label: `${t.name} (${t.slug})` }));
+        .map(t => ({ slug: t.slug, label: t.name }));
 }

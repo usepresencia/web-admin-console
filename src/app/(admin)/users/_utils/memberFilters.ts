@@ -43,6 +43,6 @@ export function toTenantOptions(tenants: TenantViewModel[]): TenantOption[] {
                   label: `${t.name} · aguarda o primeiro acesso do comprador`,
                   disabled: true,
               }
-            : { id: t.id, label: t.slug ? `${t.name} (${t.slug})` : t.name, disabled: false },
+            : { id: t.id, label: t.name, disabled: false },
     );
 }

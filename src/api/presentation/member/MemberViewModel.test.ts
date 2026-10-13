@@ -15,16 +15,16 @@ const member = {
 };
 
 describe('toMemberViewModel', () => {
-    it('traduz o papel, formata a entrada e monta o rótulo do cliente', () => {
+    it('traduz o papel, formata a entrada e mostra só o nome do cliente', () => {
         expect(toMemberViewModel(member)).toMatchObject({
             roleLabel: 'Recepção',
             joinedAtLabel: '01/10/2026',
-            tenantLabel: 'Studio X (studio-x)',
+            tenantLabel: 'Studio X',
         });
     });
 
-    it('sem slug nem data', () => {
-        const vm = toMemberViewModel({ ...member, tenantSlug: null, joinedAt: null });
+    it('sem data de entrada', () => {
+        const vm = toMemberViewModel({ ...member, joinedAt: null });
         expect(vm.tenantLabel).toBe('Studio X');
         expect(vm.joinedAtLabel).toBeNull();
     });
