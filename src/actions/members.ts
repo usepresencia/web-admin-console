@@ -2,7 +2,8 @@
 
 import {
     type AddMemberInput,
-    MEMBER_ROLES,
+    isKontalRole,
+    isMemberRole,
     type MemberFilters,
     type MemberPage,
     type MemberRole,
@@ -25,7 +26,8 @@ const INVALID_INPUT: ActionResult<never> = {
     message: 'Confira os dados e tente de novo.',
 };
 
-const isRole = (role: unknown): role is MemberRole => MEMBER_ROLES.includes(role as MemberRole);
+/** Ao adicionar, vale também um papel do Kontal; a API confere se ele combina com o plano do cliente. */
+const isAddableRole = (role: unknown) => isMemberRole(role) || isKontalRole(role);
 
 async function members() {
     await assertSession(STAFF_ROLES);
@@ -62,7 +64,7 @@ export async function addMember(
     ActionResult<{ member: MemberViewModel; accountCreated: boolean; activationEmailSent: boolean }>
 > {
     const repo = await members();
-    if (!tenantId || !input.name.trim() || !input.email.trim() || !isRole(input.role)) {
+    if (!tenantId || !input.name.trim() || !input.email.trim() || !isAddableRole(input.role)) {
         return INVALID_INPUT;
     }
     return runAction(
@@ -86,7 +88,7 @@ export async function changeMemberRole(
     role: MemberRole,
 ): Promise<ActionResult<MemberViewModel>> {
     const repo = await members();
-    if (!isRole(role)) return INVALID_INPUT;
+    if (!isMemberRole(role)) return INVALID_INPUT;
     return runAction(
         'members',
         'Falha ao trocar o papel do usuário',

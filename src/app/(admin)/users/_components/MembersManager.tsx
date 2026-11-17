@@ -37,7 +37,7 @@ import { actionFailureMessage } from '@/lib/auth/sessionExpiry';
 import { Mail, MoreVertical, Trash2, UserPlus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
-import { type TenantOption, memberFiltersToSearch } from '../_utils/memberFilters';
+import { type TenantOption, kontalTenantIds, memberFiltersToSearch } from '../_utils/memberFilters';
 import { AddMemberModal } from './AddMemberModal';
 
 const ALL = 'all';
@@ -56,6 +56,7 @@ interface MembersManagerProps {
 }
 
 export function MembersManager({ page, filters, tenants }: MembersManagerProps) {
+    const inKontal = kontalTenantIds(tenants);
     const router = useRouter();
     const { expiresAt } = useAuth();
     const [search, setSearch] = useState(filters.q ?? '');
@@ -178,23 +179,30 @@ export function MembersManager({ page, filters, tenants }: MembersManagerProps) 
                         </button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                        {MEMBER_ROLES.filter(r => r !== row.role).map(r => (
-                            <DropdownMenuItem key={r} onSelect={() => handleRole(row, r)}>
-                                Tornar {MEMBER_ROLE_LABELS[r]}
-                            </DropdownMenuItem>
-                        ))}
+                        {!inKontal.has(row.tenantId) &&
+                            MEMBER_ROLES.filter(r => r !== row.role).map(r => (
+                                <DropdownMenuItem key={r} onSelect={() => handleRole(row, r)}>
+                                    Tornar {MEMBER_ROLE_LABELS[r]}
+                                </DropdownMenuItem>
+                            ))}
                         <DropdownMenuItem onSelect={() => handleResend(row)}>
                             <Mail className="mr-2 size-4" />
                             Reenviar acesso
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem
-                            className="text-destructive"
-                            onSelect={() => setToRemove(row)}
-                        >
-                            <Trash2 className="mr-2 size-4" />
-                            Remover do cliente
-                        </DropdownMenuItem>
+                        {inKontal.has(row.tenantId) ? (
+                            <DropdownMenuItem disabled>
+                                Papéis e acessos deste cliente mudam no Kontal
+                            </DropdownMenuItem>
+                        ) : (
+                            <DropdownMenuItem
+                                className="text-destructive"
+                                onSelect={() => setToRemove(row)}
+                            >
+                                <Trash2 className="mr-2 size-4" />
+                                Remover do cliente
+                            </DropdownMenuItem>
+                        )}
                     </DropdownMenuContent>
                 </DropdownMenu>
             ),

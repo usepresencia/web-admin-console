@@ -1,4 +1,11 @@
-import { MEMBER_ROLES, type MemberFilters, type MemberRole } from '@/api/domain/member/Member';
+import {
+    KONTAL_ROLES,
+    MEMBER_ROLES,
+    type KontalRole,
+    type MemberFilters,
+    type MemberRole,
+} from '@/api/domain/member/Member';
+import { KONTAL_ROLE_LABELS, MEMBER_ROLE_LABELS } from '@/api/presentation/member/MemberViewModel';
 import type { TenantViewModel } from '@/api/presentation/tenant/TenantViewModel';
 
 type SearchParams = Record<string, string | string[] | undefined>;
@@ -32,6 +39,7 @@ export interface TenantOption {
     id: string;
     label: string;
     disabled: boolean;
+    plan: string | null;
 }
 
 /** Clientes "Aguardando ativação" ainda não existem na API: aparecem, mas desabilitados. */
@@ -42,7 +50,22 @@ export function toTenantOptions(tenants: TenantViewModel[]): TenantOption[] {
                   id: t.id,
                   label: `${t.name} · aguarda o primeiro acesso do comprador`,
                   disabled: true,
+                  plan: t.plan,
               }
-            : { id: t.id, label: t.name, disabled: false },
+            : { id: t.id, label: t.name, disabled: false, plan: t.plan },
     );
+}
+
+/** Clientes do plano Kontal: papéis e acessos dos usuários deles mudam no próprio Kontal. */
+export function kontalTenantIds(tenants: TenantOption[]): Set<string> {
+    return new Set(tenants.filter(t => t.plan === 'kontal').map(t => t.id));
+}
+
+/** Papéis que se pode dar ao adicionar um usuário, conforme o plano do cliente. */
+export function roleOptionsFor(
+    plan: string | null,
+): { id: MemberRole | KontalRole; label: string }[] {
+    return plan === 'kontal'
+        ? KONTAL_ROLES.map(id => ({ id, label: KONTAL_ROLE_LABELS[id] }))
+        : MEMBER_ROLES.map(id => ({ id, label: MEMBER_ROLE_LABELS[id] }));
 }
