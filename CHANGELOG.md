@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.41](https://github.com/usepresencia/web-admin-console/compare/v0.0.40...v0.0.41) (2026-11-17)
+
+### Features
+
+- **clients:** adiciona o plano Kontal Empresa com o CNPJ da empresa ([388ff82](https://github.com/usepresencia/web-admin-console/commit/388ff824294ad0d9b79682093ddbd695f41c0459))
+- **users:** usa os papéis do Kontal nos clientes do plano Kontal Empresa ([43f4862](https://github.com/usepresencia/web-admin-console/commit/43f4862c3de4573df0f4f70c62697dc9e7bff550))
+
 ### [0.0.40](https://github.com/usepresencia/web-admin-console/compare/v0.0.39...v0.0.40) (2026-10-13)
 
 ### Features
