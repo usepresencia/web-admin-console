@@ -6,6 +6,7 @@ import type {
     MemberPage,
     MemberRole,
 } from '@/api/domain/member/Member';
+import { isMemberRole } from '@/api/domain/member/Member';
 import type { MemberRepository } from '@/api/domain/member/MemberRepository';
 import { ApiError } from '@/api/infrastructure/http/apiFetch';
 
@@ -75,7 +76,12 @@ export class MockMemberRepository implements MemberRepository {
             name: input.name,
             email,
             phone: null,
-            role: input.role,
+            // Como na API: no Presencia, o dono do Kontal vira administrador e os demais, recepção.
+            role: isMemberRole(input.role)
+                ? input.role
+                : input.role === 'OWNER'
+                  ? 'ADMIN'
+                  : 'RECEPTION',
             joinedAt: new Date().toISOString(),
         };
         store = [member, ...store];

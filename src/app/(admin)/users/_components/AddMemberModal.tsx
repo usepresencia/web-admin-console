@@ -1,8 +1,7 @@
 'use client';
 
 import { addMember, searchPeople } from '@/actions/members';
-import { MEMBER_ROLES, type MemberRole } from '@/api/domain/member/Member';
-import { MEMBER_ROLE_LABELS } from '@/api/presentation/member/MemberViewModel';
+import type { AddMemberInput } from '@/api/domain/member/Member';
 import type { PersonSuggestion } from '@/api/presentation/member/PersonSuggestion';
 import { Button } from '@/lib/_components/ui/button';
 import {
@@ -27,7 +26,7 @@ import { useAuth } from '@/lib/auth/AuthContext';
 import { actionFailureMessage } from '@/lib/auth/sessionExpiry';
 import { UserPlus } from 'lucide-react';
 import { useEffect, useState, useTransition } from 'react';
-import type { TenantOption } from '../_utils/memberFilters';
+import { roleOptionsFor, type TenantOption } from '../_utils/memberFilters';
 
 const GENERIC_ERROR = 'Não foi possível concluir. Tente de novo.';
 const SEARCH_DELAY_MS = 250;
@@ -52,7 +51,7 @@ export function AddMemberModal({
     const [tenantId, setTenantId] = useState(defaultTenantId ?? '');
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
-    const [role, setRole] = useState<MemberRole | ''>('');
+    const [role, setRole] = useState<AddMemberInput['role'] | ''>('');
     const [suggestions, setSuggestions] = useState<PersonSuggestion[]>([]);
     const [listOpen, setListOpen] = useState(false);
     // E-mail escolhido na lista: não dispara uma nova busca ao preencher o campo.
@@ -61,6 +60,13 @@ export function AddMemberModal({
     const [isPending, startTransition] = useTransition();
 
     const canSubmit = tenantId && name.trim() && email.trim() && role;
+    const roleOptions = roleOptionsFor(tenants.find(t => t.id === tenantId)?.plan ?? null);
+
+    // Os papéis dependem do plano do cliente: trocar de cliente limpa o papel escolhido.
+    const chooseTenant = (id: string) => {
+        setTenantId(id);
+        setRole('');
+    };
 
     // Conforme o e-mail é digitado, lista quem já existe (o cadastro fica mais rápido).
     useEffect(() => {
@@ -150,7 +156,7 @@ export function AddMemberModal({
                 <form id="add-member-form" onSubmit={handleSubmit} className="space-y-4">
                     <div className="space-y-2">
                         <Label>Cliente</Label>
-                        <Select value={tenantId} onValueChange={setTenantId} required>
+                        <Select value={tenantId} onValueChange={chooseTenant} required>
                             <SelectTrigger>
                                 <SelectValue placeholder="Selecione o cliente" />
                             </SelectTrigger>
@@ -222,14 +228,18 @@ export function AddMemberModal({
                     </div>
                     <div className="space-y-2">
                         <Label>Papel</Label>
-                        <Select value={role} onValueChange={v => setRole(v as MemberRole)} required>
+                        <Select
+                            value={role}
+                            onValueChange={v => setRole(v as AddMemberInput['role'])}
+                            required
+                        >
                             <SelectTrigger>
                                 <SelectValue placeholder="Selecione o papel" />
                             </SelectTrigger>
                             <SelectContent>
-                                {MEMBER_ROLES.map(r => (
-                                    <SelectItem key={r} value={r}>
-                                        {MEMBER_ROLE_LABELS[r]}
+                                {roleOptions.map(r => (
+                                    <SelectItem key={r.id} value={r.id}>
+                                        {r.label}
                                     </SelectItem>
                                 ))}
                             </SelectContent>

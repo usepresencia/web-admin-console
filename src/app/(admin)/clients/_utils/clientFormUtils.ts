@@ -6,7 +6,14 @@ export const PLANS: { id: string; label: string }[] = [
     { id: 'pro', label: 'Pro' },
     { id: 'studio', label: 'Studio' },
     { id: 'ouvidoria', label: 'Ouvidoria' },
+    { id: 'kontal', label: 'Kontal Empresa' },
 ];
+
+/** Planos de produto com configuração própria: não entram nem saem pela edição. */
+const LOCKED_PLAN_REASONS: Record<string, string> = {
+    ouvidoria: 'O plano Ouvidoria tem configuração própria e não é trocado por aqui.',
+    kontal: 'O plano Kontal Empresa tem a empresa no Kontal e não é trocado por aqui.',
+};
 
 /** Mesmo texto de `GENERIC_ACTION_ERROR`, para componentes de cliente. */
 export const GENERIC_ERROR = 'Não foi possível concluir. Tente de novo.';
@@ -86,15 +93,50 @@ export function buildClientUpdate(
 }
 
 /**
- * Planos que o formulário de edição oferece. Ouvidoria tem configuração própria (gestor da
- * prefeitura), então não entra nem sai por aqui: o cliente Ouvidoria fica com o plano travado.
+ * Planos que o formulário de edição oferece. Ouvidoria e Kontal Empresa têm configuração
+ * própria, então não entram nem saem por aqui: o cliente desses planos fica com o plano travado.
  */
 export function planOptionsFor(currentPlan: string | null): {
     options: { id: string; label: string }[];
     locked: boolean;
+    lockedReason?: string;
 } {
-    if (currentPlan === 'ouvidoria') {
-        return { options: PLANS.filter(p => p.id === 'ouvidoria'), locked: true };
+    const reason = currentPlan ? LOCKED_PLAN_REASONS[currentPlan] : undefined;
+    if (reason) {
+        return {
+            options: PLANS.filter(p => p.id === currentPlan),
+            locked: true,
+            lockedReason: reason,
+        };
     }
-    return { options: PLANS.filter(p => p.id !== 'ouvidoria'), locked: false };
+    return { options: PLANS.filter(p => !(p.id in LOCKED_PLAN_REASONS)), locked: false };
+}
+
+const CNPJ_LENGTH = 14;
+
+/** Máscara do CNPJ (00.000.000/0000-00) enquanto se digita. */
+export function formatCnpj(value: string): string {
+    const d = value.replace(/\D/g, '').slice(0, CNPJ_LENGTH);
+    return d
+        .replace(/^(\d{2})(\d)/, '$1.$2')
+        .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
+        .replace(/\.(\d{3})(\d)/, '.$1/$2')
+        .replace(/(\d{4})(\d)/, '$1-$2');
+}
+
+/** CNPJ com 14 dígitos e dígitos verificadores corretos. */
+export function isCompleteCnpj(value: string): boolean {
+    const d = value.replace(/\D/g, '');
+    if (d.length !== CNPJ_LENGTH || /^(\d)\1+$/.test(d)) return false;
+    const digit = (length: number) => {
+        let sum = 0;
+        let weight = length - 7;
+        for (let i = 0; i < length; i++) {
+            sum += Number(d[i]) * weight--;
+            if (weight < 2) weight = 9;
+        }
+        const rest = sum % 11;
+        return rest < 2 ? 0 : 11 - rest;
+    };
+    return digit(12) === Number(d[12]) && digit(13) === Number(d[13]);
 }

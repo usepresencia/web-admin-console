@@ -240,9 +240,9 @@ export function EditClientModal({ tenant, onClose, onSaved }: EditClientModalPro
                                 ))}
                             </SelectContent>
                         </Select>
-                        {planChoice.locked && (
+                        {planChoice.lockedReason && (
                             <p className="text-muted-foreground text-xs">
-                                O plano Ouvidoria tem configuração própria e não é trocado por aqui.
+                                {planChoice.lockedReason}
                             </p>
                         )}
                     </div>

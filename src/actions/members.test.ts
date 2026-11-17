@@ -63,6 +63,30 @@ describe('actions de usuários dos clientes', () => {
         });
     });
 
+    it('addMember aceita os papéis do Kontal e recusa papel desconhecido', async () => {
+        repo.add.mockResolvedValue({ member, accountCreated: false, activationEmailSent: false });
+
+        const result = await addMember('t1', {
+            name: 'Bia',
+            email: 'bia@x.com',
+            role: 'OPERATIONAL',
+        });
+
+        expect(result).toMatchObject({ ok: true });
+        expect(repo.add).toHaveBeenCalledWith(
+            't1',
+            expect.objectContaining({ role: 'OPERATIONAL' }),
+        );
+        repo.add.mockClear();
+        const invalid = await addMember('t1', {
+            name: 'Bia',
+            email: 'bia@x.com',
+            role: 'SUPPORT' as never,
+        });
+        expect(invalid).toMatchObject({ ok: false });
+        expect(repo.add).not.toHaveBeenCalled();
+    });
+
     it('addMember duplicado: texto próprio e sem log', async () => {
         repo.add.mockRejectedValue(new ApiError(409, 'MEMBER_ALREADY_EXISTS', null));
 

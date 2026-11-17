@@ -1,6 +1,13 @@
 import type { TenantViewModel } from '@/api/presentation/tenant/TenantViewModel';
 import { describe, expect, it } from 'vitest';
-import { PLANS, buildClientUpdate, clientCreatedMessage, planOptionsFor } from './clientFormUtils';
+import {
+    PLANS,
+    buildClientUpdate,
+    clientCreatedMessage,
+    formatCnpj,
+    isCompleteCnpj,
+    planOptionsFor,
+} from './clientFormUtils';
 
 const result = {
     tenantId: 't1',
@@ -13,7 +20,8 @@ const result = {
 
 describe('PLANS', () => {
     it('segue os planos da API', () => {
-        expect(PLANS.map(p => p.id)).toEqual(['essential', 'pro', 'studio', 'ouvidoria']);
+        expect(PLANS.map(p => p.id)).toEqual(['essential', 'pro', 'studio', 'ouvidoria', 'kontal']);
+        expect(PLANS.find(p => p.id === 'kontal')?.label).toBe('Kontal Empresa');
     });
 });
 
@@ -117,6 +125,30 @@ describe('planOptionsFor', () => {
 
     it('cliente sem plano mostra as opções comuns', () => {
         expect(planOptionsFor(null).locked).toBe(false);
+    });
+
+    it('Kontal não entra nem sai pela edição: fica travado e some das outras listas', () => {
+        const kontal = planOptionsFor('kontal');
+        expect(kontal.options.map(p => p.id)).toEqual(['kontal']);
+        expect(kontal.locked).toBe(true);
+        expect(kontal.lockedReason).toContain('Kontal');
+        expect(planOptionsFor('pro').options.map(p => p.id)).not.toContain('kontal');
+    });
+});
+
+describe('CNPJ', () => {
+    it('formata enquanto digita e ignora o que passa de 14 dígitos', () => {
+        expect(formatCnpj('12')).toBe('12');
+        expect(formatCnpj('12345678')).toBe('12.345.678');
+        expect(formatCnpj('12345678000195')).toBe('12.345.678/0001-95');
+        expect(formatCnpj('12.345.678/0001-9599')).toBe('12.345.678/0001-95');
+    });
+
+    it('só aceita CNPJ completo e com dígitos verificadores válidos', () => {
+        expect(isCompleteCnpj('11.222.333/0001-81')).toBe(true);
+        expect(isCompleteCnpj('11.222.333/0001-80')).toBe(false);
+        expect(isCompleteCnpj('11.222.333/0001')).toBe(false);
+        expect(isCompleteCnpj('00.000.000/0000-00')).toBe(false);
     });
 });
 

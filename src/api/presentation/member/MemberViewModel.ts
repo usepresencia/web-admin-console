@@ -1,9 +1,15 @@
-import type { Member, MemberRole } from '@/api/domain/member/Member';
+import type { KontalRole, Member, MemberRole } from '@/api/domain/member/Member';
 
 export const MEMBER_ROLE_LABELS: Record<MemberRole, string> = {
     ADMIN: 'Administrador',
     RECEPTION: 'Recepção',
     PROFESSIONAL: 'Profissional',
+};
+
+export const KONTAL_ROLE_LABELS: Record<KontalRole, string> = {
+    OWNER: 'Dono',
+    OPERATIONAL: 'Operacional',
+    ACCOUNTANT: 'Contador',
 };
 
 export interface MemberViewModel extends Member {

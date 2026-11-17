@@ -27,7 +27,9 @@ import {
     GENERIC_ERROR,
     PLANS,
     clientCreatedMessage,
+    formatCnpj,
     formatPhone,
+    isCompleteCnpj,
     toE164,
 } from '../_utils/clientFormUtils';
 
@@ -44,12 +46,19 @@ export function NewClientModal({ open, onOpenChange, onCreated }: NewClientModal
     const [email, setEmail] = useState('');
     const [phoneDisplay, setPhoneDisplay] = useState('');
     const [plan, setPlan] = useState('');
+    const [cnpj, setCnpj] = useState('');
     const [error, setError] = useState<string | null>(null);
     const [success, setSuccess] = useState<string | null>(null);
     const [isPending, startTransition] = useTransition();
 
+    const isKontal = plan === 'kontal';
     const canSubmit =
-        businessName.trim() && ownerName.trim() && email.trim() && phoneDisplay.trim() && plan;
+        businessName.trim() &&
+        ownerName.trim() &&
+        email.trim() &&
+        phoneDisplay.trim() &&
+        plan &&
+        (!isKontal || isCompleteCnpj(cnpj));
 
     const reset = () => {
         setBusinessName('');
@@ -57,6 +66,7 @@ export function NewClientModal({ open, onOpenChange, onCreated }: NewClientModal
         setEmail('');
         setPhoneDisplay('');
         setPlan('');
+        setCnpj('');
         setError(null);
         setSuccess(null);
     };
@@ -73,6 +83,7 @@ export function NewClientModal({ open, onOpenChange, onCreated }: NewClientModal
                     email: email.trim(),
                     phone: toE164(phoneDisplay),
                     plan,
+                    ...(isKontal ? { cnpj: cnpj.replace(/\D/g, '') } : {}),
                 });
                 if ('message' in result) {
                     setError(result.message);
@@ -182,6 +193,29 @@ export function NewClientModal({ open, onOpenChange, onCreated }: NewClientModal
                                     </SelectContent>
                                 </Select>
                             </div>
+                            {isKontal && (
+                                <div className="space-y-2">
+                                    <Label htmlFor="nc-cnpj">CNPJ da empresa</Label>
+                                    <Input
+                                        id="nc-cnpj"
+                                        inputMode="numeric"
+                                        placeholder="00.000.000/0000-00"
+                                        value={cnpj}
+                                        onChange={e => setCnpj(formatCnpj(e.target.value))}
+                                        maxLength={18}
+                                        aria-invalid={cnpj.length === 18 && !isCompleteCnpj(cnpj)}
+                                        required
+                                    />
+                                    {cnpj.length === 18 && !isCompleteCnpj(cnpj) && (
+                                        <p className="text-destructive text-xs">
+                                            Confira o CNPJ: os dígitos verificadores não batem.
+                                        </p>
+                                    )}
+                                    <p className="text-muted-foreground text-xs">
+                                        A empresa é criada no Kontal com o responsável como dono.
+                                    </p>
+                                </div>
+                            )}
                         </form>
 
                         {error && <p className="text-destructive text-sm">{error}</p>}
