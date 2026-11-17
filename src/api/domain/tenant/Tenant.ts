@@ -26,6 +26,8 @@ export interface ProvisionClientInput {
     email: string;
     phone: string;
     plan: string;
+    /** Só números; obrigatório no plano Kontal Empresa. */
+    cnpj?: string;
 }
 
 export interface ProvisionClientResult {
