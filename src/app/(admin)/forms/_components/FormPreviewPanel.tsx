@@ -90,7 +90,7 @@ export function FormPreviewPanel({ content }: { content: FormContentInput }) {
                                 </span>
                                 {content.ending.redirectUrl ? (
                                     <span className="text-muted-foreground text-sm underline">
-                                        Continuar
+                                        {content.ending.redirectLabel || 'Continuar'}
                                     </span>
                                 ) : null}
                             </div>

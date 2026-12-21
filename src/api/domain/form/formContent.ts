@@ -128,6 +128,8 @@ export const formContentSchema = z
             title: requiredText(FORM_LIMITS.title, 'Preencha o título da tela final.'),
             description: optionalText(FORM_LIMITS.text),
             redirectUrl: optionalHttpsUrl,
+            // Texto do link de continuar que aparece junto do PDF; sem ele vale "Continuar".
+            redirectLabel: optionalText(FORM_LIMITS.download),
             // PDF enviado pelo editor: só o formato do Cloudinary desta pasta vale.
             download: z
                 .object({

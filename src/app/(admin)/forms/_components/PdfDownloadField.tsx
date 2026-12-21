@@ -150,7 +150,7 @@ export function PdfDownloadField({
             <p className="text-muted-foreground text-xs">
                 Só PDF, até 10 MB. O arquivo fica público para quem tiver o link.
                 {value?.url && hasRedirect
-                    ? ' Com PDF, o redirecionamento deixa de ser automático e vira o link "Continuar".'
+                    ? ' Com PDF, o redirecionamento deixa de ser automático e vira um link abaixo do botão.'
                     : ''}
             </p>
         </div>

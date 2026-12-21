@@ -118,6 +118,21 @@ export function FormEditor({
                                 tenantId={editor.tenantId}
                                 hasRedirect={Boolean(content.ending.redirectUrl)}
                             />
+                            {content.ending.download?.url && content.ending.redirectUrl ? (
+                                <div className="space-y-1.5">
+                                    <Input
+                                        value={content.ending.redirectLabel ?? ''}
+                                        onChange={e => setEnding({ redirectLabel: e.target.value })}
+                                        placeholder='Texto do link para continuar (padrão: "Continuar")'
+                                        aria-label="Texto do link para continuar"
+                                        maxLength={40}
+                                    />
+                                    <p className="text-muted-foreground text-xs">
+                                        Aparece abaixo do botão de download e leva ao link de
+                                        redirecionamento.
+                                    </p>
+                                </div>
+                            ) : null}
                         </Section>
                     </div>
                 ) : (

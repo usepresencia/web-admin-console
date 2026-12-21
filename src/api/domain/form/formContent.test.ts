@@ -230,6 +230,28 @@ describe('formContentSchema: PDF da tela final', () => {
         });
     });
 
+    it('redirectLabel: aparado, vazio some e passa do limite recusa', () => {
+        const parseLabel = (redirectLabel: unknown) =>
+            formContentSchema.safeParse({
+                intro: { title: 'T', tagline: 'F' },
+                questions: [
+                    {
+                        id: 'q_nome01',
+                        type: 'input',
+                        format: 'short_text',
+                        title: 'Nome',
+                        required: true,
+                    },
+                ],
+                ending: { title: 'Fim', redirectLabel },
+            });
+        const ok = parseLabel('  Falar com a clínica ');
+        expect(ok.success && ok.data.ending.redirectLabel).toBe('Falar com a clínica');
+        const empty = parseLabel('');
+        expect(empty.success && empty.data.ending.redirectLabel).toBeUndefined();
+        expect(parseLabel('x'.repeat(41)).success).toBe(false);
+    });
+
     it('é opcional', () => {
         expect(parse(undefined).success).toBe(true);
     });
