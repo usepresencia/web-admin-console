@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.43](https://github.com/usepresencia/web-admin-console/compare/v0.0.42...v0.0.43) (2026-12-21)
+
+### Features
+
+- **forms:** abre o admin de formulários direto para o cliente do plano Enterprise ([762be95](https://github.com/usepresencia/web-admin-console/commit/762be958d006998b4ba9adbd911df2aa079a443b))
+
 ### [0.0.42](https://github.com/usepresencia/web-admin-console/compare/v0.0.41...v0.0.42) (2026-12-21)
 
 ### Features
