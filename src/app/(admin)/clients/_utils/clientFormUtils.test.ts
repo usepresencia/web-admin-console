@@ -20,7 +20,14 @@ const result = {
 
 describe('PLANS', () => {
     it('segue os planos da API', () => {
-        expect(PLANS.map(p => p.id)).toEqual(['essential', 'pro', 'studio', 'ouvidoria', 'kontal']);
+        expect(PLANS.map(p => p.id)).toEqual([
+            'essential',
+            'pro',
+            'studio',
+            'ouvidoria',
+            'kontal',
+            'enterprise',
+        ]);
         expect(PLANS.find(p => p.id === 'kontal')?.label).toBe('Kontal Empresa');
     });
 });
@@ -103,6 +110,16 @@ describe('buildClientUpdate', () => {
 
     it('troca de plano', () => {
         expect(buildClientUpdate(tenant, { ...form, plan: 'studio' })).toEqual({ plan: 'studio' });
+    });
+});
+
+describe('planOptionsFor: Enterprise', () => {
+    it('é plano de produto: quem está nele fica travado, e os outros não podem passar para ele', () => {
+        const enterprise = planOptionsFor('enterprise');
+        expect(enterprise.locked).toBe(true);
+        expect(enterprise.options.map(p => p.id)).toEqual(['enterprise']);
+        expect(enterprise.lockedReason).toMatch(/Enterprise/);
+        expect(planOptionsFor('pro').options.map(p => p.id)).not.toContain('enterprise');
     });
 });
 

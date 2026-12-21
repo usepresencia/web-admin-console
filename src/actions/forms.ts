@@ -13,7 +13,12 @@ import {
     type SaveFormInput,
     type SaveFormResult,
 } from '@/api/application/form/SaveFormUseCase';
-import { isFormId, isResponseNonce, type FormRecord } from '@/api/domain/form/Form';
+import {
+    isFormId,
+    isResponseNonce,
+    PRESENCIA_TENANT,
+    type FormRecord,
+} from '@/api/domain/form/Form';
 import { domainUrlByTenant, type FormBrand } from '@/api/domain/form/FormBrand';
 import { RepositoryFactory } from '@/api/infrastructure/repositories/RepositoryFactory';
 import { toFormViewModel, type FormViewModel } from '@/api/presentation/form/FormViewModel';
@@ -33,11 +38,15 @@ function fileLifecycle(): FormFileLifecycle {
 }
 
 async function currentAuthor(): Promise<FormAuthor> {
-    const session = await assertSession(['INTERNAL_ADMIN', 'COPYWRITE']);
+    const session = await assertSession(['INTERNAL_ADMIN', 'COPYWRITE', 'TENANT_FORMS']);
+    const scope = session.platformRole === 'TENANT_FORMS' ? session.tenantScope : undefined;
+    // Cliente Enterprise sem escopo na sessão não deveria existir; recusa em vez de abrir tudo.
+    if (session.platformRole === 'TENANT_FORMS' && !scope) throw new Error('FORBIDDEN');
     return {
         uid: session.uid,
         name: session.name || session.email || 'Admin',
         canEditAll: session.platformRole === 'INTERNAL_ADMIN',
+        ...(scope ? { tenant: { id: scope.tenantId, name: scope.tenantName } } : {}),
     };
 }
 
@@ -45,7 +54,9 @@ export async function getForms(): Promise<FormViewModel[]> {
     const author = await currentAuthor();
     const forms = await new GetFormsUseCase(RepositoryFactory.forms()).execute(author);
     const domains = await new GetDomainsUseCase(RepositoryFactory.formBrands()).execute();
-    const urls = domainUrlByTenant(domains);
+    const urls = domainUrlByTenant(
+        author.tenant ? domains.filter(domain => domain.tenantId === author.tenant?.id) : domains,
+    );
     const now = Date.now();
     return forms.map(form => toFormViewModel(form, env.FORMS_PUBLIC_URL, now, urls));
 }
@@ -54,17 +65,32 @@ export interface FormTargets {
     brands: FormBrand[];
     /** Domínio próprio por tenant (`https://host`), para o link público do editor. */
     domainUrlByTenant: Record<string, string>;
+    /** Marca já escolhida num formulário novo: a Presencia, ou o tenant do cliente Enterprise. */
+    defaultTenantId: string;
 }
 
 /** Marcas que o editor oferece e o domínio de cada uma. */
 export async function getFormTargets(): Promise<FormTargets> {
-    await currentAuthor();
+    const author = await currentAuthor();
     const repo = RepositoryFactory.formBrands();
-    const [brands, domains] = await Promise.all([
-        new GetBrandOptionsUseCase(repo).execute(),
-        new GetDomainsUseCase(repo).execute(),
-    ]);
-    return { brands, domainUrlByTenant: domainUrlByTenant(domains) };
+    const domains = await new GetDomainsUseCase(repo).execute();
+    if (author.tenant) {
+        // O cliente Enterprise só conhece o próprio tenant: nem as outras marcas nem os domínios delas.
+        const own = domainUrlByTenant(
+            domains.filter(domain => domain.tenantId === author.tenant?.id),
+        );
+        return {
+            brands: [{ tenantId: author.tenant.id, name: author.tenant.name }],
+            domainUrlByTenant: own,
+            defaultTenantId: author.tenant.id,
+        };
+    }
+    const brands = await new GetBrandOptionsUseCase(repo).execute();
+    return {
+        brands,
+        domainUrlByTenant: domainUrlByTenant(domains),
+        defaultTenantId: PRESENCIA_TENANT.id,
+    };
 }
 
 export async function getForm(id: string): Promise<FormRecord | null> {

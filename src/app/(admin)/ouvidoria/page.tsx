@@ -8,6 +8,7 @@ import { OuvidoriaFuncionariosManager } from './_components/OuvidoriaFuncionario
 
 export default async function OuvidoriaPage() {
     const session = await getSession();
+    if (session?.platformRole === 'TENANT_FORMS') redirect('/forms');
     if (session?.platformRole === 'COPYWRITE') redirect('/articles');
     if (
         session?.platformRole === 'INTERNAL_BILLING' ||

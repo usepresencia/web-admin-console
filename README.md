@@ -86,20 +86,21 @@ Copie o arquivo de exemplo e preencha com as credenciais do seu projeto:
 cp .env.example .env
 ```
 
-| Variável                               | Obrigatória | Descrição                                                                                    |
-| -------------------------------------- | :---------: | -------------------------------------------------------------------------------------------- |
-| `FIREBASE_PROJECT_ID`                  |      ✓      | ID do projeto Firebase                                                                       |
-| `FIREBASE_CLIENT_EMAIL`                |      ✓      | E-mail da service account                                                                    |
-| `FIREBASE_PRIVATE_KEY`                 |      ✓      | Chave privada da service account                                                             |
-| `FIREBASE_WEB_API_KEY`                 |      ✓      | Web API Key (envio de e-mail de reset)                                                       |
-| `WEB_PRESENCIA_URL`                    |      ✓      | URL do app web (redirect pós-login/logout)                                                   |
-| `API_PRESENCIA_URL`                    |      —      | URL da API (tenants); usa mock quando ausente                                                |
-| `DEV_AUTH_BYPASS`                      |      —      | `true` para bypassar auth em desenvolvimento                                                 |
-| `CLOUDINARY_API_KEY`                   |      ✓      | Upload/exclusão de imagens (módulo Artigos)                                                  |
-| `CLOUDINARY_API_SECRET`                |      ✓      | Upload/exclusão de imagens (módulo Artigos)                                                  |
-| `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`    |      ✓      | Cloud name da conta Cloudinary do projeto                                                    |
-| `NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET` |      -      | Preset de upload sem assinatura (client-side)                                                |
-| `CRON_SECRET`                          |      -      | Segredo da varredura de PDFs de formulários (≥ 32 caracteres); sem ele a rota fica desligada |
+| Variável                               | Obrigatória | Descrição                                                                                        |
+| -------------------------------------- | :---------: | ------------------------------------------------------------------------------------------------ |
+| `FIREBASE_PROJECT_ID`                  |      ✓      | ID do projeto Firebase                                                                           |
+| `FIREBASE_CLIENT_EMAIL`                |      ✓      | E-mail da service account                                                                        |
+| `FIREBASE_PRIVATE_KEY`                 |      ✓      | Chave privada da service account                                                                 |
+| `FIREBASE_WEB_API_KEY`                 |      ✓      | Web API Key (envio de e-mail de reset)                                                           |
+| `WEB_PRESENCIA_URL`                    |      ✓      | URL do app web (redirect pós-login/logout)                                                       |
+| `API_PRESENCIA_URL`                    |      —      | URL da API (tenants); usa mock quando ausente                                                    |
+| `DEV_AUTH_BYPASS`                      |      —      | `true` para bypassar auth em desenvolvimento                                                     |
+| `CLOUDINARY_API_KEY`                   |      ✓      | Upload/exclusão de imagens (módulo Artigos)                                                      |
+| `CLOUDINARY_API_SECRET`                |      ✓      | Upload/exclusão de imagens (módulo Artigos)                                                      |
+| `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`    |      ✓      | Cloud name da conta Cloudinary do projeto                                                        |
+| `NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET` |      -      | Preset de upload sem assinatura (client-side)                                                    |
+| `ADMIN_SCOPE_SECRET`                   |      -      | Assina o escopo do cliente Enterprise (≥ 32 caracteres); sem ele só a equipe da plataforma entra |
+| `CRON_SECRET`                          |      -      | Segredo da varredura de PDFs de formulários (≥ 32 caracteres); sem ele a rota fica desligada     |
 
 > `NEXT_PUBLIC_APP_VERSION` é injetado automaticamente a partir do `package.json` em build time — não precisa ser definido manualmente.
 
@@ -179,6 +180,17 @@ Dispara após CI bem-sucedido na `main`:
 O fluxo de login é gerenciado pelo `web-presencia`. Após autenticação, o usuário é redirecionado para `/api/auth/callback?token=<firebase-id-token>`, onde o token é verificado, a role é validada e uma sessão HTTP-only é criada.
 
 O middleware valida o cookie em todas as rotas protegidas antes de atingir qualquer Server Component ou Action.
+
+---
+
+## Plano Enterprise: formulários direto no admin
+
+O cliente do plano **Enterprise** (plano de produto, que não se troca pela tela de Clientes) é levado pelo web-presencia direto a este admin, na aba **Formulários**, e não vê mais nada além disso.
+
+- **Entrada:** o web-presencia manda o ID token para `/sso-callback` (igual ao Kontal e à Ouvidoria). O callback verifica o token e, como a pessoa não tem papel de plataforma, pergunta à api-presencia (`GET /auth/tenants`, com o token dela) se há vínculo ativo num tenant de plano `enterprise` (tenant de teste nunca conta). Se sim, grava o cookie de sessão e o cookie `admin_scope`, assinado (HMAC-SHA256, segredo `ADMIN_SCOPE_SECRET`) com o `uid`, o tenant e a validade do token; sem plano Enterprise, ou se a consulta falhar, ninguém entra.
+- **Sessão:** o papel é `TENANT_FORMS` (existe só aqui; não é papel de plataforma e não vai à api-presencia). Um cookie de escopo de outra pessoa, vencido ou adulterado não vale.
+- **O que vê:** só **Formulários**, e só os do próprio tenant, de qualquer autor da equipe dele. O formulário novo é sempre do tenant dele, mesmo que o navegador mande outro `tenantId`; a marca e o domínio mostrados são os dele. Artigos, Cupons, Ouvidoria e as demais telas redirecionam para Formulários, e as ações delas recusam o papel.
+- **Marca:** o formulário usa `form_brands/{tenantId}`, com o id do tenant na api-presencia. Crie o documento (e o domínio em `/forms/dominios`) para o tenant ficar com o visual dele; sem ele a página pública usa a marca da Presencia.
 
 ---
 

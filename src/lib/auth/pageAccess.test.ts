@@ -20,4 +20,12 @@ describe('pageRedirect', () => {
     it('sem sessão não redireciona (a action barra)', () => {
         expect(pageRedirect(undefined, STAFF_ROLES)).toBeNull();
     });
+
+    it('cliente Enterprise fora de Formulários vai para Formulários', () => {
+        expect(pageRedirect('TENANT_FORMS', STAFF_ROLES)).toBe('/forms');
+        expect(pageRedirect('TENANT_FORMS', ['INTERNAL_ADMIN'])).toBe('/forms');
+        expect(
+            pageRedirect('TENANT_FORMS', ['INTERNAL_ADMIN', 'COPYWRITE', 'TENANT_FORMS']),
+        ).toBeNull();
+    });
 });

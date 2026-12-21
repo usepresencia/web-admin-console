@@ -41,13 +41,15 @@ export function FormEditor({
     publicBaseUrl,
     brands,
     domainUrlByTenant,
+    defaultTenantId,
 }: {
     record?: FormRecord;
     publicBaseUrl: string;
     brands: FormBrand[];
     domainUrlByTenant: Record<string, string>;
+    defaultTenantId: string;
 }) {
-    const editor = useFormEditor(record);
+    const editor = useFormEditor(record, defaultTenantId);
     const { content, setContent } = editor;
     const [view, setView] = useState<ViewMode>('edit');
 

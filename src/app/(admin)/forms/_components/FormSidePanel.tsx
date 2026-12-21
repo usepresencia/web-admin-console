@@ -163,24 +163,26 @@ export function FormSidePanel({
                 ) : null}
             </div>
 
-            <div className="bg-card space-y-2 rounded-lg p-3">
-                <Label className="text-xs uppercase">Marca</Label>
-                <Select value={tenantId} onValueChange={onTenantIdChange}>
-                    <SelectTrigger>
-                        <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {options.map(brand => (
-                            <SelectItem key={brand.tenantId} value={brand.tenantId}>
-                                {brand.name}
-                            </SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-                <p className="text-muted-foreground text-xs">
-                    Define o visual da página pública e o domínio do link.
-                </p>
-            </div>
+            {options.length > 1 ? (
+                <div className="bg-card space-y-2 rounded-lg p-3">
+                    <Label className="text-xs uppercase">Marca</Label>
+                    <Select value={tenantId} onValueChange={onTenantIdChange}>
+                        <SelectTrigger>
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {options.map(brand => (
+                                <SelectItem key={brand.tenantId} value={brand.tenantId}>
+                                    {brand.name}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                    <p className="text-muted-foreground text-xs">
+                        Define o visual da página pública e o domínio do link.
+                    </p>
+                </div>
+            ) : null}
 
             <div className="bg-card space-y-2 rounded-lg p-3">
                 <Label className="text-xs uppercase">Válido até</Label>
