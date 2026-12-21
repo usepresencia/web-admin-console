@@ -6,6 +6,7 @@ export class GetFormsUseCase {
     constructor(private readonly repo: FormRepository) {}
 
     async execute(author: FormAuthor): Promise<FormRecord[]> {
+        if (author.tenant) return this.repo.list({ tenantId: author.tenant.id });
         return this.repo.list({ authorUid: author.canEditAll ? undefined : author.uid });
     }
 }

@@ -1,6 +1,10 @@
 'use client';
 
-import type { PlatformRole, SessionPayload } from '@/api/infrastructure/firebase/AuthAdapter';
+import type {
+    PlatformRole,
+    SessionPayload,
+    SessionRole,
+} from '@/api/infrastructure/firebase/AuthAdapter';
 import { createContext, useContext } from 'react';
 
 interface AuthContextValue extends SessionPayload {}
@@ -23,4 +27,4 @@ export function AuthProvider({
     return <AuthContext.Provider value={session}>{children}</AuthContext.Provider>;
 }
 
-export type { PlatformRole };
+export type { PlatformRole, SessionRole };

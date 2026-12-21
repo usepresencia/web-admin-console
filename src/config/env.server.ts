@@ -22,6 +22,10 @@ const schema = z
         CLOUDINARY_API_SECRET: z.string().min(1),
         NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: z.string().min(1),
 
+        // Assina o cookie de escopo do cliente Enterprise (tenant a que a sessão fica restrita). Sem ele
+        // só a equipe da plataforma entra. Gere com: openssl rand -base64 32
+        ADMIN_SCOPE_SECRET: z.string().min(32).optional(),
+
         // Segredo da varredura de PDFs órfãos (POST /api/cron/forms-files). Sem ele a rota fica
         // desligada (503). Gere com: openssl rand -base64 32
         CRON_SECRET: z.string().min(32).optional(),

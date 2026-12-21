@@ -33,15 +33,33 @@ export class FormRepositoryImpl implements FormRepository {
         return snap.data().count;
     }
 
-    async list({ authorUid }: { authorUid?: string }): Promise<FormRecord[]> {
+    async list({
+        authorUid,
+        tenantId,
+    }: {
+        authorUid?: string;
+        tenantId?: string;
+    }): Promise<FormRecord[]> {
+        const records = async (docs: { id: string; data(): FirebaseFirestore.DocumentData }[]) =>
+            Promise.all(
+                docs.map(async doc =>
+                    docToFormRecord(doc.id, doc.data(), await this.countResponses(doc.id)),
+                ),
+            );
+        if (tenantId) {
+            // Só igualdade em tenantId (índice automático): a ordem por data é feita aqui, para não
+            // depender de um índice composto novo.
+            const snap = await this.forms().where('tenantId', '==', tenantId).get();
+            const newest = snap.docs
+                .map(doc => ({ doc, updatedAt: doc.data().updatedAt?.toMillis?.() ?? 0 }))
+                .sort((a, b) => b.updatedAt - a.updatedAt)
+                .slice(0, FORMS_LIST_LIMIT)
+                .map(entry => entry.doc);
+            return records(newest);
+        }
         const base = this.forms().orderBy('updatedAt', 'desc').limit(FORMS_LIST_LIMIT);
         const query = authorUid ? base.where('authorUid', '==', authorUid) : base;
-        const snap = await query.get();
-        return Promise.all(
-            snap.docs.map(async doc =>
-                docToFormRecord(doc.id, doc.data(), await this.countResponses(doc.id)),
-            ),
-        );
+        return records((await query.get()).docs);
     }
 
     async findById(id: string): Promise<FormRecord | null> {

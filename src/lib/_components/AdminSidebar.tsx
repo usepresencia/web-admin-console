@@ -3,7 +3,7 @@
 import { clientEnv } from '@/config/env.client';
 import { SidebarBody, useSidebar } from '@/lib/_components/ui/sidebar';
 import { cn } from '@/lib/_utils/utils';
-import type { PlatformRole } from '@/lib/auth/AuthContext';
+import type { SessionRole } from '@/lib/auth/AuthContext';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { LucideIcon } from 'lucide-react';
@@ -28,7 +28,7 @@ interface NavItem {
     href: string;
     icon: LucideIcon;
     exact?: boolean;
-    roles: PlatformRole[];
+    roles: SessionRole[];
 }
 
 interface NavSection {
@@ -108,7 +108,7 @@ const NAV_SECTIONS: NavSection[] = [
                 title: 'Formulários',
                 href: '/forms',
                 icon: ClipboardList,
-                roles: ['INTERNAL_ADMIN', 'COPYWRITE'],
+                roles: ['INTERNAL_ADMIN', 'COPYWRITE', 'TENANT_FORMS'],
             },
         ],
     },
@@ -158,11 +158,12 @@ function SidebarContent() {
     const { email, name, platformRole } = useAuth();
 
     const displayName = name ?? email?.split('@')[0] ?? 'Admin';
-    const roleLabel: Record<PlatformRole, string> = {
+    const roleLabel: Record<SessionRole, string> = {
         INTERNAL_ADMIN: 'Administrador',
         INTERNAL_SUPPORT: 'Suporte',
         INTERNAL_BILLING: 'Billing',
         COPYWRITE: 'Redator',
+        TENANT_FORMS: 'Cliente',
     };
 
     return (
