@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.42](https://github.com/usepresencia/web-admin-console/compare/v0.0.41...v0.0.42) (2026-12-21)
+
+### Features
+
+- **forms:** adiciona a mensagem personalizada do whatsapp na tela final ([1dddb45](https://github.com/usepresencia/web-admin-console/commit/1dddb45fd4a979e3b2fc049d4b5f630830af1f35))
+- **forms:** envia o PDF da tela final e apaga os arquivos que ficam sem uso ([ae2943b](https://github.com/usepresencia/web-admin-console/commit/ae2943b2bbbd24fda1e2ee10a455c15e6126e766))
+- **forms:** escolhe a marca do formulário e cadastra domínios próprios ([638c99e](https://github.com/usepresencia/web-admin-console/commit/638c99ef5b76b28968b25901ccda698447099eb2))
+- **forms:** permite editar o texto do link de continuar da tela final ([7b955a3](https://github.com/usepresencia/web-admin-console/commit/7b955a3a06d00eff6d5a0da7d8dc382669e49667))
+
 ### [0.0.41](https://github.com/usepresencia/web-admin-console/compare/v0.0.40...v0.0.41) (2026-11-17)
 
 ### Features
