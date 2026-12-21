@@ -5,10 +5,13 @@ import { AdminLayout } from '@/lib/_components/AdminLayout';
 import { StatCard } from '@/lib/_components/StatCard';
 import { getSession } from '@/lib/auth/session';
 import { Eye, FileText, MessageSquare, PenLine } from 'lucide-react';
+import { redirect } from 'next/navigation';
 import { ArticlesTable } from './_components/ArticlesTable';
 import { AuthorProfileGate } from './_components/AuthorProfileGate';
 
 export default async function ArticlesPage() {
+    // Cliente Enterprise não vê Artigos: as ações recusariam, então ele vai direto ao que é dele.
+    if ((await getSession())?.platformRole === 'TENANT_FORMS') redirect('/forms');
     const [articles, authorProfile, session] = await Promise.all([
         getArticles(),
         getCurrentAuthorProfile(),

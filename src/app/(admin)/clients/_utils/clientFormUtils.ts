@@ -7,12 +7,14 @@ export const PLANS: { id: string; label: string }[] = [
     { id: 'studio', label: 'Studio' },
     { id: 'ouvidoria', label: 'Ouvidoria' },
     { id: 'kontal', label: 'Kontal Empresa' },
+    { id: 'enterprise', label: 'Enterprise' },
 ];
 
 /** Planos de produto com configuração própria: não entram nem saem pela edição. */
 const LOCKED_PLAN_REASONS: Record<string, string> = {
     ouvidoria: 'O plano Ouvidoria tem configuração própria e não é trocado por aqui.',
     kontal: 'O plano Kontal Empresa tem a empresa no Kontal e não é trocado por aqui.',
+    enterprise: 'O plano Enterprise abre direto o admin de formulários e não é trocado por aqui.',
 };
 
 /** Mesmo texto de `GENERIC_ACTION_ERROR`, para componentes de cliente. */
@@ -93,7 +95,7 @@ export function buildClientUpdate(
 }
 
 /**
- * Planos que o formulário de edição oferece. Ouvidoria e Kontal Empresa têm configuração
+ * Planos que o formulário de edição oferece. Ouvidoria, Kontal Empresa e Enterprise têm configuração
  * própria, então não entram nem saem por aqui: o cliente desses planos fica com o plano travado.
  */
 export function planOptionsFor(currentPlan: string | null): {

@@ -13,7 +13,7 @@ export default async function EditFormPage({ params }: { params: Promise<{ id: s
     // getForm devolve null para id malformado, inexistente ou de outro autor.
     const record = await getForm(id);
     if (!record) notFound();
-    const { brands, domainUrlByTenant } = await getFormTargets();
+    const { brands, domainUrlByTenant, defaultTenantId } = await getFormTargets();
     return (
         <AdminLayout>
             <FormEditor
@@ -21,6 +21,7 @@ export default async function EditFormPage({ params }: { params: Promise<{ id: s
                 publicBaseUrl={env.FORMS_PUBLIC_URL}
                 brands={brands}
                 domainUrlByTenant={domainUrlByTenant}
+                defaultTenantId={defaultTenantId}
             />
         </AdminLayout>
     );

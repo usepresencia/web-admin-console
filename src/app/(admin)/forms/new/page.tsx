@@ -8,13 +8,14 @@ import { requireFormsAccess } from '../_utils/requireFormsAccess';
 
 export default async function NewFormPage() {
     await requireFormsAccess();
-    const { brands, domainUrlByTenant } = await getFormTargets();
+    const { brands, domainUrlByTenant, defaultTenantId } = await getFormTargets();
     return (
         <AdminLayout>
             <FormEditor
                 publicBaseUrl={env.FORMS_PUBLIC_URL}
                 brands={brands}
                 domainUrlByTenant={domainUrlByTenant}
+                defaultTenantId={defaultTenantId}
             />
         </AdminLayout>
     );

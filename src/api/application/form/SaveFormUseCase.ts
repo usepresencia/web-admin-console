@@ -58,8 +58,11 @@ export class SaveFormUseCase {
         if (closesAt && input.status === 'published' && Date.parse(closesAt) < this.now()) {
             issues.push('Válido até: a data já passou.');
         }
-        const brand = input.tenantId ? await this.findBrand(input.tenantId) : undefined;
-        const unknownBrand = Boolean(input.tenantId) && !brand;
+        // O cliente Enterprise nunca escolhe a marca: o formulário é sempre do tenant dele, mesmo
+        // que o navegador mande outro `tenantId`. Os demais escolhem entre as marcas cadastradas.
+        const requested = author.tenant ? undefined : input.tenantId;
+        const brand = requested ? await this.findBrand(requested) : undefined;
+        const unknownBrand = Boolean(requested) && !brand;
         // Ao criar, a marca precisa existir. Ao editar, a marca atual do formulário vale mesmo sem
         // cadastro (documento apagado): senão o formulário ficaria sem poder ser salvo.
         if (unknownBrand && !input.id) issues.push('Marca inválida.');
@@ -77,8 +80,8 @@ export class SaveFormUseCase {
                         status: input.status,
                         version: nextVersion(null, content),
                         closesAt,
-                        tenantId: brand?.tenantId ?? PRESENCIA_TENANT.id,
-                        tenantName: brand?.name ?? PRESENCIA_TENANT.name,
+                        tenantId: author.tenant?.id ?? brand?.tenantId ?? PRESENCIA_TENANT.id,
+                        tenantName: author.tenant?.name ?? brand?.name ?? PRESENCIA_TENANT.name,
                         authorUid: author.uid,
                         authorName: author.name,
                     });
@@ -101,8 +104,7 @@ export class SaveFormUseCase {
                 previousUrl = current.content.ending.download?.url;
                 if (!canAccessForm(current, author)) throw new FormNotFoundError();
                 if (!canTransition(current.status, status)) throw new Error('INVALID_STATUS');
-                if (unknownBrand && input.tenantId !== current.tenantId)
-                    throw new InvalidBrandError();
+                if (unknownBrand && requested !== current.tenantId) throw new InvalidBrandError();
                 return {
                     content,
                     status,

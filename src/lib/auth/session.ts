@@ -1,10 +1,11 @@
 import {
     FirebaseAuthAdapter,
-    type PlatformRole,
     type SessionPayload,
+    type SessionRole,
 } from '@/api/infrastructure/firebase/AuthAdapter';
 import { env } from '@/config/env.server';
 import { cookies } from 'next/headers';
+import { readScope, SCOPE_COOKIE_NAME } from './tenantScope';
 
 const COOKIE_NAME = 'admin_session';
 
@@ -25,11 +26,23 @@ export async function getSession(): Promise<SessionPayload | null> {
     const cookieStore = await cookies();
     const token = cookieStore.get(COOKIE_NAME)?.value;
     if (!token) return null;
-    return new FirebaseAuthAdapter().verifyToken(token);
+    const identity = await new FirebaseAuthAdapter().verifyIdentity(token);
+    if (!identity) return null;
+    const { uid, email, name, expiresAt } = identity;
+    if (identity.platformRole) {
+        return { uid, email, name, platformRole: identity.platformRole, expiresAt };
+    }
+    // Sem papel de plataforma só vale o cliente Enterprise, e com o escopo assinado no login: o
+    // cookie tem que ser desta mesma pessoa e estar dentro da validade.
+    const secret = env.ADMIN_SCOPE_SECRET;
+    if (!secret) return null;
+    const scope = readScope(cookieStore.get(SCOPE_COOKIE_NAME)?.value, secret, uid, Date.now());
+    if (!scope) return null;
+    return { uid, email, name, platformRole: 'TENANT_FORMS', tenantScope: scope, expiresAt };
 }
 
 export async function assertSession(
-    allowed?: PlatformRole | PlatformRole[],
+    allowed?: SessionRole | SessionRole[],
 ): Promise<SessionPayload> {
     const session = await getSession();
     if (!session) throw new Error('UNAUTHORIZED');

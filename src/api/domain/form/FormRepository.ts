@@ -28,7 +28,7 @@ export interface ResponsePage {
 }
 
 export interface FormRepository {
-    list(filter: { authorUid?: string }): Promise<FormRecord[]>;
+    list(filter: { authorUid?: string; tenantId?: string }): Promise<FormRecord[]>;
     findById(id: string): Promise<FormRecord | null>;
     /** Lança FormIdTakenError se o id já existir. */
     create(form: NewForm): Promise<void>;

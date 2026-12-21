@@ -102,9 +102,9 @@ beforeEach(() => {
 });
 
 describe('actions de formulários', () => {
-    it('exigem INTERNAL_ADMIN ou COPYWRITE', async () => {
+    it('exigem INTERNAL_ADMIN, COPYWRITE ou TENANT_FORMS', async () => {
         await getForms();
-        expect(assertSession).toHaveBeenCalledWith(['INTERNAL_ADMIN', 'COPYWRITE']);
+        expect(assertSession).toHaveBeenCalledWith(['INTERNAL_ADMIN', 'COPYWRITE', 'TENANT_FORMS']);
     });
 
     it('redator lista e abre só os próprios formulários', async () => {
@@ -213,9 +213,13 @@ describe('actions de formulários', () => {
             expect(files.files.has(publicId)).toBe(false);
         });
 
-        it('exige INTERNAL_ADMIN ou COPYWRITE e uma URL em texto', async () => {
+        it('exige INTERNAL_ADMIN, COPYWRITE ou TENANT_FORMS e uma URL em texto', async () => {
             await discardFormFile(pdfUrl);
-            expect(assertSession).toHaveBeenCalledWith(['INTERNAL_ADMIN', 'COPYWRITE']);
+            expect(assertSession).toHaveBeenCalledWith([
+                'INTERNAL_ADMIN',
+                'COPYWRITE',
+                'TENANT_FORMS',
+            ]);
             await expect(discardFormFile(42 as unknown as string)).rejects.toThrow('BAD_REQUEST');
             vi.mocked(assertSession).mockRejectedValueOnce(new Error('FORBIDDEN'));
             await expect(discardFormFile(pdfUrl)).rejects.toThrow('FORBIDDEN');

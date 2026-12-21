@@ -1,6 +1,7 @@
 import { FirebaseAuthAdapter } from '@/api/infrastructure/firebase/AuthAdapter';
 import { env } from '@/config/env.server';
 import { COOKIE_NAME, getSession } from '@/lib/auth/session';
+import { SCOPE_COOKIE_NAME } from '@/lib/auth/tenantScope';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 
@@ -22,6 +23,7 @@ export async function GET() {
     }
     const cookieStore = await cookies();
     cookieStore.delete(COOKIE_NAME);
+    cookieStore.delete(SCOPE_COOKIE_NAME);
     // Redireciona pro /api/logout do próprio web-presencia (não pra raiz dele):
     // isso limpa a sessão compartilhada de verdade e garante que o usuário
     // termina na tela de /login, em vez de cair autenticado no dashboard do

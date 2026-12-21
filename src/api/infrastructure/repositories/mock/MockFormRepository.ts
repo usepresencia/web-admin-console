@@ -47,9 +47,16 @@ export class MockFormRepository implements FormRepository {
         };
     }
 
-    async list({ authorUid }: { authorUid?: string }): Promise<FormRecord[]> {
+    async list({
+        authorUid,
+        tenantId,
+    }: {
+        authorUid?: string;
+        tenantId?: string;
+    }): Promise<FormRecord[]> {
         return [...this.store.forms.values()]
             .filter(form => !authorUid || form.authorUid === authorUid)
+            .filter(form => !tenantId || form.tenantId === tenantId)
             .map(form => this.withCount(form))
             .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
     }

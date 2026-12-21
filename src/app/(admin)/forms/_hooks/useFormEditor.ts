@@ -1,7 +1,7 @@
 'use client';
 
 import { closeForm, saveForm } from '@/actions/forms';
-import { PRESENCIA_TENANT, type FormRecord, type FormStatus } from '@/api/domain/form/Form';
+import type { FormRecord, FormStatus } from '@/api/domain/form/Form';
 import type { FormContentInput } from '@/api/domain/form/formContent';
 import { toSaoPauloDate } from '@/api/domain/form/formRules';
 import { useAuth } from '@/lib/auth/AuthContext';
@@ -12,7 +12,7 @@ import { newFormContent } from '../_utils/questionFactory';
 
 const SAVE_FAILED = 'Não foi possível salvar o formulário. Tente de novo.';
 
-export function useFormEditor(record?: FormRecord) {
+export function useFormEditor(record: FormRecord | undefined, defaultTenantId: string) {
     const router = useRouter();
     const { expiresAt } = useAuth();
     const [content, setContent] = useState<FormContentInput>(
@@ -21,7 +21,7 @@ export function useFormEditor(record?: FormRecord) {
     const [closesAtDate, setClosesAtDate] = useState(
         record?.closesAt ? toSaoPauloDate(record.closesAt) : '',
     );
-    const [tenantId, setTenantId] = useState(record?.tenantId ?? PRESENCIA_TENANT.id);
+    const [tenantId, setTenantId] = useState(record?.tenantId ?? defaultTenantId);
     const [issues, setIssues] = useState<string[]>([]);
     const [saved, setSaved] = useState(false);
     const [isPending, startTransition] = useTransition();
