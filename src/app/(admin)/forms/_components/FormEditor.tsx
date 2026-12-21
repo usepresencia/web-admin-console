@@ -13,6 +13,7 @@ import { FormPreviewPanel } from './FormPreviewPanel';
 import { FormSidePanel } from './FormSidePanel';
 import { PdfDownloadField } from './PdfDownloadField';
 import { QuestionList } from './QuestionList';
+import { RedirectFields } from './RedirectFields';
 
 type ViewMode = 'edit' | 'preview';
 
@@ -107,10 +108,10 @@ export function FormEditor({
                                 onChange={e => setEnding({ description: e.target.value })}
                                 placeholder="Descrição (opcional)"
                             />
-                            <Input
-                                value={content.ending.redirectUrl ?? ''}
-                                onChange={e => setEnding({ redirectUrl: e.target.value })}
-                                placeholder="Link de redirecionamento (opcional, https://)"
+                            <RedirectFields
+                                ending={content.ending}
+                                questions={content.questions}
+                                onChange={setEnding}
                             />
                             <PdfDownloadField
                                 value={content.ending.download}

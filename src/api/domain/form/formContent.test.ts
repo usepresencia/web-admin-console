@@ -252,6 +252,74 @@ describe('formContentSchema: PDF da tela final', () => {
         expect(parseLabel('x'.repeat(41)).success).toBe(false);
     });
 
+    describe('mensagem personalizada do WhatsApp', () => {
+        const base = {
+            intro: { title: 'T', tagline: 'F' },
+            questions: [
+                {
+                    id: 'q_nome01',
+                    type: 'input',
+                    format: 'short_text',
+                    title: 'Nome',
+                    required: true,
+                },
+                {
+                    id: 'q_cpf001',
+                    type: 'input',
+                    format: 'cpf',
+                    title: 'CPF',
+                    required: false,
+                },
+            ],
+        };
+        const parseEnding = (ending: Record<string, unknown>) =>
+            formContentSchema.safeParse({ ...base, ending: { title: 'Fim', ...ending } });
+        const wa = 'https://wa.me/5545999998888';
+        const messages = (ending: Record<string, unknown>) => {
+            const result = parseEnding(ending);
+            return result.success ? [] : result.error.issues.map(issue => issue.message);
+        };
+
+        it('aceita mensagem com link do WhatsApp, saudação e pergunta permitida', () => {
+            const result = parseEnding({
+                redirectUrl: wa,
+                message: '  {{saudacao}}, sou {{q_nome01}}  ',
+            });
+            expect(result.success && result.data.ending.message).toBe(
+                '{{saudacao}}, sou {{q_nome01}}',
+            );
+        });
+
+        it('exige o número do WhatsApp quando há mensagem', () => {
+            for (const redirectUrl of [undefined, '', 'https://soila.com', 'https://wa.me/']) {
+                expect(messages({ redirectUrl, message: 'Oi' })).toContain(
+                    'Informe o número do WhatsApp (https://wa.me/ e o número, só dígitos).',
+                );
+            }
+        });
+
+        it('recusa CPF e pergunta inexistente na mensagem', () => {
+            expect(messages({ redirectUrl: wa, message: '{{q_cpf001}}' })).toEqual([
+                'A pergunta "CPF" não pode ser usada na mensagem.',
+            ]);
+            expect(messages({ redirectUrl: wa, message: '{{q_apaga1}}' })).toEqual([
+                'A mensagem usa uma pergunta que não existe mais.',
+            ]);
+        });
+
+        it('sem mensagem o link pode ser qualquer https, e mensagem vazia some', () => {
+            expect(messages({ redirectUrl: 'https://soila.com' })).toEqual([]);
+            const empty = parseEnding({ redirectUrl: 'https://soila.com', message: '   ' });
+            expect(empty.success && empty.data.ending.message).toBeUndefined();
+        });
+
+        it('limita o texto a 500 caracteres', () => {
+            expect(messages({ redirectUrl: wa, message: 'x'.repeat(501) })).toEqual([
+                'Use no máximo 500 caracteres.',
+            ]);
+        });
+    });
+
     it('é opcional', () => {
         expect(parse(undefined).success).toBe(true);
     });

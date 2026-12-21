@@ -192,6 +192,12 @@ O editor de formulários aceita um PDF (só PDF, até 10 MB) que vira o botão d
 
 ---
 
+## Mensagem personalizada do WhatsApp na tela final
+
+Na seção "Tela final" do editor, o checkbox **Mensagem personalizada (WhatsApp)** troca o link de redirecionamento por `https://wa.me/` (já preenchido) mais o número do responsável do tenant, e abre o texto da mensagem. Digitar `/` no texto abre o menu de variáveis: a saudação (bom dia, boa tarde ou boa noite, pelo horário de Brasília) e a resposta de qualquer pergunta do formulário, exceto CPF, CNPJ e o aceite da LGPD. A mensagem é gravada com marcadores (`{{saudacao}}`, `{{id da pergunta}}`) e validada ao salvar: exige o número do WhatsApp e só aceita perguntas que existem. Quem monta o link final é o forms-presencia, com as respostas da pessoa.
+
+---
+
 ## Firestore
 
 Este projeto compartilha o mesmo projeto Firebase (`api-agendaflow`) com o `news-presencia`. Os índices da coleção `articles` são espelhados em `firestore.indexes.json` nos dois repositórios: `news-presencia` é a fonte primária (dono do domínio de artigos), e este arquivo deve ser mantido em sincronia manualmente sempre que um novo índice de `articles` for adicionado lá. `firebase deploy --only firestore:indexes` é destrutivo, ele remove do projeto qualquer índice que não esteja declarado no arquivo do repositório de onde o deploy é feito, então rodar esse comando aqui sem espelhar os índices apagaria os do `news-presencia`.

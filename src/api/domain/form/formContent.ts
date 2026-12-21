@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { findMessageIssues, isWhatsappUrl, MESSAGE_LIMIT } from './formMessage';
 import { isFormPdfUrl } from './formPdf';
 
 export const FORM_LIMITS = {
@@ -130,6 +131,8 @@ export const formContentSchema = z
             redirectUrl: optionalHttpsUrl,
             // Texto do link de continuar que aparece junto do PDF; sem ele vale "Continuar".
             redirectLabel: optionalText(FORM_LIMITS.download),
+            // Mensagem pré-preenchida do WhatsApp, com {{saudacao}} e {{id da pergunta}}.
+            message: optionalText(MESSAGE_LIMIT),
             // PDF enviado pelo editor: só o formato do Cloudinary desta pasta vale.
             download: z
                 .object({
@@ -146,6 +149,16 @@ export const formContentSchema = z
         }),
     })
     .superRefine((content, ctx) => {
+        const { message, redirectUrl } = content.ending;
+        if (message) {
+            const issue = (text: string) =>
+                ctx.addIssue({ code: 'custom', path: ['ending', 'message'], message: text });
+            if (!isWhatsappUrl(redirectUrl)) {
+                issue('Informe o número do WhatsApp (https://wa.me/ e o número, só dígitos).');
+            }
+            findMessageIssues(message, content.questions).forEach(issue);
+        }
+
         const questionIds = new Set<string>();
         const contactFields = new Set<string>();
         content.questions.forEach((question, index) => {
