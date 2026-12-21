@@ -34,6 +34,8 @@ export interface FormRepository {
     create(form: NewForm): Promise<void>;
     /** Lê, aplica `change` e grava de forma atômica. Lança FormNotFoundError. */
     update(id: string, change: (current: FormRecord) => FormChanges): Promise<void>;
+    /** Ids dos formulários cuja tela final usa esse PDF (para não apagar um arquivo em uso). */
+    listIdsUsingDownload(url: string): Promise<string[]>;
     listResponses(formId: string, page: { limit: number; after?: string }): Promise<ResponsePage>;
     findResponse(formId: string, nonce: string): Promise<ResponseRecord | null>;
 }

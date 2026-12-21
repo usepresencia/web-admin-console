@@ -97,6 +97,15 @@ export class FormRepositoryImpl implements FormRepository {
         });
     }
 
+    async listIdsUsingDownload(url: string): Promise<string[]> {
+        const snap = await this.forms()
+            .where('ending.download.url', '==', url)
+            .select()
+            .limit(10)
+            .get();
+        return snap.docs.map(doc => doc.id);
+    }
+
     async listResponses(
         formId: string,
         { limit, after }: { limit: number; after?: string },

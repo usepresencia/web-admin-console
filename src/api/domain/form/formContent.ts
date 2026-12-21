@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isFormPdfUrl } from './formPdf';
 
 export const FORM_LIMITS = {
     questions: 50,
@@ -6,6 +7,7 @@ export const FORM_LIMITS = {
     title: 200,
     text: 500,
     label: 120,
+    download: 40,
 } as const;
 
 export const INPUT_FORMATS = [
@@ -126,6 +128,19 @@ export const formContentSchema = z
             title: requiredText(FORM_LIMITS.title, 'Preencha o título da tela final.'),
             description: optionalText(FORM_LIMITS.text),
             redirectUrl: optionalHttpsUrl,
+            // PDF enviado pelo editor: só o formato do Cloudinary desta pasta vale.
+            download: z
+                .object({
+                    url: z
+                        .string()
+                        .trim()
+                        .refine(isFormPdfUrl, 'PDF inválido. Envie o arquivo pelo editor.'),
+                    label: requiredText(
+                        FORM_LIMITS.download,
+                        'Preencha o texto do botão de download.',
+                    ),
+                })
+                .optional(),
         }),
     })
     .superRefine((content, ctx) => {

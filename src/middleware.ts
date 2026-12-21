@@ -11,7 +11,9 @@ const COOKIE_NAME = 'admin_session';
 // fragmento da URL. Ela é sempre acessada SEM admin_session (esse é o ponto dela).
 // Sem essa exceção, o middleware bloqueia a navegação antes do JS da página rodar,
 // e ninguém nunca consegue completar o SSO — cai direto em /unauthorized.
-const PUBLIC_PATHS = ['/api/auth', '/api/logout', '/unauthorized', '/sso-callback'];
+//
+// /api/cron é chamada por um agendador sem sessão; a própria rota exige o CRON_SECRET.
+const PUBLIC_PATHS = ['/api/auth', '/api/logout', '/unauthorized', '/sso-callback', '/api/cron'];
 
 function isPublic(pathname: string): boolean {
     return PUBLIC_PATHS.some(p => pathname.startsWith(p));

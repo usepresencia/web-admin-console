@@ -11,6 +11,7 @@ import { useState, type ReactNode } from 'react';
 import { useFormEditor } from '../_hooks/useFormEditor';
 import { FormPreviewPanel } from './FormPreviewPanel';
 import { FormSidePanel } from './FormSidePanel';
+import { PdfDownloadField } from './PdfDownloadField';
 import { QuestionList } from './QuestionList';
 
 type ViewMode = 'edit' | 'preview';
@@ -110,6 +111,12 @@ export function FormEditor({
                                 value={content.ending.redirectUrl ?? ''}
                                 onChange={e => setEnding({ redirectUrl: e.target.value })}
                                 placeholder="Link de redirecionamento (opcional, https://)"
+                            />
+                            <PdfDownloadField
+                                value={content.ending.download}
+                                onChange={download => setEnding({ download })}
+                                tenantId={editor.tenantId}
+                                hasRedirect={Boolean(content.ending.redirectUrl)}
                             />
                         </Section>
                     </div>

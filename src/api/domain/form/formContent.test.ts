@@ -203,3 +203,42 @@ describe('formContentSchema', () => {
         expect(firstIssue(input)).toBe(message);
     });
 });
+
+describe('formContentSchema: PDF da tela final', () => {
+    const pdf =
+        'https://res.cloudinary.com/presencia/image/upload/v1/presencia/forms/tenant-soila/guia.pdf';
+    const parse = (download: unknown) =>
+        formContentSchema.safeParse({
+            intro: { title: 'T', tagline: 'F' },
+            questions: [
+                {
+                    id: 'q_nome01',
+                    type: 'input',
+                    format: 'short_text',
+                    title: 'Nome',
+                    required: true,
+                },
+            ],
+            ending: { title: 'Fim', download },
+        });
+
+    it('aceita PDF do Cloudinary com o texto do botão', () => {
+        const result = parse({ url: pdf, label: ' Baixar guia ' });
+        expect(result.success && result.data.ending.download).toEqual({
+            url: pdf,
+            label: 'Baixar guia',
+        });
+    });
+
+    it('é opcional', () => {
+        expect(parse(undefined).success).toBe(true);
+    });
+
+    it.each([
+        ['url de outro site', { url: 'https://evil.com/a.pdf', label: 'Baixar' }],
+        ['sem texto do botão', { url: pdf, label: '  ' }],
+        ['texto longo demais', { url: pdf, label: 'x'.repeat(41) }],
+    ])('recusa %s', (_nome, download) => {
+        expect(parse(download).success).toBe(false);
+    });
+});

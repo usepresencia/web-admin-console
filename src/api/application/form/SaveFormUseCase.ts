@@ -12,6 +12,7 @@ import {
 } from '@/api/domain/form/formRules';
 import { canAccessForm, type FormAuthor } from './access';
 import { formatContentIssues } from './formatContentIssues';
+import type { FormFileLifecycle } from './FormFileLifecycle';
 
 export interface SaveFormInput {
     id?: string;
@@ -33,6 +34,7 @@ export class SaveFormUseCase {
         private readonly repo: FormRepository,
         private readonly now: () => number = Date.now,
         private readonly brands?: FormBrandRepository,
+        private readonly files?: FormFileLifecycle,
     ) {}
 
     /** Só marcas cadastradas (ou a Presencia) valem: o tenantId vem do navegador. */
@@ -80,6 +82,10 @@ export class SaveFormUseCase {
                         authorUid: author.uid,
                         authorName: author.name,
                     });
+                    await this.files?.onSaved({
+                        formId: id,
+                        nextUrl: content.ending.download?.url,
+                    });
                     return { ok: true, id };
                 } catch (error) {
                     if (!(error instanceof FormIdTakenError)) throw error;
@@ -89,8 +95,10 @@ export class SaveFormUseCase {
         }
 
         const status = input.status;
+        let previousUrl: string | undefined;
         try {
             await this.repo.update(input.id, current => {
+                previousUrl = current.content.ending.download?.url;
                 if (!canAccessForm(current, author)) throw new FormNotFoundError();
                 if (!canTransition(current.status, status)) throw new Error('INVALID_STATUS');
                 if (unknownBrand && input.tenantId !== current.tenantId)
@@ -108,6 +116,11 @@ export class SaveFormUseCase {
                 return { ok: false, issues: ['Marca inválida.'] };
             throw error;
         }
+        await this.files?.onSaved({
+            formId: input.id,
+            previousUrl,
+            nextUrl: content.ending.download?.url,
+        });
         return { ok: true, id: input.id };
     }
 }

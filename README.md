@@ -86,19 +86,20 @@ Copie o arquivo de exemplo e preencha com as credenciais do seu projeto:
 cp .env.example .env
 ```
 
-| Variável                               | Obrigatória | Descrição                                     |
-| -------------------------------------- | :---------: | --------------------------------------------- |
-| `FIREBASE_PROJECT_ID`                  |      ✓      | ID do projeto Firebase                        |
-| `FIREBASE_CLIENT_EMAIL`                |      ✓      | E-mail da service account                     |
-| `FIREBASE_PRIVATE_KEY`                 |      ✓      | Chave privada da service account              |
-| `FIREBASE_WEB_API_KEY`                 |      ✓      | Web API Key (envio de e-mail de reset)        |
-| `WEB_PRESENCIA_URL`                    |      ✓      | URL do app web (redirect pós-login/logout)    |
-| `API_PRESENCIA_URL`                    |      —      | URL da API (tenants); usa mock quando ausente |
-| `DEV_AUTH_BYPASS`                      |      —      | `true` para bypassar auth em desenvolvimento  |
-| `CLOUDINARY_API_KEY`                   |      ✓      | Upload/exclusão de imagens (módulo Artigos)   |
-| `CLOUDINARY_API_SECRET`                |      ✓      | Upload/exclusão de imagens (módulo Artigos)   |
-| `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`    |      ✓      | Cloud name da conta Cloudinary do projeto     |
-| `NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET` |      -      | Preset de upload sem assinatura (client-side) |
+| Variável                               | Obrigatória | Descrição                                                                                    |
+| -------------------------------------- | :---------: | -------------------------------------------------------------------------------------------- |
+| `FIREBASE_PROJECT_ID`                  |      ✓      | ID do projeto Firebase                                                                       |
+| `FIREBASE_CLIENT_EMAIL`                |      ✓      | E-mail da service account                                                                    |
+| `FIREBASE_PRIVATE_KEY`                 |      ✓      | Chave privada da service account                                                             |
+| `FIREBASE_WEB_API_KEY`                 |      ✓      | Web API Key (envio de e-mail de reset)                                                       |
+| `WEB_PRESENCIA_URL`                    |      ✓      | URL do app web (redirect pós-login/logout)                                                   |
+| `API_PRESENCIA_URL`                    |      —      | URL da API (tenants); usa mock quando ausente                                                |
+| `DEV_AUTH_BYPASS`                      |      —      | `true` para bypassar auth em desenvolvimento                                                 |
+| `CLOUDINARY_API_KEY`                   |      ✓      | Upload/exclusão de imagens (módulo Artigos)                                                  |
+| `CLOUDINARY_API_SECRET`                |      ✓      | Upload/exclusão de imagens (módulo Artigos)                                                  |
+| `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`    |      ✓      | Cloud name da conta Cloudinary do projeto                                                    |
+| `NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET` |      -      | Preset de upload sem assinatura (client-side)                                                |
+| `CRON_SECRET`                          |      -      | Segredo da varredura de PDFs de formulários (≥ 32 caracteres); sem ele a rota fica desligada |
 
 > `NEXT_PUBLIC_APP_VERSION` é injetado automaticamente a partir do `package.json` em build time — não precisa ser definido manualmente.
 
@@ -178,6 +179,16 @@ Dispara após CI bem-sucedido na `main`:
 O fluxo de login é gerenciado pelo `web-presencia`. Após autenticação, o usuário é redirecionado para `/api/auth/callback?token=<firebase-id-token>`, onde o token é verificado, a role é validada e uma sessão HTTP-only é criada.
 
 O middleware valida o cookie em todas as rotas protegidas antes de atingir qualquer Server Component ou Action.
+
+---
+
+## PDF na tela final dos formulários
+
+O editor de formulários aceita um PDF (só PDF, até 10 MB) que vira o botão de download da tela final. O arquivo é público para quem tiver o link.
+
+- **Envio:** direto do navegador ao Cloudinary, no mesmo preset das imagens, na pasta `presencia/forms/{tenant}` e com a etiqueta `forms-pending`. **O preset precisa aceitar o formato `pdf`** (Allowed formats), e a conta precisa permitir a entrega de PDF (Settings > Security > Restricted media types).
+- **Ao salvar o formulário:** a etiqueta sai (o arquivo passa a ser do formulário) e o PDF substituído ou removido é apagado na hora, a menos que outro formulário o use. Trocar ou remover um PDF recém-enviado e ainda não salvo também o apaga na hora.
+- **Varredura de órfãos:** PDFs enviados e nunca salvos são apagados depois de 2 horas por `POST /api/cron/forms-files` (`Authorization: Bearer ${CRON_SECRET}`), chamado a cada 30 minutos pelo workflow `forms-files-sweep.yml`. Configure os secrets `ADMIN_URL` (ex.: `https://admin.presencia.com.br`) e `CRON_SECRET` no repositório, e o mesmo `CRON_SECRET` no servidor.
 
 ---
 

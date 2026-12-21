@@ -3,6 +3,7 @@
 import type { FormAuthor } from '@/api/application/form/access';
 import { CloseFormUseCase } from '@/api/application/form/CloseFormUseCase';
 import { GetBrandOptionsUseCase, GetDomainsUseCase } from '@/api/application/form/domainUseCases';
+import { FormFileLifecycle } from '@/api/application/form/FormFileLifecycle';
 import { GetFormResponsesUseCase } from '@/api/application/form/GetFormResponsesUseCase';
 import { GetFormResponseUseCase } from '@/api/application/form/GetFormResponseUseCase';
 import { GetFormsUseCase } from '@/api/application/form/GetFormsUseCase';
@@ -18,7 +19,18 @@ import { RepositoryFactory } from '@/api/infrastructure/repositories/RepositoryF
 import { toFormViewModel, type FormViewModel } from '@/api/presentation/form/FormViewModel';
 import { env } from '@/config/env.server';
 import { assertSession } from '@/lib/auth/session';
+import { logError } from '@/lib/logger';
 import { withActionError } from './_lib/withActionError';
+
+/** PDF da tela final: vincula ao salvar, apaga o substituído e descarta o não salvo. */
+function fileLifecycle(): FormFileLifecycle {
+    return new FormFileLifecycle(
+        RepositoryFactory.formFiles(),
+        RepositoryFactory.forms(),
+        env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,
+        (message, error) => void logError('forms', message, { action: 'formFiles' }, error),
+    );
+}
 
 async function currentAuthor(): Promise<FormAuthor> {
     const session = await assertSession(['INTERNAL_ADMIN', 'COPYWRITE']);
@@ -73,6 +85,7 @@ export async function saveForm(input: SaveFormInput): Promise<SaveFormResult> {
                 RepositoryFactory.forms(),
                 Date.now,
                 RepositoryFactory.formBrands(),
+                fileLifecycle(),
             ).execute(input, author),
     );
 }
@@ -98,4 +111,19 @@ export async function getFormResponse(id: string, nonce: string) {
     const author = await currentAuthor();
     if (!isFormId(id) || !isResponseNonce(nonce)) return null;
     return new GetFormResponseUseCase(RepositoryFactory.forms()).execute(id, nonce, author);
+}
+
+/**
+ * Descarta um PDF enviado nesta sessão do editor e ainda não salvo (trocado ou removido antes de
+ * salvar). Arquivo de formulário já salvo nunca é apagado por aqui: só os pendentes.
+ */
+export async function discardFormFile(url: string): Promise<void> {
+    await currentAuthor();
+    if (typeof url !== 'string') throw new Error('BAD_REQUEST');
+    await withActionError(
+        'forms',
+        'Falha ao descartar PDF do formulário',
+        { action: 'discardFormFile' },
+        () => fileLifecycle().discard(url),
+    );
 }

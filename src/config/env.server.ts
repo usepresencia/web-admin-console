@@ -22,6 +22,10 @@ const schema = z
         CLOUDINARY_API_SECRET: z.string().min(1),
         NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: z.string().min(1),
 
+        // Segredo da varredura de PDFs órfãos (POST /api/cron/forms-files). Sem ele a rota fica
+        // desligada (503). Gere com: openssl rand -base64 32
+        CRON_SECRET: z.string().min(32).optional(),
+
         // YouTube Data API v3 (autopreenchimento do bloco de video). Opcional: sem ela,
         // titulo/fonte/data sao preenchidos a mao.
         YOUTUBE_API_KEY: z.string().min(1).optional(),
