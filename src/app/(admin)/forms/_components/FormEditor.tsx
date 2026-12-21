@@ -1,6 +1,7 @@
 'use client';
 
 import type { FormRecord } from '@/api/domain/form/Form';
+import type { FormBrand } from '@/api/domain/form/FormBrand';
 import type { FormContentInput } from '@/api/domain/form/formContent';
 import { Input } from '@/lib/_components/ui/input';
 import { UnderlineTabs, type TabOption } from '@/lib/_components/UnderlineTabs';
@@ -10,7 +11,9 @@ import { useState, type ReactNode } from 'react';
 import { useFormEditor } from '../_hooks/useFormEditor';
 import { FormPreviewPanel } from './FormPreviewPanel';
 import { FormSidePanel } from './FormSidePanel';
+import { PdfDownloadField } from './PdfDownloadField';
 import { QuestionList } from './QuestionList';
+import { RedirectFields } from './RedirectFields';
 
 type ViewMode = 'edit' | 'preview';
 
@@ -36,9 +39,13 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export function FormEditor({
     record,
     publicBaseUrl,
+    brands,
+    domainUrlByTenant,
 }: {
     record?: FormRecord;
     publicBaseUrl: string;
+    brands: FormBrand[];
+    domainUrlByTenant: Record<string, string>;
 }) {
     const editor = useFormEditor(record);
     const { content, setContent } = editor;
@@ -101,11 +108,32 @@ export function FormEditor({
                                 onChange={e => setEnding({ description: e.target.value })}
                                 placeholder="Descrição (opcional)"
                             />
-                            <Input
-                                value={content.ending.redirectUrl ?? ''}
-                                onChange={e => setEnding({ redirectUrl: e.target.value })}
-                                placeholder="Link de redirecionamento (opcional, https://)"
+                            <RedirectFields
+                                ending={content.ending}
+                                questions={content.questions}
+                                onChange={setEnding}
                             />
+                            <PdfDownloadField
+                                value={content.ending.download}
+                                onChange={download => setEnding({ download })}
+                                tenantId={editor.tenantId}
+                                hasRedirect={Boolean(content.ending.redirectUrl)}
+                            />
+                            {content.ending.download?.url && content.ending.redirectUrl ? (
+                                <div className="space-y-1.5">
+                                    <Input
+                                        value={content.ending.redirectLabel ?? ''}
+                                        onChange={e => setEnding({ redirectLabel: e.target.value })}
+                                        placeholder='Texto do link para continuar (padrão: "Continuar")'
+                                        aria-label="Texto do link para continuar"
+                                        maxLength={40}
+                                    />
+                                    <p className="text-muted-foreground text-xs">
+                                        Aparece abaixo do botão de download e leva ao link de
+                                        redirecionamento.
+                                    </p>
+                                </div>
+                            ) : null}
                         </Section>
                     </div>
                 ) : (
@@ -115,7 +143,10 @@ export function FormEditor({
 
             <FormSidePanel
                 record={record}
-                publicBaseUrl={publicBaseUrl}
+                publicBaseUrl={domainUrlByTenant[editor.tenantId] ?? publicBaseUrl}
+                brands={brands}
+                tenantId={editor.tenantId}
+                onTenantIdChange={editor.setTenantId}
                 closesAtDate={editor.closesAtDate}
                 onClosesAtDateChange={editor.setClosesAtDate}
                 issues={editor.issues}

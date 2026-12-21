@@ -9,7 +9,7 @@ import { formStats } from './_utils/formStats';
 import { requireFormsAccess } from './_utils/requireFormsAccess';
 
 export default async function FormsPage() {
-    await requireFormsAccess();
+    const session = await requireFormsAccess();
     const forms = await getForms();
     const stats = formStats(forms);
 
@@ -26,7 +26,10 @@ export default async function FormsPage() {
                     <StatCard title="Rascunhos" value={String(stats.drafts)} icon={PenLine} />
                     <StatCard title="Encerrados" value={String(stats.closed)} icon={Archive} />
                 </div>
-                <FormsTable forms={forms} />
+                <FormsTable
+                    forms={forms}
+                    canManageDomains={session.platformRole === 'INTERNAL_ADMIN'}
+                />
             </div>
         </AdminLayout>
     );

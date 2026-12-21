@@ -1,5 +1,7 @@
-import { FormIdTakenError, FormNotFoundError } from '@/api/domain/form/errors';
+import { FormIdTakenError, FormNotFoundError, InvalidBrandError } from '@/api/domain/form/errors';
 import { PRESENCIA_TENANT } from '@/api/domain/form/Form';
+import { withPresenciaBrand } from '@/api/domain/form/FormBrand';
+import type { FormBrandRepository } from '@/api/domain/form/FormBrandRepository';
 import { formContentSchema } from '@/api/domain/form/formContent';
 import type { FormRepository } from '@/api/domain/form/FormRepository';
 import {
@@ -10,6 +12,7 @@ import {
 } from '@/api/domain/form/formRules';
 import { canAccessForm, type FormAuthor } from './access';
 import { formatContentIssues } from './formatContentIssues';
+import type { FormFileLifecycle } from './FormFileLifecycle';
 
 export interface SaveFormInput {
     id?: string;
@@ -18,6 +21,8 @@ export interface SaveFormInput {
     status: string;
     /** Data "AAAA-MM-DD" escolhida no editor, ou null para sem data de fim. */
     closesAt: string | null;
+    /** Marca da página pública; sem ela, um formulário novo é da Presencia e o existente não muda. */
+    tenantId?: string;
 }
 
 export type SaveFormResult = { ok: true; id: string } | { ok: false; issues: string[] };
@@ -28,7 +33,15 @@ export class SaveFormUseCase {
     constructor(
         private readonly repo: FormRepository,
         private readonly now: () => number = Date.now,
+        private readonly brands?: FormBrandRepository,
+        private readonly files?: FormFileLifecycle,
     ) {}
+
+    /** Só marcas cadastradas (ou a Presencia) valem: o tenantId vem do navegador. */
+    private async findBrand(tenantId: string) {
+        const options = withPresenciaBrand(this.brands ? await this.brands.listBrands() : []);
+        return options.find(brand => brand.tenantId === tenantId);
+    }
 
     async execute(input: SaveFormInput, author: FormAuthor): Promise<SaveFormResult> {
         const parsed = formContentSchema.safeParse(input.content);
@@ -45,6 +58,11 @@ export class SaveFormUseCase {
         if (closesAt && input.status === 'published' && Date.parse(closesAt) < this.now()) {
             issues.push('Válido até: a data já passou.');
         }
+        const brand = input.tenantId ? await this.findBrand(input.tenantId) : undefined;
+        const unknownBrand = Boolean(input.tenantId) && !brand;
+        // Ao criar, a marca precisa existir. Ao editar, a marca atual do formulário vale mesmo sem
+        // cadastro (documento apagado): senão o formulário ficaria sem poder ser salvo.
+        if (unknownBrand && !input.id) issues.push('Marca inválida.');
         if (!parsed.success || issues.length > 0) return { ok: false, issues };
         const content = parsed.data;
 
@@ -59,10 +77,14 @@ export class SaveFormUseCase {
                         status: input.status,
                         version: nextVersion(null, content),
                         closesAt,
-                        tenantId: PRESENCIA_TENANT.id,
-                        tenantName: PRESENCIA_TENANT.name,
+                        tenantId: brand?.tenantId ?? PRESENCIA_TENANT.id,
+                        tenantName: brand?.name ?? PRESENCIA_TENANT.name,
                         authorUid: author.uid,
                         authorName: author.name,
+                    });
+                    await this.files?.onSaved({
+                        formId: id,
+                        nextUrl: content.ending.download?.url,
                     });
                     return { ok: true, id };
                 } catch (error) {
@@ -73,10 +95,31 @@ export class SaveFormUseCase {
         }
 
         const status = input.status;
-        await this.repo.update(input.id, current => {
-            if (!canAccessForm(current, author)) throw new FormNotFoundError();
-            if (!canTransition(current.status, status)) throw new Error('INVALID_STATUS');
-            return { content, status, closesAt, version: nextVersion(current, content) };
+        let previousUrl: string | undefined;
+        try {
+            await this.repo.update(input.id, current => {
+                previousUrl = current.content.ending.download?.url;
+                if (!canAccessForm(current, author)) throw new FormNotFoundError();
+                if (!canTransition(current.status, status)) throw new Error('INVALID_STATUS');
+                if (unknownBrand && input.tenantId !== current.tenantId)
+                    throw new InvalidBrandError();
+                return {
+                    content,
+                    status,
+                    closesAt,
+                    version: nextVersion(current, content),
+                    ...(brand ? { tenantId: brand.tenantId, tenantName: brand.name } : {}),
+                };
+            });
+        } catch (error) {
+            if (error instanceof InvalidBrandError)
+                return { ok: false, issues: ['Marca inválida.'] };
+            throw error;
+        }
+        await this.files?.onSaved({
+            formId: input.id,
+            previousUrl,
+            nextUrl: content.ending.download?.url,
         });
         return { ok: true, id: input.id };
     }

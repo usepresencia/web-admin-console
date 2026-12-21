@@ -1,7 +1,7 @@
 'use client';
 
 import { closeForm, saveForm } from '@/actions/forms';
-import type { FormRecord, FormStatus } from '@/api/domain/form/Form';
+import { PRESENCIA_TENANT, type FormRecord, type FormStatus } from '@/api/domain/form/Form';
 import type { FormContentInput } from '@/api/domain/form/formContent';
 import { toSaoPauloDate } from '@/api/domain/form/formRules';
 import { useAuth } from '@/lib/auth/AuthContext';
@@ -21,6 +21,7 @@ export function useFormEditor(record?: FormRecord) {
     const [closesAtDate, setClosesAtDate] = useState(
         record?.closesAt ? toSaoPauloDate(record.closesAt) : '',
     );
+    const [tenantId, setTenantId] = useState(record?.tenantId ?? PRESENCIA_TENANT.id);
     const [issues, setIssues] = useState<string[]>([]);
     const [saved, setSaved] = useState(false);
     const [isPending, startTransition] = useTransition();
@@ -35,6 +36,7 @@ export function useFormEditor(record?: FormRecord) {
                     content,
                     status,
                     closesAt: closesAtDate || null,
+                    tenantId,
                 });
                 if ('issues' in result) {
                     setIssues(result.issues);
@@ -76,7 +78,14 @@ export function useFormEditor(record?: FormRecord) {
         setClosesAtDate(value);
     }
 
+    function editTenantId(value: string) {
+        setSaved(false);
+        setTenantId(value);
+    }
+
     return {
+        tenantId,
+        setTenantId: editTenantId,
         content,
         setContent: editContent,
         closesAtDate,

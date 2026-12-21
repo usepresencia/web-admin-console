@@ -1,6 +1,7 @@
 'use client';
 
 import type { FormRecord, FormStatus } from '@/api/domain/form/Form';
+import type { FormBrand } from '@/api/domain/form/FormBrand';
 import type { FormContentInput } from '@/api/domain/form/formContent';
 import { toSaoPauloDate } from '@/api/domain/form/formRules';
 import { formatDateTimeSaoPaulo } from '@/api/presentation/form/formatDate';
@@ -24,6 +25,9 @@ import { ImportFormJsonDialog } from './ImportFormJsonDialog';
 interface FormSidePanelProps {
     record?: FormRecord;
     publicBaseUrl: string;
+    brands: FormBrand[];
+    tenantId: string;
+    onTenantIdChange: (value: string) => void;
     closesAtDate: string;
     onClosesAtDateChange: (value: string) => void;
     issues: string[];
@@ -37,6 +41,9 @@ interface FormSidePanelProps {
 export function FormSidePanel({
     record,
     publicBaseUrl,
+    brands,
+    tenantId,
+    onTenantIdChange,
     closesAtDate,
     onClosesAtDateChange,
     issues,
@@ -56,6 +63,11 @@ export function FormSidePanel({
     const [copied, setCopied] = useState(false);
     const stored: FormStatus = record?.status ?? 'draft';
     const status = editorStatus(record, now);
+    // Marca já gravada no formulário mas fora do cadastro (removida): continua selecionável.
+    const options =
+        record?.tenantId && !brands.some(brand => brand.tenantId === record.tenantId)
+            ? [...brands, { tenantId: record.tenantId, name: `${record.tenantName} (removida)` }]
+            : brands;
     const publicUrl = record ? `${publicBaseUrl.replace(/\/$/, '')}/${record.id}` : null;
 
     async function copyLink() {
@@ -149,6 +161,25 @@ export function FormSidePanel({
                         Encerrar agora
                     </Button>
                 ) : null}
+            </div>
+
+            <div className="bg-card space-y-2 rounded-lg p-3">
+                <Label className="text-xs uppercase">Marca</Label>
+                <Select value={tenantId} onValueChange={onTenantIdChange}>
+                    <SelectTrigger>
+                        <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {options.map(brand => (
+                            <SelectItem key={brand.tenantId} value={brand.tenantId}>
+                                {brand.name}
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+                <p className="text-muted-foreground text-xs">
+                    Define o visual da página pública e o domínio do link.
+                </p>
             </div>
 
             <div className="bg-card space-y-2 rounded-lg p-3">

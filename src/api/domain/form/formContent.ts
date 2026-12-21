@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { findMessageIssues, isWhatsappUrl, MESSAGE_LIMIT } from './formMessage';
+import { isFormPdfUrl } from './formPdf';
 
 export const FORM_LIMITS = {
     questions: 50,
@@ -6,6 +8,7 @@ export const FORM_LIMITS = {
     title: 200,
     text: 500,
     label: 120,
+    download: 40,
 } as const;
 
 export const INPUT_FORMATS = [
@@ -126,9 +129,36 @@ export const formContentSchema = z
             title: requiredText(FORM_LIMITS.title, 'Preencha o título da tela final.'),
             description: optionalText(FORM_LIMITS.text),
             redirectUrl: optionalHttpsUrl,
+            // Texto do link de continuar que aparece junto do PDF; sem ele vale "Continuar".
+            redirectLabel: optionalText(FORM_LIMITS.download),
+            // Mensagem pré-preenchida do WhatsApp, com {{saudacao}} e {{id da pergunta}}.
+            message: optionalText(MESSAGE_LIMIT),
+            // PDF enviado pelo editor: só o formato do Cloudinary desta pasta vale.
+            download: z
+                .object({
+                    url: z
+                        .string()
+                        .trim()
+                        .refine(isFormPdfUrl, 'PDF inválido. Envie o arquivo pelo editor.'),
+                    label: requiredText(
+                        FORM_LIMITS.download,
+                        'Preencha o texto do botão de download.',
+                    ),
+                })
+                .optional(),
         }),
     })
     .superRefine((content, ctx) => {
+        const { message, redirectUrl } = content.ending;
+        if (message) {
+            const issue = (text: string) =>
+                ctx.addIssue({ code: 'custom', path: ['ending', 'message'], message: text });
+            if (!isWhatsappUrl(redirectUrl)) {
+                issue('Informe o número do WhatsApp (https://wa.me/ e o número, só dígitos).');
+            }
+            findMessageIssues(message, content.questions).forEach(issue);
+        }
+
         const questionIds = new Set<string>();
         const contactFields = new Set<string>();
         content.questions.forEach((question, index) => {

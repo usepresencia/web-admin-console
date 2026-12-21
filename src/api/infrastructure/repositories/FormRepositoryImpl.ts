@@ -86,12 +86,24 @@ export class FormRepositoryImpl implements FormRepository {
                 ...(changes.closesAt !== undefined
                     ? { closesAt: toTimestamp(changes.closesAt) }
                     : {}),
+                ...(changes.tenantId !== undefined
+                    ? { tenantId: changes.tenantId, tenantName: changes.tenantName ?? '' }
+                    : {}),
                 updatedAt: FieldValue.serverTimestamp(),
                 ...(changes.status === 'published' && !current.publishedAt
                     ? { publishedAt: FieldValue.serverTimestamp() }
                     : {}),
             });
         });
+    }
+
+    async listIdsUsingDownload(url: string): Promise<string[]> {
+        const snap = await this.forms()
+            .where('ending.download.url', '==', url)
+            .select()
+            .limit(10)
+            .get();
+        return snap.docs.map(doc => doc.id);
     }
 
     async listResponses(

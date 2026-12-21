@@ -85,6 +85,12 @@ export class MockFormRepository implements FormRepository {
         this.store.forms.set(id, next);
     }
 
+    async listIdsUsingDownload(url: string): Promise<string[]> {
+        return [...this.store.forms.values()]
+            .filter(form => form.content.ending.download?.url === url)
+            .map(form => form.id);
+    }
+
     async listResponses(
         formId: string,
         { limit, after }: { limit: number; after?: string },

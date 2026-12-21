@@ -30,6 +30,23 @@ describe('toFormViewModel', () => {
         });
     });
 
+    it('marca com domínio próprio leva o link para esse domínio', () => {
+        const record = { ...base, tenantId: 'tenant-cliente' } as FormRecord;
+        const urls = { 'tenant-cliente': 'https://forms.cliente.com.br' };
+        expect(toFormViewModel(record, 'https://forms.presencia.com.br', NOW, urls).publicUrl).toBe(
+            'https://forms.cliente.com.br/diag2026',
+        );
+        // Outra marca, ou sem domínio: segue a base da plataforma.
+        expect(
+            toFormViewModel(
+                { ...base, tenantId: 'tenant-presencia' } as FormRecord,
+                'https://forms.presencia.com.br',
+                NOW,
+                urls,
+            ).publicUrl,
+        ).toBe('https://forms.presencia.com.br/diag2026');
+    });
+
     it('publicado com prazo mostra "até dd/mm" em Brasília', () => {
         const vm = toFormViewModel(
             { ...base, closesAt: '2026-10-01T02:59:59.999Z' },

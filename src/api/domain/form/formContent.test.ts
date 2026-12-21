@@ -203,3 +203,132 @@ describe('formContentSchema', () => {
         expect(firstIssue(input)).toBe(message);
     });
 });
+
+describe('formContentSchema: PDF da tela final', () => {
+    const pdf =
+        'https://res.cloudinary.com/presencia/image/upload/v1/presencia/forms/tenant-soila/guia.pdf';
+    const parse = (download: unknown) =>
+        formContentSchema.safeParse({
+            intro: { title: 'T', tagline: 'F' },
+            questions: [
+                {
+                    id: 'q_nome01',
+                    type: 'input',
+                    format: 'short_text',
+                    title: 'Nome',
+                    required: true,
+                },
+            ],
+            ending: { title: 'Fim', download },
+        });
+
+    it('aceita PDF do Cloudinary com o texto do botão', () => {
+        const result = parse({ url: pdf, label: ' Baixar guia ' });
+        expect(result.success && result.data.ending.download).toEqual({
+            url: pdf,
+            label: 'Baixar guia',
+        });
+    });
+
+    it('redirectLabel: aparado, vazio some e passa do limite recusa', () => {
+        const parseLabel = (redirectLabel: unknown) =>
+            formContentSchema.safeParse({
+                intro: { title: 'T', tagline: 'F' },
+                questions: [
+                    {
+                        id: 'q_nome01',
+                        type: 'input',
+                        format: 'short_text',
+                        title: 'Nome',
+                        required: true,
+                    },
+                ],
+                ending: { title: 'Fim', redirectLabel },
+            });
+        const ok = parseLabel('  Falar com a clínica ');
+        expect(ok.success && ok.data.ending.redirectLabel).toBe('Falar com a clínica');
+        const empty = parseLabel('');
+        expect(empty.success && empty.data.ending.redirectLabel).toBeUndefined();
+        expect(parseLabel('x'.repeat(41)).success).toBe(false);
+    });
+
+    describe('mensagem personalizada do WhatsApp', () => {
+        const base = {
+            intro: { title: 'T', tagline: 'F' },
+            questions: [
+                {
+                    id: 'q_nome01',
+                    type: 'input',
+                    format: 'short_text',
+                    title: 'Nome',
+                    required: true,
+                },
+                {
+                    id: 'q_cpf001',
+                    type: 'input',
+                    format: 'cpf',
+                    title: 'CPF',
+                    required: false,
+                },
+            ],
+        };
+        const parseEnding = (ending: Record<string, unknown>) =>
+            formContentSchema.safeParse({ ...base, ending: { title: 'Fim', ...ending } });
+        const wa = 'https://wa.me/5545999998888';
+        const messages = (ending: Record<string, unknown>) => {
+            const result = parseEnding(ending);
+            return result.success ? [] : result.error.issues.map(issue => issue.message);
+        };
+
+        it('aceita mensagem com link do WhatsApp, saudação e pergunta permitida', () => {
+            const result = parseEnding({
+                redirectUrl: wa,
+                message: '  {{saudacao}}, sou {{q_nome01}}  ',
+            });
+            expect(result.success && result.data.ending.message).toBe(
+                '{{saudacao}}, sou {{q_nome01}}',
+            );
+        });
+
+        it('exige o número do WhatsApp quando há mensagem', () => {
+            for (const redirectUrl of [undefined, '', 'https://soila.com', 'https://wa.me/']) {
+                expect(messages({ redirectUrl, message: 'Oi' })).toContain(
+                    'Informe o número do WhatsApp (https://wa.me/ e o número, só dígitos).',
+                );
+            }
+        });
+
+        it('recusa CPF e pergunta inexistente na mensagem', () => {
+            expect(messages({ redirectUrl: wa, message: '{{q_cpf001}}' })).toEqual([
+                'A pergunta "CPF" não pode ser usada na mensagem.',
+            ]);
+            expect(messages({ redirectUrl: wa, message: '{{q_apaga1}}' })).toEqual([
+                'A mensagem usa uma pergunta que não existe mais.',
+            ]);
+        });
+
+        it('sem mensagem o link pode ser qualquer https, e mensagem vazia some', () => {
+            expect(messages({ redirectUrl: 'https://soila.com' })).toEqual([]);
+            const empty = parseEnding({ redirectUrl: 'https://soila.com', message: '   ' });
+            expect(empty.success && empty.data.ending.message).toBeUndefined();
+        });
+
+        it('limita o texto a 500 caracteres', () => {
+            expect(messages({ redirectUrl: wa, message: 'x'.repeat(501) })).toEqual([
+                'Use no máximo 500 caracteres.',
+            ]);
+        });
+    });
+
+    it('é opcional', () => {
+        expect(parse(undefined).success).toBe(true);
+    });
+
+    it.each([
+        ['url de outro site', { url: 'https://evil.com/a.pdf', label: 'Baixar' }],
+        ['sem texto do botão', { url: pdf, label: '  ' }],
+        ['texto longo demais', { url: pdf, label: 'x'.repeat(41) }],
+    ])('recusa %s', (_nome, download) => {
+        expect(parse(download).success).toBe(false);
+    });
+});

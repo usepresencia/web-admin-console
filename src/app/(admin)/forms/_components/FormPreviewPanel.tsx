@@ -1,7 +1,7 @@
 'use client';
 
 import type { FormContentInput } from '@/api/domain/form/formContent';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download } from 'lucide-react';
 import { useState } from 'react';
 import type { QuestionDraft } from '../_utils/questionFactory';
 
@@ -81,6 +81,19 @@ export function FormPreviewPanel({ content }: { content: FormContentInput }) {
                         </p>
                         {content.ending.description ? (
                             <p className="text-muted-foreground">{content.ending.description}</p>
+                        ) : null}
+                        {content.ending.download ? (
+                            <div className="flex flex-col items-center gap-2 pt-2">
+                                <span className="bg-primary text-primary-foreground inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold">
+                                    <Download className="size-4" />
+                                    {content.ending.download.label || 'Baixar PDF'}
+                                </span>
+                                {content.ending.redirectUrl ? (
+                                    <span className="text-muted-foreground text-sm underline">
+                                        {content.ending.redirectLabel || 'Continuar'}
+                                    </span>
+                                ) : null}
+                            </div>
                         ) : null}
                     </div>
                 )}

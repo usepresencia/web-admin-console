@@ -1,0 +1,23 @@
+name: Forms files sweep
+
+# Apaga PDFs de formulário enviados e nunca salvos (mais de 2 horas). Precisa dos secrets
+# ADMIN_URL (ex.: https://admin.presencia.com.br) e CRON_SECRET (o mesmo do servidor).
+on:
+    schedule:
+        - cron: '*/30 * * * *'
+    workflow_dispatch:
+
+jobs:
+    sweep:
+        runs-on: ubuntu-latest
+        name: Sweep pending form files
+        steps:
+            - name: Call sweep endpoint
+              env:
+                  ADMIN_URL: ${{ secrets.ADMIN_URL }}
+                  CRON_SECRET: ${{ secrets.CRON_SECRET }}
+              run: |
+                  curl --fail-with-body --silent --show-error --max-time 60 \
+                    -X POST \
+                    -H "Authorization: Bearer ${CRON_SECRET}" \
+                    "${ADMIN_URL%/}/api/cron/forms-files"

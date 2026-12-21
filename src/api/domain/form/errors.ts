@@ -11,3 +11,17 @@ export class FormIdTakenError extends Error {
         this.name = 'FormIdTakenError';
     }
 }
+
+export class DomainTakenError extends Error {
+    constructor() {
+        super('DOMAIN_TAKEN');
+        this.name = 'DomainTakenError';
+    }
+}
+
+export class InvalidBrandError extends Error {
+    constructor() {
+        super('INVALID_BRAND');
+        this.name = 'InvalidBrandError';
+    }
+}
