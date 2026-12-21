@@ -29,9 +29,11 @@ export function toFormViewModel(
     form: FormRecord,
     publicBaseUrl: string,
     now: number,
+    /** Domínio próprio por tenant (`https://host`); sem ele vale a base da plataforma. */
+    domainUrlByTenant: Record<string, string> = {},
 ): FormViewModel {
     const status = effectiveStatus(form, now);
-    const base = publicBaseUrl.replace(/\/$/, '');
+    const base = (domainUrlByTenant[form.tenantId] ?? publicBaseUrl).replace(/\/$/, '');
     return {
         id: form.id,
         title: form.content.intro.title,

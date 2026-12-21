@@ -2,6 +2,10 @@ import { FormNotFoundError } from '@/api/domain/form/errors';
 import type { FormRecord } from '@/api/domain/form/Form';
 import type { FormContentInput } from '@/api/domain/form/formContent';
 import {
+    createMockBrandStore,
+    MockFormBrandRepository,
+} from '@/api/infrastructure/repositories/mock/MockFormBrandRepository';
+import {
     createMockFormStore,
     MockFormRepository,
 } from '@/api/infrastructure/repositories/mock/MockFormRepository';
@@ -37,6 +41,97 @@ async function created(save: SaveFormUseCase, author: FormAuthor, status = 'draf
     if ('issues' in result) throw new Error(result.issues.join());
     return result.id;
 }
+
+describe('SaveFormUseCase: marca', () => {
+    function withBrands() {
+        const repo = new MockFormRepository(createMockFormStore(), () => NOW);
+        const brands = new MockFormBrandRepository(
+            createMockBrandStore([{ tenantId: 'tenant-cliente', name: 'Cliente' }]),
+        );
+        return { repo, save: new SaveFormUseCase(repo, () => NOW, brands) };
+    }
+    const input = (tenantId?: string) => ({
+        content: content(),
+        status: 'draft',
+        closesAt: null,
+        ...(tenantId ? { tenantId } : {}),
+    });
+
+    it('cria com a marca escolhida, com o nome vindo do cadastro', async () => {
+        const { repo, save } = withBrands();
+        const result = await save.execute(input('tenant-cliente'), admin);
+        const id = result.ok ? result.id : '';
+        expect(await repo.findById(id)).toMatchObject({
+            tenantId: 'tenant-cliente',
+            tenantName: 'Cliente',
+        });
+    });
+
+    it('sem marca, o formulário novo é da Presencia', async () => {
+        const { repo, save } = withBrands();
+        const result = await save.execute(input(), admin);
+        expect(await repo.findById(result.ok ? result.id : '')).toMatchObject({
+            tenantId: 'tenant-presencia',
+        });
+    });
+
+    it('troca a marca ao editar e mantém quando o campo não vem', async () => {
+        const { repo, save } = withBrands();
+        const result = await save.execute(input(), admin);
+        const id = result.ok ? result.id : '';
+        await save.execute({ ...input('tenant-cliente'), id }, admin);
+        expect(await repo.findById(id)).toMatchObject({ tenantId: 'tenant-cliente' });
+        await save.execute({ ...input(), id }, admin);
+        expect(await repo.findById(id)).toMatchObject({ tenantId: 'tenant-cliente' });
+    });
+
+    it('marca desconhecida é recusada e nada é gravado', async () => {
+        const { repo, save } = withBrands();
+        expect(await save.execute(input('tenant-x'), admin)).toEqual({
+            ok: false,
+            issues: ['Marca inválida.'],
+        });
+        expect(await repo.list({})).toEqual([]);
+    });
+
+    it('formulário cuja marca foi removida do cadastro continua salvando com a marca atual', async () => {
+        const { repo, save } = withBrands();
+        const result = await save.execute(input('tenant-cliente'), admin);
+        const id = result.ok ? result.id : '';
+        // O documento da marca some, mas o formulário continua apontando para ela.
+        const orphan = new SaveFormUseCase(
+            repo,
+            () => NOW,
+            new MockFormBrandRepository(createMockBrandStore([])),
+        );
+        const again = await orphan.execute({ ...input('tenant-cliente'), id }, admin);
+        expect(again).toEqual({ ok: true, id });
+        expect(await repo.findById(id)).toMatchObject({
+            tenantId: 'tenant-cliente',
+            tenantName: 'Cliente',
+        });
+        // Já trocar para outra marca inexistente continua recusado, e nada muda.
+        expect(await orphan.execute({ ...input('tenant-x'), id }, admin)).toEqual({
+            ok: false,
+            issues: ['Marca inválida.'],
+        });
+        expect((await repo.findById(id))?.tenantId).toBe('tenant-cliente');
+        // E criar com marca inexistente também.
+        expect(await orphan.execute(input('tenant-cliente'), admin)).toEqual({
+            ok: false,
+            issues: ['Marca inválida.'],
+        });
+    });
+
+    it('a Presencia vale mesmo sem cadastro de marcas', async () => {
+        const { save } = setup();
+        expect((await save.execute(input('tenant-presencia'), admin)).ok).toBe(true);
+        expect(await save.execute(input('tenant-cliente'), admin)).toEqual({
+            ok: false,
+            issues: ['Marca inválida.'],
+        });
+    });
+});
 
 describe('SaveFormUseCase', () => {
     it('cria com id de 8 caracteres, versão 1, tenant Presencia e autor', async () => {

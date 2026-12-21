@@ -1,6 +1,7 @@
 'use client';
 
 import type { FormRecord } from '@/api/domain/form/Form';
+import type { FormBrand } from '@/api/domain/form/FormBrand';
 import type { FormContentInput } from '@/api/domain/form/formContent';
 import { Input } from '@/lib/_components/ui/input';
 import { UnderlineTabs, type TabOption } from '@/lib/_components/UnderlineTabs';
@@ -36,9 +37,13 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export function FormEditor({
     record,
     publicBaseUrl,
+    brands,
+    domainUrlByTenant,
 }: {
     record?: FormRecord;
     publicBaseUrl: string;
+    brands: FormBrand[];
+    domainUrlByTenant: Record<string, string>;
 }) {
     const editor = useFormEditor(record);
     const { content, setContent } = editor;
@@ -115,7 +120,10 @@ export function FormEditor({
 
             <FormSidePanel
                 record={record}
-                publicBaseUrl={publicBaseUrl}
+                publicBaseUrl={domainUrlByTenant[editor.tenantId] ?? publicBaseUrl}
+                brands={brands}
+                tenantId={editor.tenantId}
+                onTenantIdChange={editor.setTenantId}
                 closesAtDate={editor.closesAtDate}
                 onClosesAtDateChange={editor.setClosesAtDate}
                 issues={editor.issues}

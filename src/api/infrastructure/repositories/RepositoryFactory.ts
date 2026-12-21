@@ -1,4 +1,5 @@
 import type { CouponRepository } from '@/api/domain/coupon/CouponRepository';
+import type { FormBrandRepository } from '@/api/domain/form/FormBrandRepository';
 import type { FormRepository } from '@/api/domain/form/FormRepository';
 import type { LogRepository } from '@/api/domain/log/LogRepository';
 import type { MemberRepository } from '@/api/domain/member/MemberRepository';
@@ -7,10 +8,12 @@ import type { TenantRepository } from '@/api/domain/tenant/TenantRepository';
 import type { PlatformRoleRepository } from '@/api/domain/user/PlatformRoleRepository';
 import type { UserRepository } from '@/api/domain/user/UserRepository';
 import { CouponRepositoryImpl } from './CouponRepositoryImpl';
+import { FormBrandRepositoryImpl } from './FormBrandRepositoryImpl';
 import { FormRepositoryImpl } from './FormRepositoryImpl';
 import { LogRepositoryImpl } from './LogRepositoryImpl';
 import { MemberRepositoryImpl } from './MemberRepositoryImpl';
 import { MockCouponRepository } from './mock/MockCouponRepository';
+import { MockFormBrandRepository } from './mock/MockFormBrandRepository';
 import { MockFormRepository } from './mock/MockFormRepository';
 import { MockLogRepository } from './mock/MockLogRepository';
 import { MockMemberRepository } from './mock/MockMemberRepository';
@@ -45,6 +48,10 @@ export const RepositoryFactory = {
         isDevBypass() && !process.env.FIRESTORE_EMULATOR_HOST
             ? new MockFormRepository()
             : new FormRepositoryImpl(getAdminDb()),
+    formBrands: (): FormBrandRepository =>
+        isDevBypass() && !process.env.FIRESTORE_EMULATOR_HOST
+            ? new MockFormBrandRepository()
+            : new FormBrandRepositoryImpl(getAdminDb()),
 };
 
 export function requestRepositories(bearerToken: string | null) {

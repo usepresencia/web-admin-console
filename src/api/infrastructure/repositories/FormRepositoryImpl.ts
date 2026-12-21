@@ -86,6 +86,9 @@ export class FormRepositoryImpl implements FormRepository {
                 ...(changes.closesAt !== undefined
                     ? { closesAt: toTimestamp(changes.closesAt) }
                     : {}),
+                ...(changes.tenantId !== undefined
+                    ? { tenantId: changes.tenantId, tenantName: changes.tenantName ?? '' }
+                    : {}),
                 updatedAt: FieldValue.serverTimestamp(),
                 ...(changes.status === 'published' && !current.publishedAt
                     ? { publishedAt: FieldValue.serverTimestamp() }

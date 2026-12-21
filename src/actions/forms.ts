@@ -2,6 +2,7 @@
 
 import type { FormAuthor } from '@/api/application/form/access';
 import { CloseFormUseCase } from '@/api/application/form/CloseFormUseCase';
+import { GetBrandOptionsUseCase, GetDomainsUseCase } from '@/api/application/form/domainUseCases';
 import { GetFormResponsesUseCase } from '@/api/application/form/GetFormResponsesUseCase';
 import { GetFormResponseUseCase } from '@/api/application/form/GetFormResponseUseCase';
 import { GetFormsUseCase } from '@/api/application/form/GetFormsUseCase';
@@ -12,6 +13,7 @@ import {
     type SaveFormResult,
 } from '@/api/application/form/SaveFormUseCase';
 import { isFormId, isResponseNonce, type FormRecord } from '@/api/domain/form/Form';
+import { domainUrlByTenant, type FormBrand } from '@/api/domain/form/FormBrand';
 import { RepositoryFactory } from '@/api/infrastructure/repositories/RepositoryFactory';
 import { toFormViewModel, type FormViewModel } from '@/api/presentation/form/FormViewModel';
 import { env } from '@/config/env.server';
@@ -30,8 +32,27 @@ async function currentAuthor(): Promise<FormAuthor> {
 export async function getForms(): Promise<FormViewModel[]> {
     const author = await currentAuthor();
     const forms = await new GetFormsUseCase(RepositoryFactory.forms()).execute(author);
+    const domains = await new GetDomainsUseCase(RepositoryFactory.formBrands()).execute();
+    const urls = domainUrlByTenant(domains);
     const now = Date.now();
-    return forms.map(form => toFormViewModel(form, env.FORMS_PUBLIC_URL, now));
+    return forms.map(form => toFormViewModel(form, env.FORMS_PUBLIC_URL, now, urls));
+}
+
+export interface FormTargets {
+    brands: FormBrand[];
+    /** Domínio próprio por tenant (`https://host`), para o link público do editor. */
+    domainUrlByTenant: Record<string, string>;
+}
+
+/** Marcas que o editor oferece e o domínio de cada uma. */
+export async function getFormTargets(): Promise<FormTargets> {
+    await currentAuthor();
+    const repo = RepositoryFactory.formBrands();
+    const [brands, domains] = await Promise.all([
+        new GetBrandOptionsUseCase(repo).execute(),
+        new GetDomainsUseCase(repo).execute(),
+    ]);
+    return { brands, domainUrlByTenant: domainUrlByTenant(domains) };
 }
 
 export async function getForm(id: string): Promise<FormRecord | null> {
@@ -47,7 +68,12 @@ export async function saveForm(input: SaveFormInput): Promise<SaveFormResult> {
         'forms',
         'Falha ao salvar formulário',
         { action: 'saveForm', formId: input.id ?? null, status: input.status },
-        () => new SaveFormUseCase(RepositoryFactory.forms()).execute(input, author),
+        () =>
+            new SaveFormUseCase(
+                RepositoryFactory.forms(),
+                Date.now,
+                RepositoryFactory.formBrands(),
+            ).execute(input, author),
     );
 }
 

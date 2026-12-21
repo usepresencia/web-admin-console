@@ -1,13 +1,18 @@
 import type { FormRecord } from '@/api/domain/form/Form';
 import {
+    createMockBrandStore,
+    MockFormBrandRepository,
+} from '@/api/infrastructure/repositories/mock/MockFormBrandRepository';
+import {
     createMockFormStore,
     MockFormRepository,
 } from '@/api/infrastructure/repositories/mock/MockFormRepository';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { sessionRef, repoRef } = vi.hoisted(() => ({
+const { sessionRef, repoRef, brandsRef } = vi.hoisted(() => ({
     sessionRef: { value: { uid: 'w1', name: 'Redatora', platformRole: 'COPYWRITE' } },
     repoRef: { value: null as unknown },
+    brandsRef: { value: null as unknown },
 }));
 
 vi.mock('@/lib/auth/session', () => ({
@@ -18,11 +23,19 @@ vi.mock('@/config/env.server', () => ({
     env: { FORMS_PUBLIC_URL: 'https://forms.presencia.com.br' },
 }));
 vi.mock('@/api/infrastructure/repositories/RepositoryFactory', () => ({
-    RepositoryFactory: { forms: () => repoRef.value },
+    RepositoryFactory: { forms: () => repoRef.value, formBrands: () => brandsRef.value },
 }));
 
 import { assertSession } from '@/lib/auth/session';
-import { closeForm, getForm, getFormResponse, getFormResponses, getForms, saveForm } from './forms';
+import {
+    closeForm,
+    getForm,
+    getFormResponse,
+    getFormResponses,
+    getForms,
+    getFormTargets,
+    saveForm,
+} from './forms';
 
 const record = (id: string, authorUid: string): FormRecord => ({
     id,
@@ -49,6 +62,18 @@ const record = (id: string, authorUid: string): FormRecord => ({
 beforeEach(() => {
     vi.clearAllMocks();
     sessionRef.value = { uid: 'w1', name: 'Redatora', platformRole: 'COPYWRITE' };
+    brandsRef.value = new MockFormBrandRepository(
+        createMockBrandStore(
+            [{ tenantId: 'tenant-cliente', name: 'Cliente' }],
+            [
+                {
+                    host: 'forms.cliente.com.br',
+                    tenantId: 'tenant-cliente',
+                    createdAt: '2026-12-01T10:00:00.000Z',
+                },
+            ],
+        ),
+    );
     repoRef.value = new MockFormRepository(
         createMockFormStore([record('aaaa1111', 'w1'), record('bbbb2222', 'w2')], {
             aaaa1111: [
@@ -82,6 +107,41 @@ describe('actions de formulários', () => {
         const forms = await getForms();
         expect(forms.map(f => f.id).sort()).toEqual(['aaaa1111', 'bbbb2222']);
         expect(forms[0].publicUrl).toMatch(/^https:\/\/forms\.presencia\.com\.br\/[a-z0-9]{8}$/);
+    });
+
+    it('formulário de uma marca com domínio próprio já mostra o link nesse domínio', async () => {
+        sessionRef.value = { uid: 'adm', name: 'Admin', platformRole: 'INTERNAL_ADMIN' };
+        const saved = await saveForm({
+            content: record('x', 'adm').content,
+            status: 'published',
+            closesAt: null,
+            tenantId: 'tenant-cliente',
+        });
+        expect(saved.ok).toBe(true);
+        const forms = await getForms();
+        const mine = forms.find(f => saved.ok && f.id === saved.id);
+        expect(mine?.publicUrl).toMatch(/^https:\/\/forms\.cliente\.com\.br\/[a-z0-9]{8}$/);
+        expect(forms.find(f => f.id === 'aaaa1111')?.publicUrl).toMatch(
+            /^https:\/\/forms\.presencia/,
+        );
+    });
+
+    it('marca que não existe é recusada', async () => {
+        const result = await saveForm({
+            content: record('x', 'w1').content,
+            status: 'draft',
+            closesAt: null,
+            tenantId: 'tenant-inventado',
+        });
+        expect(result).toEqual({ ok: false, issues: ['Marca inválida.'] });
+    });
+
+    it('o editor recebe as marcas (Presencia primeiro) e o domínio de cada uma', async () => {
+        const targets = await getFormTargets();
+        expect(targets.brands.map(b => b.tenantId)).toEqual(['tenant-presencia', 'tenant-cliente']);
+        expect(targets.domainUrlByTenant).toEqual({
+            'tenant-cliente': 'https://forms.cliente.com.br',
+        });
     });
 
     it('ids e nonces fora do formato não chegam ao Firestore', async () => {

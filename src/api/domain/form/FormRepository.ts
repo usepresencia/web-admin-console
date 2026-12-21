@@ -18,6 +18,8 @@ export interface FormChanges {
     status?: FormStatus;
     version?: number;
     closesAt?: string | null;
+    tenantId?: string;
+    tenantName?: string;
 }
 
 export interface ResponsePage {

@@ -11,7 +11,7 @@ import {
     DropdownMenuTrigger,
 } from '@/lib/_components/ui/dropdown-menu';
 import { UnderlineTabs } from '@/lib/_components/UnderlineTabs';
-import { ExternalLink, Inbox, MoreVertical, Pencil, Plus } from 'lucide-react';
+import { ExternalLink, Globe, Inbox, MoreVertical, Pencil, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -26,7 +26,13 @@ const FILTERS: { id: Filter; label: string }[] = [
     { id: 'closed', label: 'Encerrados' },
 ];
 
-export function FormsTable({ forms }: { forms: FormViewModel[] }) {
+export function FormsTable({
+    forms,
+    canManageDomains = false,
+}: {
+    forms: FormViewModel[];
+    canManageDomains?: boolean;
+}) {
     const router = useRouter();
     const [filter, setFilter] = useState<Filter>('all');
     const filtered = filter === 'all' ? forms : forms.filter(f => f.status === filter);
@@ -132,11 +138,20 @@ export function FormsTable({ forms }: { forms: FormViewModel[] }) {
                 emptyMessage="Nenhum formulário encontrado"
                 onRowClick={row => router.push(`/forms/${row.id}/respostas`)}
                 headerAction={
-                    <Button size="sm" asChild>
-                        <Link href="/forms/new">
-                            <Plus className="mr-1.5 size-4" /> Novo Formulário
-                        </Link>
-                    </Button>
+                    <div className="flex items-center gap-2">
+                        {canManageDomains ? (
+                            <Button size="sm" variant="outline" asChild>
+                                <Link href="/forms/dominios">
+                                    <Globe className="mr-1.5 size-4" /> Domínios
+                                </Link>
+                            </Button>
+                        ) : null}
+                        <Button size="sm" asChild>
+                            <Link href="/forms/new">
+                                <Plus className="mr-1.5 size-4" /> Novo Formulário
+                            </Link>
+                        </Button>
+                    </div>
                 }
             />
         </div>
